@@ -1,0 +1,103 @@
+{
+  "lesson": 23,
+  "title": "Lesson 23: On Confirmation",
+  "slug": "baltimore-catechism-i-lesson-23-on-confirmation",
+  "sourceUrl": "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-23-on-confirmation/",
+  "items": [
+    {
+      "id": "bc1-l23-q01",
+      "track": "catechism",
+      "lesson": 23,
+      "title": "Q166",
+      "prompt": "What is Confirmation?",
+      "text": "Confirmation is a Sacrament through which we receive the Holy Ghost to make us strong and perfect Christians and soldiers of Jesus Christ.",
+      "phrases": [
+        "Confirmation is a Sacrament through",
+        "which we receive the Holy Ghost to make us strong",
+        "and perfect Christians",
+        "and soldiers of Jesus Christ."
+      ]
+    },
+    {
+      "id": "bc1-l23-q02",
+      "track": "catechism",
+      "lesson": 23,
+      "title": "Q167",
+      "prompt": "Who administers Confirmation?",
+      "text": "The bishop is the ordinary minister of Confirmation.",
+      "phrases": [
+        "The bishop is the",
+        "ordinary minister of Confirmation."
+      ]
+    },
+    {
+      "id": "bc1-l23-q03",
+      "track": "catechism",
+      "lesson": 23,
+      "title": "Q168",
+      "prompt": "How does the bishop give Confirmation?",
+      "text": "The bishop extends his hands over those who are to be confirmed, prays that they may receive the Holy Ghost, and anoints the forehead of each with holy chrism in the form of a cross.",
+      "phrases": [
+        "The bishop extends his hands over those",
+        "who are to be confirmed,",
+        "prays that they may receive the Holy Ghost,",
+        "and anoints the forehead of each with holy chrism in the form of a cross."
+      ]
+    },
+    {
+      "id": "bc1-l23-q04",
+      "track": "catechism",
+      "lesson": 23,
+      "title": "Q170",
+      "prompt": "What does the bishop say in anointing the person he confirms?",
+      "text": "In anointing the person he confirms the bishop says: I sign thee with the sign of the cross, and I confirm thee with the chrism of salvation, in the name of the Father, and of the Son, and of the Holy Ghost.",
+      "phrases": [
+        "In anointing the person he confirms the bishop says:",
+        "I sign thee with the sign of the cross,",
+        "and I confirm thee with the chrism of salvation,",
+        "in the name of the Father,",
+        "and of the Son,",
+        "and of the Holy Ghost."
+      ]
+    },
+    {
+      "id": "bc1-l23-q05",
+      "track": "catechism",
+      "lesson": 23,
+      "title": "Q173",
+      "prompt": "To receive Confirmation worthily is it necessary to be in the state of grace?",
+      "text": "To receive Confirmation worthily it is necessary to be in the state of grace.",
+      "phrases": [
+        "To receive Confirmation worthily it is necessary",
+        "to be in the state of grace."
+      ]
+    },
+    {
+      "id": "bc1-l23-q06",
+      "track": "catechism",
+      "lesson": 23,
+      "title": "Q173a",
+      "prompt": "What is a state of grace?",
+      "text": "A state of grace is freedom from mortal sin.",
+      "phrases": [
+        "A state of grace",
+        "is freedom from mortal sin."
+      ]
+    },
+    {
+      "id": "bc1-l23-q07",
+      "track": "catechism",
+      "lesson": 23,
+      "title": "Q175",
+      "prompt": "Is it a sin to neglect Confirmation?",
+      "text": "It is a sin to neglect Confirmation, especially in these evil days when faith and morals are exposed to so many and such violent temptations.",
+      "phrases": [
+        "It is a sin to neglect Confirmation,",
+        "especially in these evil days",
+        "when faith",
+        "and morals are exposed to so many",
+        "and such violent temptations."
+      ]
+    }
+  ]
+}

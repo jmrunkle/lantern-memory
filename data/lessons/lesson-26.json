@@ -1,0 +1,82 @@
+{
+  "lesson": 26,
+  "title": "Lesson 26: On Confession",
+  "slug": "baltimore-catechism-i-lesson-26-on-confession",
+  "sourceUrl": "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-26-on-confession/",
+  "items": [
+    {
+      "id": "bc1-l26-q01",
+      "track": "catechism",
+      "lesson": 26,
+      "title": "Q208",
+      "prompt": "What is Confession?",
+      "text": "Confession is the telling of our sins to a duly authorized priest, for the purpose of obtaining forgiveness.",
+      "phrases": [
+        "Confession is the telling of our sins to a duly authorized priest,",
+        "for the purpose of obtaining forgiveness."
+      ]
+    },
+    {
+      "id": "bc1-l26-q02",
+      "track": "catechism",
+      "lesson": 26,
+      "title": "Q209",
+      "prompt": "What sins are we bound to confess?",
+      "text": "We are bound to confess all our mortal sins, but it is well also to confess our venial sins.",
+      "phrases": [
+        "We are bound to confess all our mortal sins,",
+        "but it is well also to confess our venial sins."
+      ]
+    },
+    {
+      "id": "bc1-l26-q03",
+      "track": "catechism",
+      "lesson": 26,
+      "title": "Q214",
+      "prompt": "What should we do if we cannot remember the number of our sins?",
+      "text": "If we cannot remember the number of our sins, we should tell the number as nearly as possible.",
+      "phrases": [
+        "If we cannot remember the number of our sins,",
+        "we should tell the number as nearly as possible."
+      ]
+    },
+    {
+      "id": "bc1-l26-q04",
+      "track": "catechism",
+      "lesson": 26,
+      "title": "Q216",
+      "prompt": "Is it a grievous offense wilfully to conceal a mortal sin in Confession?",
+      "text": "It is a grievous offense wilfully to conceal a mortal sin in Confession, because we thereby tell a lie to the Holy Ghost, and make our Confession worthless.",
+      "phrases": [
+        "It is a grievous offense wilfully to conceal a mortal sin in Confession,",
+        "because we thereby tell a lie to the Holy Ghost,",
+        "and make our Confession worthless."
+      ]
+    },
+    {
+      "id": "bc1-l26-q05",
+      "track": "catechism",
+      "lesson": 26,
+      "title": "Q217",
+      "prompt": "What must he do who has wilfully concealed a mortal sin in Confession?",
+      "text": "He who has wilfully concealed a mortal sin in Confession must not only confess it, but must also repeat all the sins he has committed since his last worthy Confession.",
+      "phrases": [
+        "He",
+        "who has wilfully concealed a mortal sin in Confession must not only confess it,",
+        "but must also repeat all the sins he has committed since his last worthy Confession."
+      ]
+    },
+    {
+      "id": "bc1-l26-q06",
+      "track": "catechism",
+      "lesson": 26,
+      "title": "Q218",
+      "prompt": "Why does the priest give us a penance after Confession?",
+      "text": "The priest gives us a penance after Confession that we may satisfy God for the temporal punishment due to our sins.",
+      "phrases": [
+        "The priest gives us a penance after Confession",
+        "that we may satisfy God for the temporal punishment due to our sins."
+      ]
+    }
+  ]
+}

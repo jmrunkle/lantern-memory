@@ -1,0 +1,182 @@
+{
+  "lesson": 40,
+  "title": "Lesson 40: From the 7th to 10th Commandment",
+  "slug": "baltimore-catechism-i-lesson-40-from-the-7th-to-10th-commandment",
+  "sourceUrl": "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-40-from-the-7th-to-10th-commandment/",
+  "items": [
+    {
+      "id": "bc1-l40-q01",
+      "track": "catechism",
+      "lesson": 40,
+      "title": "Q373",
+      "prompt": "What is the seventh Commandment?",
+      "text": "The seventh Commandment is: Thou shalt not steal.",
+      "phrases": [
+        "The seventh Commandment is:",
+        "Thou shalt not steal."
+      ]
+    },
+    {
+      "id": "bc1-l40-q02",
+      "track": "catechism",
+      "lesson": 40,
+      "title": "Q374",
+      "prompt": "What are we commanded by the seventh Commandment?",
+      "text": "By the seventh Commandment we are commanded to give to all men what belongs to them and to respect their property.",
+      "phrases": [
+        "By the seventh Commandment we are commanded to give to all men what belongs to them",
+        "and to respect their property."
+      ]
+    },
+    {
+      "id": "bc1-l40-q03",
+      "track": "catechism",
+      "lesson": 40,
+      "title": "Q375",
+      "prompt": "What is forbidden by the seventh Commandment?",
+      "text": "The seventh Commandment forbids all unjust taking or keeping what belongs to another.",
+      "phrases": [
+        "The seventh Commandment forbids all unjust taking",
+        "or keeping what belongs to another."
+      ]
+    },
+    {
+      "id": "bc1-l40-q04",
+      "track": "catechism",
+      "lesson": 40,
+      "title": "Q376",
+      "prompt": "Are we bound to restore ill-gotten goods?",
+      "text": "We are bound to restore ill-gotten goods, or the value of them, as far as we are able; otherwise we cannot be forgiven.",
+      "phrases": [
+        "We are bound to restore ill-gotten goods,",
+        "or the value of them,",
+        "as far as we are able;",
+        "otherwise we cannot be forgiven."
+      ]
+    },
+    {
+      "id": "bc1-l40-q05",
+      "track": "catechism",
+      "lesson": 40,
+      "title": "Q377",
+      "prompt": "Are we obliged to repair the damage we have unjustly caused?",
+      "text": "We are bound to repair the damage we have unjustly caused.",
+      "phrases": [
+        "We are bound to repair",
+        "the damage we have unjustly caused."
+      ]
+    },
+    {
+      "id": "bc1-l40-q06",
+      "track": "catechism",
+      "lesson": 40,
+      "title": "Q378",
+      "prompt": "What is the eighth Commandment?",
+      "text": "The eighth Commandment is: Thou shalt not bear false witness against thy neighbor.",
+      "phrases": [
+        "The eighth Commandment is:",
+        "Thou shalt not bear false witness against thy neighbor."
+      ]
+    },
+    {
+      "id": "bc1-l40-q07",
+      "track": "catechism",
+      "lesson": 40,
+      "title": "Q379",
+      "prompt": "What are we commanded by the eighth Commandment?",
+      "text": "We are commanded by the eighth Commandment to speak the truth in all things, and to be careful of the honor and reputation of every one.",
+      "phrases": [
+        "We are commanded by the eighth Commandment to speak the truth in all things,",
+        "and to be careful of the honor",
+        "and reputation of every one."
+      ]
+    },
+    {
+      "id": "bc1-l40-q08",
+      "track": "catechism",
+      "lesson": 40,
+      "title": "Q380",
+      "prompt": "What is forbidden by the eighth Commandment?",
+      "text": "The eighth Commandment forbids all rash judgments, backbiting, slanders, and lies.",
+      "phrases": [
+        "The eighth Commandment forbids all rash judgments,",
+        "backbiting,",
+        "slanders,",
+        "and lies."
+      ]
+    },
+    {
+      "id": "bc1-l40-q09",
+      "track": "catechism",
+      "lesson": 40,
+      "title": "Q382",
+      "prompt": "What is the ninth Commandment?",
+      "text": "The ninth Commandment is: Thou shalt not covet thy neighbor's wife.",
+      "phrases": [
+        "The ninth Commandment is:",
+        "Thou shalt not covet thy neighbor's wife."
+      ]
+    },
+    {
+      "id": "bc1-l40-q10",
+      "track": "catechism",
+      "lesson": 40,
+      "title": "Q383",
+      "prompt": "What are we commanded by the ninth Commandment?",
+      "text": "We are commanded by the ninth Commandment to keep ourselves pure in thought and desire.",
+      "phrases": [
+        "We are commanded by the ninth Commandment to keep ourselves pure in thought",
+        "and desire."
+      ]
+    },
+    {
+      "id": "bc1-l40-q11",
+      "track": "catechism",
+      "lesson": 40,
+      "title": "Q384",
+      "prompt": "What is forbidden by the ninth Commandment?",
+      "text": "The ninth Commandment forbids unchaste thoughts, desires of another's wife or husband, and all other unlawful impure thoughts and desires.",
+      "phrases": [
+        "The ninth Commandment forbids unchaste thoughts,",
+        "desires of another's wife or husband,",
+        "and all other unlawful impure thoughts and desires."
+      ]
+    },
+    {
+      "id": "bc1-l40-q12",
+      "track": "catechism",
+      "lesson": 40,
+      "title": "Q386",
+      "prompt": "What is the tenth Commandment?",
+      "text": "The tenth Commandment is: Thou shalt not covet thy neighbor's goods.",
+      "phrases": [
+        "The tenth Commandment is:",
+        "Thou shalt not covet thy neighbor's goods."
+      ]
+    },
+    {
+      "id": "bc1-l40-q13",
+      "track": "catechism",
+      "lesson": 40,
+      "title": "Q387",
+      "prompt": "What are we commanded by the tenth Commandment?",
+      "text": "By the tenth Commandment we are commanded to be content with what we have, and to rejoice in our neighbor's welfare.",
+      "phrases": [
+        "By the tenth Commandment we are commanded to be content with what we have,",
+        "and to rejoice in our neighbor's welfare."
+      ]
+    },
+    {
+      "id": "bc1-l40-q14",
+      "track": "catechism",
+      "lesson": 40,
+      "title": "Q388",
+      "prompt": "What is forbidden by the tenth Commandment?",
+      "text": "The tenth Commandment forbids all desires to take or keep wrongfully what belongs to another.",
+      "phrases": [
+        "The tenth Commandment forbids all desires to take",
+        "or keep wrongfully what belongs to another."
+      ]
+    }
+  ]
+}

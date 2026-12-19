@@ -1,0 +1,82 @@
+{
+  "lesson": 41,
+  "title": "Lesson 41: On the 1st and 2nd Commandments of the Church",
+  "slug": "baltimore-catechism-i-lesson-41-on-the-1st-and-2nd-commandments-of-the-church",
+  "sourceUrl": "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-41-on-the-1st-and-2nd-commandments-of-the-church/",
+  "items": [
+    {
+      "id": "bc1-l41-q01",
+      "track": "catechism",
+      "lesson": 41,
+      "title": "Q389",
+      "prompt": "Which are the chief commandments of the Church?",
+      "text": "The chief commandments of the Church are six: 1. To hear Mass on Sundays and holydays of obligation. 2. To fast and abstain on the days appointed. 3. To confess at least once a year. 4. To receive the Holy Eucharist during the Easter time. 5. To contribute to the support of our pastors. 6. Not to marry persons who are not Catholics, or who are related to us within the third degree of kindred, nor privately without witnesses, nor to solemnize marriage at forbidden times.",
+      "phrases": [
+        "The chief commandments of the Church are six: 1.",
+        "To hear Mass on Sundays and holydays of obligation.",
+        "2. To fast and abstain on the days appointed. 3. To confess at least once a year. 4.",
+        "To receive the Holy Eucharist during the Easter time.",
+        "5. To contribute to the support of our pastors. 6. Not to marry persons who are not Catholics, or",
+        "who are related to us within the third degree of kindred,",
+        "nor privately without witnesses, nor to solemnize marriage at forbidden times."
+      ]
+    },
+    {
+      "id": "bc1-l41-q02",
+      "track": "catechism",
+      "lesson": 41,
+      "title": "Q390",
+      "prompt": "Is it a mortal sin not to hear Mass on a Sunday or a holyday of obligation?",
+      "text": "It is a mortal sin not to hear Mass on a Sunday or a holyday of obligation unless we are excused for a serious reason. They also commit a mortal sin who, having others under their charge, hinder them from hearing Mass, without a sufficient reason.",
+      "phrases": [
+        "It is a mortal sin not to hear Mass on a Sunday",
+        "or a holyday of obligation unless we are excused for a serious reason.",
+        "They also commit a mortal sin who,",
+        "having others under their charge,",
+        "hinder them from hearing Mass,",
+        "without a sufficient reason."
+      ]
+    },
+    {
+      "id": "bc1-l41-q03",
+      "track": "catechism",
+      "lesson": 41,
+      "title": "Q393",
+      "prompt": "What do you mean by fast-days?",
+      "text": "By fast-days I mean days on which we are allowed but one full meal.",
+      "phrases": [
+        "By fast-days I mean days on",
+        "which we are allowed",
+        "but one full meal."
+      ]
+    },
+    {
+      "id": "bc1-l41-q04",
+      "track": "catechism",
+      "lesson": 41,
+      "title": "Q394",
+      "prompt": "What do you mean by days of abstinence?",
+      "text": "By days of abstinence, I mean days on which we are forbidden to eat flesh-meat, but are allowed the usual number of meals.",
+      "phrases": [
+        "By days of abstinence,",
+        "I mean days on",
+        "which we are forbidden to eat flesh-meat,",
+        "but are allowed the usual number of meals."
+      ]
+    },
+    {
+      "id": "bc1-l41-q05",
+      "track": "catechism",
+      "lesson": 41,
+      "title": "Q395",
+      "prompt": "Why does the Church command us to fast and abstain?",
+      "text": "The Church commands us to fast and abstain in order that we may mortify our passions and satisfy for our sins.",
+      "phrases": [
+        "The Church commands us to fast",
+        "and abstain in order",
+        "that we may mortify our passions",
+        "and satisfy for our sins."
+      ]
+    }
+  ]
+}

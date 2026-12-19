@@ -1,0 +1,70 @@
+{
+  "lesson": 28,
+  "title": "Lesson 28: On the Holy Eucharist",
+  "slug": "baltimore-catechism-i-lesson-28-on-the-holy-eucharist",
+  "sourceUrl": "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-28-on-the-holy-eucharist/",
+  "items": [
+    {
+      "id": "bc1-l28-q01",
+      "track": "catechism",
+      "lesson": 28,
+      "title": "Q238",
+      "prompt": "What is the Holy Eucharist?",
+      "text": "The Holy Eucharist is the Sacrament which contains the body and blood, soul and divinity, of our Lord Jesus Christ under the appearances of bread and wine.",
+      "phrases": [
+        "The Holy Eucharist is the Sacrament",
+        "which contains the body",
+        "and blood,",
+        "soul and divinity,",
+        "of our Lord Jesus Christ under the appearances of bread",
+        "and wine."
+      ]
+    },
+    {
+      "id": "bc1-l28-q02",
+      "track": "catechism",
+      "lesson": 28,
+      "title": "Q245",
+      "prompt": "What do you mean by the appearances of bread and wine?",
+      "text": "By the appearances of bread and wine I mean the figure, the color, the taste, and whatever appears to the senses.",
+      "phrases": [
+        "By the appearances of bread",
+        "and wine I mean the figure,",
+        "the color,",
+        "the taste,",
+        "and whatever appears to the senses."
+      ]
+    },
+    {
+      "id": "bc1-l28-q03",
+      "track": "catechism",
+      "lesson": 28,
+      "title": "Q249",
+      "prompt": "When did Christ give His priests the power to change bread and wine into His body and blood?",
+      "text": "Christ gave His priests the power to change bread and wine into His body and blood when He said to the Apostles, Do this for a commemoration of Me.",
+      "phrases": [
+        "Christ gave His priests the power to change bread",
+        "and wine into His body",
+        "and blood",
+        "when He said to the Apostles,",
+        "Do this for a commemoration of Me."
+      ]
+    },
+    {
+      "id": "bc1-l28-q04",
+      "track": "catechism",
+      "lesson": 28,
+      "title": "Q250",
+      "prompt": "How do the priests exercise this power of changing bread and wine into the body and blood of Christ?",
+      "text": "The priests exercise this power of changing bread and wine into the body and blood of Christ through the words of consecration in the Mass, which are the words of Christ: This is My body; this is My blood.",
+      "phrases": [
+        "The priests exercise this power of changing bread",
+        "and wine into the body",
+        "and blood of Christ through the words of consecration in the Mass,",
+        "which are the words of Christ:",
+        "This is My body;",
+        "this is My blood."
+      ]
+    }
+  ]
+}

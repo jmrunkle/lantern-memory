@@ -1,0 +1,88 @@
+{
+  "lesson": 20,
+  "title": "Lesson 20: On the Church",
+  "slug": "baltimore-catechism-i-lesson-20-on-the-church",
+  "sourceUrl": "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-20-on-the-church/",
+  "items": [
+    {
+      "id": "bc1-l20-q01",
+      "track": "catechism",
+      "lesson": 20,
+      "title": "Q114",
+      "prompt": "Which are the means instituted by our Lord to enable men at all times to share in the fruits of the Redemption?",
+      "text": "The means instituted by our Lord to enable men at all times to share in the fruits of His Redemption are the Church and the Sacraments.",
+      "phrases": [
+        "The means instituted by our Lord to enable men at all times to share in the fruits of His Redemption are the Church",
+        "and the Sacraments."
+      ]
+    },
+    {
+      "id": "bc1-l20-q02",
+      "track": "catechism",
+      "lesson": 20,
+      "title": "Q115",
+      "prompt": "What is the Church?",
+      "text": "The Church is the congregation of all those who profess the faith of Christ, partake of the same Sacraments, and are governed by their lawful pastors under one visible Head.",
+      "phrases": [
+        "The Church is the congregation of all those",
+        "who profess the faith of Christ,",
+        "partake of the same Sacraments,",
+        "and are governed by their lawful pastors under one visible Head."
+      ]
+    },
+    {
+      "id": "bc1-l20-q03",
+      "track": "catechism",
+      "lesson": 20,
+      "title": "Q116",
+      "prompt": "Who is the invisible Head of the Church?",
+      "text": "Jesus Christ is the invisible Head of the Church.",
+      "phrases": [
+        "Jesus Christ is the",
+        "invisible Head of the Church."
+      ]
+    },
+    {
+      "id": "bc1-l20-q04",
+      "track": "catechism",
+      "lesson": 20,
+      "title": "Q117",
+      "prompt": "Who is the visible Head of the Church?",
+      "text": "Our Holy Father the Pope, the Bishop of Rome, is the Vicar of Christ on earth, and the visible Head of the Church.",
+      "phrases": [
+        "Our Holy Father the Pope,",
+        "the Bishop of Rome,",
+        "is the Vicar of Christ on earth,",
+        "and the visible Head of the Church."
+      ]
+    },
+    {
+      "id": "bc1-l20-q05",
+      "track": "catechism",
+      "lesson": 20,
+      "title": "Q128",
+      "prompt": "Has the Church any marks by which it may be known?",
+      "text": "The Church has four marks by which it may be known: it is One; it is Holy; it is Catholic; it is Apostolic.",
+      "phrases": [
+        "The Church has four marks by",
+        "which it may be known:",
+        "it is One;",
+        "it is Holy;",
+        "it is Catholic;",
+        "it is Apostolic."
+      ]
+    },
+    {
+      "id": "bc1-l20-q06",
+      "track": "catechism",
+      "lesson": 20,
+      "title": "Q133",
+      "prompt": "In which Church are these marks found?",
+      "text": "These marks are found in the Holy Roman Catholic Church alone.",
+      "phrases": [
+        "These marks are found in",
+        "the Holy Roman Catholic Church alone."
+      ]
+    }
+  ]
+}

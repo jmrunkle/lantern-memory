@@ -1,0 +1,68 @@
+{
+  "lesson": 27,
+  "title": "Lesson 27: On Indulgences",
+  "slug": "baltimore-catechism-i-lesson-27-on-indulgences",
+  "sourceUrl": "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-27-on-indulgences/",
+  "items": [
+    {
+      "id": "bc1-l27-q01",
+      "track": "catechism",
+      "lesson": 27,
+      "title": "Q231",
+      "prompt": "What is an Indulgence?",
+      "text": "An Indulgence is the remission in whole or in part of the temporal punishment due to sin.",
+      "phrases": [
+        "An Indulgence is the remission in whole",
+        "or in part of the temporal punishment due to sin."
+      ]
+    },
+    {
+      "id": "bc1-l27-q02",
+      "track": "catechism",
+      "lesson": 27,
+      "title": "Q233",
+      "prompt": "How many kinds of Indulgences are there?",
+      "text": "There are two kinds of Indulgences–Plenary and Partial.",
+      "phrases": [
+        "There are two kinds",
+        "of Indulgences–Plenary and Partial."
+      ]
+    },
+    {
+      "id": "bc1-l27-q03",
+      "track": "catechism",
+      "lesson": 27,
+      "title": "Q234",
+      "prompt": "What is a Plenary Indulgence?",
+      "text": "A Plenary Indulgence is the full remission of the temporal punishment due to sin.",
+      "phrases": [
+        "A Plenary Indulgence is the full remission",
+        "of the temporal punishment due to sin."
+      ]
+    },
+    {
+      "id": "bc1-l27-q04",
+      "track": "catechism",
+      "lesson": 27,
+      "title": "Q235",
+      "prompt": "What is a Partial Indulgence?",
+      "text": "A Partial Indulgence is the remission of a part of the temporal punishment due to sin.",
+      "phrases": [
+        "A Partial Indulgence is the remission of a",
+        "part of the temporal punishment due to sin."
+      ]
+    },
+    {
+      "id": "bc1-l27-q05",
+      "track": "catechism",
+      "lesson": 27,
+      "title": "Q237",
+      "prompt": "What must we do to gain an Indulgence?",
+      "text": "To gain an Indulgence we must be in the state of grace and perform the works enjoined.",
+      "phrases": [
+        "To gain an Indulgence we must be in the state of grace",
+        "and perform the works enjoined."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "lesson": 30,
+  "title": "Lesson 30: On the Sacrifice of the Mass",
+  "slug": "baltimore-catechism-i-lesson-30-on-the-sacrifice-of-the-mass",
+  "sourceUrl": "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-30-on-the-sacrifice-of-the-mass/",
+  "items": [
+    {
+      "id": "bc1-l30-q01",
+      "track": "catechism",
+      "lesson": 30,
+      "title": "Q262",
+      "prompt": "When are the bread and wine changed into the body and blood of Christ?",
+      "text": "The bread and wine are changed into the body and blood of Christ at the consecration in the Mass.",
+      "phrases": [
+        "The bread",
+        "and wine are changed into the body",
+        "and blood of Christ at the consecration in the Mass."
+      ]
+    },
+    {
+      "id": "bc1-l30-q02",
+      "track": "catechism",
+      "lesson": 30,
+      "title": "Q263",
+      "prompt": "What is the Mass?",
+      "text": "The Mass is the unbloody sacrifice of the body and blood of Christ.",
+      "phrases": [
+        "The Mass is the unbloody sacrifice of the body",
+        "and blood of Christ."
+      ]
+    },
+    {
+      "id": "bc1-l30-q03",
+      "track": "catechism",
+      "lesson": 30,
+      "title": "Q265",
+      "prompt": "Is the Mass the same sacrifice as that of the cross?",
+      "text": "The Mass is the same sacrifice as that of the cross.",
+      "phrases": [
+        "The Mass is the same sacrifice as",
+        "that of the cross."
+      ]
+    },
+    {
+      "id": "bc1-l30-q04",
+      "track": "catechism",
+      "lesson": 30,
+      "title": "Q269",
+      "prompt": "How should we assist at Mass?",
+      "text": "We should assist at Mass with great interior recollection and piety, and with every outward mark of respect and devotion.",
+      "phrases": [
+        "We should assist at Mass with great interior recollection",
+        "and piety,",
+        "and with every outward mark of respect and devotion."
+      ]
+    }
+  ]
+}

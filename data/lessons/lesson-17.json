@@ -1,0 +1,73 @@
+{
+  "lesson": 17,
+  "title": "Lesson 17: On Our Lord's Passion, Death, Resurrection & Ascension",
+  "slug": "baltimore-catechism-i-lesson-17-on-our-lords-passion-death-resurrection-ascension",
+  "sourceUrl": "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-17-on-our-lords-passion-death-resurrection-ascension/",
+  "items": [
+    {
+      "id": "bc1-l17-q01",
+      "track": "catechism",
+      "lesson": 17,
+      "title": "Q78",
+      "prompt": "What did Jesus Christ suffer?",
+      "text": "Jesus Christ suffered a bloody sweat, a cruel scourging, was crowned with thorns, and was crucified.",
+      "phrases": [
+        "Jesus Christ suffered a bloody sweat,",
+        "a cruel scourging,",
+        "was crowned with thorns,",
+        "and was crucified."
+      ]
+    },
+    {
+      "id": "bc1-l17-q02",
+      "track": "catechism",
+      "lesson": 17,
+      "title": "Q79",
+      "prompt": "On what day did Christ die?",
+      "text": "Christ died on Good Friday.",
+      "phrases": [
+        "Christ died",
+        "on Good Friday."
+      ]
+    },
+    {
+      "id": "bc1-l17-q03",
+      "track": "catechism",
+      "lesson": 17,
+      "title": "Q83",
+      "prompt": "Why did Christ suffer and die?",
+      "text": "Christ suffered and died for our sins.",
+      "phrases": [
+        "Christ suffered and",
+        "died for our sins."
+      ]
+    },
+    {
+      "id": "bc1-l17-q04",
+      "track": "catechism",
+      "lesson": 17,
+      "title": "Q89",
+      "prompt": "On what day did Christ rise from the dead?",
+      "text": "Christ rose from the dead, glorious and immortal, on Easter Sunday, the third day after His death.",
+      "phrases": [
+        "Christ rose from the dead,",
+        "glorious and immortal,",
+        "on Easter Sunday,",
+        "the third day after His death."
+      ]
+    },
+    {
+      "id": "bc1-l17-q05",
+      "track": "catechism",
+      "lesson": 17,
+      "title": "Q91",
+      "prompt": "After Christ had remained forty days on earth, whither did He go?",
+      "text": "After forty days Christ ascended into heaven, and the day on which He ascended into heaven is called Ascension day.",
+      "phrases": [
+        "After forty days Christ ascended into heaven,",
+        "and the day on",
+        "which He ascended into heaven is called Ascension day."
+      ]
+    }
+  ]
+}

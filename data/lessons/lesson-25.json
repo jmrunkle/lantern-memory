@@ -1,0 +1,65 @@
+{
+  "lesson": 25,
+  "title": "Lesson 25: On Contrition",
+  "slug": "baltimore-catechism-i-lesson-25-on-contrition",
+  "sourceUrl": "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-25-on-contrition/",
+  "items": [
+    {
+      "id": "bc1-l25-q01",
+      "track": "catechism",
+      "lesson": 25,
+      "title": "Q195",
+      "prompt": "What is contrition, or sorrow for sin?",
+      "text": "Contrition, or sorrow for sin, is a hatred of sin and a true grief of the soul for having offended God, with a firm purpose of sinning no more.",
+      "phrases": [
+        "Contrition,",
+        "or sorrow for sin,",
+        "is a hatred of sin",
+        "and a true grief of the soul for having offended God,",
+        "with a firm purpose of sinning no more."
+      ]
+    },
+    {
+      "id": "bc1-l25-q02",
+      "track": "catechism",
+      "lesson": 25,
+      "title": "Q201",
+      "prompt": "Why should we be sorry for our sins?",
+      "text": "We should be sorry for our sins, because sin is the greatest of evils and an offense against God our Creator, Preserver, and Redeemer, and because mortal sin shuts us out of heaven and condemns us to the eternal pains of hell.",
+      "phrases": [
+        "We should be sorry for our sins,",
+        "because sin is the greatest of evils",
+        "and an offense against God our Creator,",
+        "Preserver,",
+        "and Redeemer, and",
+        "because mortal sin shuts us out of heaven",
+        "and condemns us to the eternal pains of hell."
+      ]
+    },
+    {
+      "id": "bc1-l25-q03",
+      "track": "catechism",
+      "lesson": 25,
+      "title": "Q206",
+      "prompt": "What do you mean by a firm purpose of sinning no more?",
+      "text": "By a firm purpose of sinning no more I mean a fixed resolve not only to avoid all mortal sin, but also its near occasions.",
+      "phrases": [
+        "By a firm purpose of sinning no more I mean a fixed resolve not only to avoid all mortal sin,",
+        "but also its near occasions."
+      ]
+    },
+    {
+      "id": "bc1-l25-q04",
+      "track": "catechism",
+      "lesson": 25,
+      "title": "Q207",
+      "prompt": "What do you mean by the near occasions of sin?",
+      "text": "By the near occasions of sin I mean all the persons, places, and things that may easily lead us into sin.",
+      "phrases": [
+        "By the near occasions of sin I mean all the persons,",
+        "places,",
+        "and things that may easily lead us into sin."
+      ]
+    }
+  ]
+}

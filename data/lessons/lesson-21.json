@@ -1,0 +1,75 @@
+{
+  "lesson": 21,
+  "title": "Lesson 21: On the Sacraments in General",
+  "slug": "baltimore-catechism-i-lesson-21-on-the-sacraments-in-general",
+  "sourceUrl": "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-21-on-the-sacraments-in-general/",
+  "items": [
+    {
+      "id": "bc1-l21-q01",
+      "track": "catechism",
+      "lesson": 21,
+      "title": "Q136",
+      "prompt": "What is a Sacrament?",
+      "text": "A Sacrament is an outward sign instituted by Christ to give grace.",
+      "phrases": [
+        "A Sacrament is an outward sign",
+        "instituted by Christ to give grace."
+      ]
+    },
+    {
+      "id": "bc1-l21-q02",
+      "track": "catechism",
+      "lesson": 21,
+      "title": "Q137",
+      "prompt": "How many Sacraments are there?",
+      "text": "There are seven Sacraments: Baptism, Confirmation, Holy Eucharist, Penance, Extreme Unction, Holy Orders, and Matrimony.",
+      "phrases": [
+        "There are seven Sacraments:",
+        "Baptism, Confirmation,",
+        "Holy Eucharist,",
+        "Penance,",
+        "Extreme Unction,",
+        "Holy Orders,",
+        "and Matrimony."
+      ]
+    },
+    {
+      "id": "bc1-l21-q03",
+      "track": "catechism",
+      "lesson": 21,
+      "title": "Q138",
+      "prompt": "Whence have the Sacraments the power of giving grace?",
+      "text": "The Sacraments have the power of giving grace from the merits of Jesus Christ.",
+      "phrases": [
+        "The Sacraments have the power of giving",
+        "grace from the merits of Jesus Christ."
+      ]
+    },
+    {
+      "id": "bc1-l21-q04",
+      "track": "catechism",
+      "lesson": 21,
+      "title": "Q147",
+      "prompt": "Do the Sacraments always give grace?",
+      "text": "The Sacraments always give grace, if we receive them with the right dispositions.",
+      "phrases": [
+        "The Sacraments always give grace,",
+        "if we receive them with the right dispositions."
+      ]
+    },
+    {
+      "id": "bc1-l21-q05",
+      "track": "catechism",
+      "lesson": 21,
+      "title": "Q148",
+      "prompt": "Can we receive the Sacraments more than once?",
+      "text": "We can receive the Sacraments more than once, except Baptism, Confirmation, and Holy Orders.",
+      "phrases": [
+        "We can receive the Sacraments more than once,",
+        "except Baptism,",
+        "Confirmation,",
+        "and Holy Orders."
+      ]
+    }
+  ]
+}

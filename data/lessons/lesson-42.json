@@ -1,0 +1,61 @@
+{
+  "lesson": 42,
+  "title": "Lesson 42: On the 3rd – 6th Commandments of the Church",
+  "slug": "baltimore-catechism-i-lesson-42-on-the-3rd-6th-commandments-of-the-church",
+  "sourceUrl": "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-42-on-the-3rd-6th-commandments-of-the-church/",
+  "items": [
+    {
+      "id": "bc1-l42-q01",
+      "track": "catechism",
+      "lesson": 42,
+      "title": "Q397",
+      "prompt": "What is meant by the command of confessing at least once a year?",
+      "text": "By the command of confessing at least once a year is meant that we are obliged, under pain of mortal sin, to go to Confession within the year.",
+      "phrases": [
+        "By the command of confessing at least once a year is meant",
+        "that we are obliged,",
+        "under pain of mortal sin,",
+        "to go to Confession within the year."
+      ]
+    },
+    {
+      "id": "bc1-l42-q02",
+      "track": "catechism",
+      "lesson": 42,
+      "title": "Q400",
+      "prompt": "What sin does he commit who neglects to receive Communion during the Easter time?",
+      "text": "He who neglects to receive Communion during the Easter time commits a mortal sin.",
+      "phrases": [
+        "He",
+        "who neglects to receive Communion during the Easter time commits a mortal sin."
+      ]
+    },
+    {
+      "id": "bc1-l42-q03",
+      "track": "catechism",
+      "lesson": 42,
+      "title": "Q401",
+      "prompt": "What is the Easter time?",
+      "text": "The Easter time is, in this country, the time between the first Sunday of Lent and Trinity Sunday.",
+      "phrases": [
+        "The Easter time is,",
+        "in this country,",
+        "the time between the first Sunday of Lent",
+        "and Trinity Sunday."
+      ]
+    },
+    {
+      "id": "bc1-l42-q04",
+      "track": "catechism",
+      "lesson": 42,
+      "title": "Q402",
+      "prompt": "Are we obliged to contribute to the support of our pastors?",
+      "text": "We are obliged to contribute to the support of our pastors, and to bear our share in the expenses of the Church and school.",
+      "phrases": [
+        "We are obliged to contribute to the support of our pastors,",
+        "and to bear our share in the expenses of the Church",
+        "and school."
+      ]
+    }
+  ]
+}

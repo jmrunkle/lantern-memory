@@ -1,0 +1,109 @@
+{
+  "lesson": 12,
+  "title": "Lesson 12: On God and His Perfections",
+  "slug": "baltimore-catechism-i-lesson-12-on-god-and-his-perfections",
+  "sourceUrl": "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-12-on-god-and-his-perfections/",
+  "items": [
+    {
+      "id": "bc1-l12-q01",
+      "track": "catechism",
+      "lesson": 12,
+      "title": "Q13",
+      "prompt": "What is God?",
+      "text": "God is a spirit infinitely perfect.",
+      "phrases": [
+        "God is a",
+        "spirit infinitely perfect."
+      ]
+    },
+    {
+      "id": "bc1-l12-q02",
+      "track": "catechism",
+      "lesson": 12,
+      "title": "Q14",
+      "prompt": "Had God a beginning?",
+      "text": "God had no beginning; He always was and He always will be.",
+      "phrases": [
+        "God had no beginning;",
+        "He always was and He always will be."
+      ]
+    },
+    {
+      "id": "bc1-l12-q03",
+      "track": "catechism",
+      "lesson": 12,
+      "title": "Q15",
+      "prompt": "Where is God?",
+      "text": "God is everywhere.",
+      "phrases": [
+        "God is",
+        "everywhere."
+      ]
+    },
+    {
+      "id": "bc1-l12-q04",
+      "track": "catechism",
+      "lesson": 12,
+      "title": "Q16",
+      "prompt": "If God is everywhere, why do we not see Him?",
+      "text": "We do not see God, because He is a pure spirit and cannot be seen with bodily eyes.",
+      "phrases": [
+        "We do not see God,",
+        "because He is a pure spirit",
+        "and cannot be seen with bodily eyes."
+      ]
+    },
+    {
+      "id": "bc1-l12-q05",
+      "track": "catechism",
+      "lesson": 12,
+      "title": "Q17",
+      "prompt": "Does God see us?",
+      "text": "God sees us and watches over us.",
+      "phrases": [
+        "God sees us",
+        "and watches over us."
+      ]
+    },
+    {
+      "id": "bc1-l12-q06",
+      "track": "catechism",
+      "lesson": 12,
+      "title": "Q18",
+      "prompt": "Does God know all things?",
+      "text": "God knows all things, even our most secret thoughts, words, and actions.",
+      "phrases": [
+        "God knows all things,",
+        "even our most secret thoughts,",
+        "words,",
+        "and actions."
+      ]
+    },
+    {
+      "id": "bc1-l12-q07",
+      "track": "catechism",
+      "lesson": 12,
+      "title": "Q19",
+      "prompt": "Can God do all things?",
+      "text": "God can do all things, and nothing is hard or impossible to Him.",
+      "phrases": [
+        "God can do all things,",
+        "and nothing is hard or impossible to Him."
+      ]
+    },
+    {
+      "id": "bc1-l12-q08",
+      "track": "catechism",
+      "lesson": 12,
+      "title": "Q20",
+      "prompt": "Is God just, holy, and merciful?",
+      "text": "God is all just, all holy, all merciful, as He is infinitely perfect.",
+      "phrases": [
+        "God is all just,",
+        "all holy,",
+        "all merciful,",
+        "as He is infinitely perfect."
+      ]
+    }
+  ]
+}

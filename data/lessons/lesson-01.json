@@ -8,124 +8,17 @@
       "id": "bc1-l01-q01",
       "track": "catechism",
       "lesson": 1,
-      "title": "Q1",
-      "prompt": "Who made the world?",
-      "text": "God made the world.",
+      "title": "Lord's Prayer",
+      "prompt": "Say the Lord's Prayer.",
+      "text": "Our Father, who art in Heaven, Hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in Heaven. Give us this day our daily bread. And Forgive us our trespasses, as we forgive those who trespass against us. And Lead us not into temptation, but Deliver us from evil. Amen.",
       "phrases": [
-        "God made",
-        "the world."
-      ]
-    },
-    {
-      "id": "bc1-l01-q02",
-      "track": "catechism",
-      "lesson": 1,
-      "title": "Q2",
-      "prompt": "Who made you?",
-      "text": "God made me.",
-      "phrases": [
-        "God made",
-        "me."
-      ]
-    },
-    {
-      "id": "bc1-l01-q03",
-      "track": "catechism",
-      "lesson": 1,
-      "title": "Q3",
-      "prompt": "Who taught us the Lord's Prayer?",
-      "text": "Jesus Christ taught us the Lord's Prayer.",
-      "phrases": [
-        "Jesus Christ taught us",
-        "the Lord's Prayer."
-      ]
-    },
-    {
-      "id": "bc1-l01-q04",
-      "track": "catechism",
-      "lesson": 1,
-      "title": "Q4",
-      "prompt": "Why did God make you?",
-      "text": "God made me to know Him, to love Him, and to serve Him in this world, and to be happy with Him forever in heaven.",
-      "phrases": [
-        "God made me to know Him,",
-        "to love Him,",
-        "and to serve Him",
-        "in this world,",
-        "and to be happy with Him forever in heaven."
-      ],
-      "anchorIcons": [
-        { "phrase": "know Him", "emoji": "💡" },
-        { "phrase": "love Him", "emoji": "❤️" },
-        { "phrase": "serve Him", "emoji": "🙏" },
-        { "phrase": "this world", "emoji": "🌍" },
-        { "phrase": "in heaven", "emoji": "✨" }
-      ]
-    },
-    {
-      "id": "bc1-l01-q05",
-      "track": "catechism",
-      "lesson": 1,
-      "title": "Q5",
-      "prompt": "What is the Lord's Prayer?",
-      "text": "The Lord's Prayer is the prayer that Jesus Christ Himself taught His Apostles when they asked Him how to pray.",
-      "phrases": [
-        "The Lord's Prayer is the prayer",
-        "that Jesus Christ Himself",
-        "taught His Apostles",
-        "when they asked Him how to pray."
-      ]
-    },
-    {
-      "id": "bc1-l01-q06",
-      "track": "catechism",
-      "lesson": 1,
-      "title": "Q6",
-      "prompt": "Why do we call God our Father?",
-      "text": "We call God our Father because He created us, loves us, watches over us, and promises us a home in heaven.",
-      "phrases": [
-        "We call God our Father",
-        "because He created us,",
-        "loves us,",
-        "watches over us,",
-        "and promises us a home in heaven."
-      ],
-      "anchorIcons": [
-        { "phrase": "created us", "emoji": "🌱" },
-        { "phrase": "loves us", "emoji": "❤️" },
-        { "phrase": "watches over us", "emoji": "🕯️" },
-        { "phrase": "home in heaven", "emoji": "☁️" }
-      ]
-    },
-    {
-      "id": "bc1-l01-q07",
-      "track": "catechism",
-      "lesson": 1,
-      "title": "Q7",
-      "prompt": "What do we ask for when we say, \"Give us this day our daily bread\"?",
-      "text": "We ask God for everything we need for our souls and for our bodies each day.",
-      "phrases": [
-        "We ask God",
-        "for everything we need",
-        "for our souls",
-        "and for our bodies each day."
-      ],
-      "anchorIcons": [
-        { "phrase": "our souls", "emoji": "🕊️" },
-        { "phrase": "our bodies", "emoji": "🍞" }
-      ]
-    },
-    {
-      "id": "bc1-l01-q08",
-      "track": "catechism",
-      "lesson": 1,
-      "title": "Q8",
-      "prompt": "What do we mean when we say, \"Amen\"?",
-      "text": "When we say Amen, we mean: So be it! Let it be done as we have prayed.",
-      "phrases": [
-        "When we say Amen, we mean:",
-        "So be it!",
-        "Let it be done as we have prayed."
+        "Our Father, who art in Heaven,",
+        "Hallowed be Thy name. Thy kingdom come.",
+        "Thy will be done on earth as it is in Heaven.",
+        "Give us this day our daily bread. And Forgive us our trespasses,",
+        "as we forgive those who trespass against us.",
+        "And Lead us not into temptation,",
+        "but Deliver us from evil. Amen."
       ]
     }
   ]

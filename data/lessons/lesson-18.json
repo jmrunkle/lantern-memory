@@ -1,0 +1,59 @@
+{
+  "lesson": 18,
+  "title": "Lesson 18: On the Holy Ghost",
+  "slug": "baltimore-catechism-i-lesson-18-on-the-holy-ghost",
+  "sourceUrl": "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-18-on-the-holy-ghost/",
+  "items": [
+    {
+      "id": "bc1-l18-q01",
+      "track": "catechism",
+      "lesson": 18,
+      "title": "Q94",
+      "prompt": "Who is the Holy Ghost?",
+      "text": "The Holy Ghost is the third Person of the Blessed Trinity.",
+      "phrases": [
+        "The Holy Ghost is the",
+        "third Person of the Blessed Trinity."
+      ]
+    },
+    {
+      "id": "bc1-l18-q02",
+      "track": "catechism",
+      "lesson": 18,
+      "title": "Q97",
+      "prompt": "On what day did the Holy Ghost come down upon the Apostles?",
+      "text": "The Holy Ghost came down upon the Apostles ten days after the Ascension of our Lord; and the day on which He came down upon the Apostles is called Whitsunday, or Pentecost.",
+      "phrases": [
+        "The Holy Ghost came down upon the Apostles ten days after the Ascension of our Lord;",
+        "and the day on",
+        "which He came down upon the Apostles is called Whitsunday,",
+        "or Pentecost."
+      ]
+    },
+    {
+      "id": "bc1-l18-q03",
+      "track": "catechism",
+      "lesson": 18,
+      "title": "Q99",
+      "prompt": "Who sent the Holy Ghost upon the Apostles?",
+      "text": "Our Lord Jesus Christ sent the Holy Ghost upon the Apostles.",
+      "phrases": [
+        "Our Lord Jesus Christ sent",
+        "the Holy Ghost upon the Apostles."
+      ]
+    },
+    {
+      "id": "bc1-l18-q04",
+      "track": "catechism",
+      "lesson": 18,
+      "title": "Q100",
+      "prompt": "Why did Christ send the Holy Ghost?",
+      "text": "Christ sent the Holy Ghost to sanctify His Church, to enlighten and strengthen the Apostles, and to enable them to preach the Gospel.",
+      "phrases": [
+        "Christ sent the Holy Ghost to sanctify His Church,",
+        "to enlighten and strengthen the Apostles,",
+        "and to enable them to preach the Gospel."
+      ]
+    }
+  ]
+}

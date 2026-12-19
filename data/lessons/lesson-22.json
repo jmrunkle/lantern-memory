@@ -1,0 +1,78 @@
+{
+  "lesson": 22,
+  "title": "Lesson 22: On Baptism",
+  "slug": "baltimore-catechism-i-lesson-22-on-baptism",
+  "sourceUrl": "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-22-on-baptism/",
+  "items": [
+    {
+      "id": "bc1-l22-q01",
+      "track": "catechism",
+      "lesson": 22,
+      "title": "Q152",
+      "prompt": "What is Baptism?",
+      "text": "Baptism is a Sacrament which cleanses us from original sin, makes us Christians, children of God, and heirs of heaven.",
+      "phrases": [
+        "Baptism is a Sacrament",
+        "which cleanses us from original sin,",
+        "makes us Christians,",
+        "children of God,",
+        "and heirs of heaven."
+      ]
+    },
+    {
+      "id": "bc1-l22-q02",
+      "track": "catechism",
+      "lesson": 22,
+      "title": "Q153",
+      "prompt": "Are actual sins ever remitted by Baptism?",
+      "text": "Actual sins and all the punishment due to them are remitted by Baptism, if the person baptized be guilty of any, and is rightly disposed.",
+      "phrases": [
+        "Actual sins",
+        "and all the punishment due to them are remitted by Baptism,",
+        "if the person baptized be guilty of any,",
+        "and is rightly disposed."
+      ]
+    },
+    {
+      "id": "bc1-l22-q03",
+      "track": "catechism",
+      "lesson": 22,
+      "title": "Q154",
+      "prompt": "Is Baptism necessary to salvation?",
+      "text": "Baptism is necessary to salvation, because without it we cannot enter into the kingdom of heaven.",
+      "phrases": [
+        "Baptism is necessary to salvation,",
+        "because without it we cannot enter into the kingdom of heaven."
+      ]
+    },
+    {
+      "id": "bc1-l22-q04",
+      "track": "catechism",
+      "lesson": 22,
+      "title": "Q155",
+      "prompt": "Who can administer Baptism?",
+      "text": "The priest is the ordinary minister of Baptism; but in case of necessity any one who has the use of reason may baptize.",
+      "phrases": [
+        "The priest is the ordinary minister of Baptism;",
+        "but in case of necessity any one",
+        "who has the use of reason may baptize."
+      ]
+    },
+    {
+      "id": "bc1-l22-q05",
+      "track": "catechism",
+      "lesson": 22,
+      "title": "Q156",
+      "prompt": "How is Baptism given?",
+      "text": "Whoever baptizes should pour water on the head of the person to be baptized, and say, while pouring the water: I baptize thee in the name of the Father, and of the Son, and of the Holy Ghost.",
+      "phrases": [
+        "Whoever baptizes should pour water on the head of the person to be baptized,",
+        "and say,",
+        "while pouring the water:",
+        "I baptize thee in the name of the Father,",
+        "and of the Son,",
+        "and of the Holy Ghost."
+      ]
+    }
+  ]
+}

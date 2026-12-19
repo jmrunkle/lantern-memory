@@ -1,0 +1,99 @@
+{
+  "lesson": 16,
+  "title": "Lesson 16: On the Incarnation & Redemption",
+  "slug": "baltimore-catechism-i-lesson-16-on-the-incarnation-redemption",
+  "sourceUrl": "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-16-on-the-incarnation-redemption/",
+  "items": [
+    {
+      "id": "bc1-l16-q01",
+      "track": "catechism",
+      "lesson": 16,
+      "title": "Q60",
+      "prompt": "Did God abandon man after he fell into sin?",
+      "text": "God did not abandon man after he fell into sin, but promised him a Redeemer, who was to satisfy for man's sin and reopen to him the gates of heaven.",
+      "phrases": [
+        "God did not abandon man after he fell into sin,",
+        "but promised him a Redeemer,",
+        "who was to satisfy for man's sin",
+        "and reopen to him the gates of heaven."
+      ]
+    },
+    {
+      "id": "bc1-l16-q02",
+      "track": "catechism",
+      "lesson": 16,
+      "title": "Q61",
+      "prompt": "Who is the Redeemer?",
+      "text": "Our Blessed Lord and Saviour Jesus Christ is the Redeemer of mankind.",
+      "phrases": [
+        "Our Blessed Lord",
+        "and Saviour Jesus Christ is the Redeemer of mankind."
+      ]
+    },
+    {
+      "id": "bc1-l16-q03",
+      "track": "catechism",
+      "lesson": 16,
+      "title": "Q62",
+      "prompt": "What do you believe of Jesus Christ?",
+      "text": "I believe that Jesus Christ is the Son of God, the second Person of the Blessed Trinity, true God and true man.",
+      "phrases": [
+        "I believe",
+        "that Jesus Christ is the Son of God,",
+        "the second Person of the Blessed Trinity,",
+        "true God and true man."
+      ]
+    },
+    {
+      "id": "bc1-l16-q04",
+      "track": "catechism",
+      "lesson": 16,
+      "title": "Q69",
+      "prompt": "What do you mean by the Incarnation?",
+      "text": "By the Incarnation I mean that the Son of God was made man.",
+      "phrases": [
+        "By the Incarnation I mean",
+        "that the Son of God was made man."
+      ]
+    },
+    {
+      "id": "bc1-l16-q05",
+      "track": "catechism",
+      "lesson": 16,
+      "title": "Q70",
+      "prompt": "How was the Son of God made man?",
+      "text": "The Son of God was conceived and made man by the power of the Holy Ghost, in the womb of the Blessed Virgin Mary.",
+      "phrases": [
+        "The Son of God was conceived",
+        "and made man by the power of the Holy Ghost,",
+        "in the womb of the Blessed Virgin Mary."
+      ]
+    },
+    {
+      "id": "bc1-l16-q06",
+      "track": "catechism",
+      "lesson": 16,
+      "title": "Q74",
+      "prompt": "On what day was the Son of God conceived and made man?",
+      "text": "The Son of God was conceived and made man on Annunciation day–the day on which the Angel Gabriel announced to the Blessed Virgin Mary that she was to be the Mother of God.",
+      "phrases": [
+        "The Son of God was conceived",
+        "and made man on Annunciation day–the day on",
+        "which the Angel Gabriel announced to the Blessed Virgin Mary",
+        "that she was to be the Mother of God."
+      ]
+    },
+    {
+      "id": "bc1-l16-q07",
+      "track": "catechism",
+      "lesson": 16,
+      "title": "Q75",
+      "prompt": "On what day was Christ born?",
+      "text": "Christ was born on Christmas day in a stable at Bethlehem, over two thousand years ago.",
+      "phrases": [
+        "Christ was born on Christmas day in a stable at Bethlehem,",
+        "over two thousand years ago."
+      ]
+    }
+  ]
+}
