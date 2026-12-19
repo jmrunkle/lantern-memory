@@ -596,6 +596,19 @@ a {
   color: var(--text-muted);
 }
 
+.voice-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.voice-select {
+  max-width: 240px;
+}
+
 .select-control {
   min-height: 44px;
   padding: 8px 12px;

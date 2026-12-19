@@ -805,6 +805,8 @@ function renderStageContent(item, stage) {
 
   if (stage === "1") {
     const speechOk = isSpeechSupported();
+    const audio = getAudioSettings();
+    const voices = getAvailableVoices();
     return `
       <div class="passage-surface" aria-label="Passage text">
         ${phrases
@@ -843,6 +845,24 @@ function renderStageContent(item, stage) {
           <button type="button" class="btn" data-action="toggle-echo">
             ${ui.echoActive ? "Exit Echo Mode" : "🗣️ Echo Mode"}
           </button>
+          ${
+            speechOk
+              ? `
+            <div class="voice-select-wrap">
+              <label for="stage1-voice-select">Voice:</label>
+              <select id="stage1-voice-select" class="select-control voice-select" data-action="select-voice" aria-label="Select reading voice">
+                <option value="">System Default</option>
+                ${voices
+                  .map(
+                    (v) =>
+                      `<option value="${escapeHtml(v.voiceURI)}" ${v.voiceURI === audio.voiceURI ? "selected" : ""}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`
+                  )
+                  .join("")}
+              </select>
+            </div>
+          `
+              : ""
+          }
         </div>
         <button type="button" class="btn btn-primary" data-action="next-stage">
           Continue →
@@ -1396,7 +1416,7 @@ function renderModal() {
           </div>
 
           <div class="field-group">
-            <label for="voice-select" class="field-label">Reading Voice (Web Speech API)</label>
+            <label for="voice-select" class="field-label">Reading Voice (${voices.length} available)</label>
             <select id="voice-select" class="select-control" style="width:100%;" ${speechOk ? "" : "disabled"}>
               <option value="">System Default Voice</option>
               ${voices
@@ -1916,6 +1936,11 @@ appEl.addEventListener("change", (evt) => {
   const el = evt.target;
   if (el.dataset.action === "jump-stage") {
     changeStage(el.value);
+  } else if (el.dataset.action === "select-voice") {
+    const uri = el.value;
+    setVoice(uri);
+    setAudioSettings({ voiceURI: uri });
+    showToast("Voice updated");
   }
 });
 
@@ -1983,6 +2008,8 @@ function init() {
   onVoicesChanged(() => {
     if (ui.modal === "settings") {
       renderModal();
+    } else if (ui.view === "practice" && ui.activeStage === "1") {
+      render();
     }
   });
 

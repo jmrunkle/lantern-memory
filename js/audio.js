@@ -31,10 +31,29 @@ export function getAvailableVoices() {
 export function onVoicesChanged(callback) {
   if (!hasSpeech() || typeof callback !== "function") return () => {};
   const synth = window.speechSynthesis;
-  const handler = () => callback(getAvailableVoices());
+  let fallbackTimer = null;
+  const handler = () => {
+    if (fallbackTimer) {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
+    callback(getAvailableVoices());
+  };
+
+  if (getAvailableVoices().length === 0) {
+    fallbackTimer = setTimeout(() => {
+      fallbackTimer = null;
+      const loaded = getAvailableVoices();
+      if (loaded.length > 0) callback(loaded);
+    }, 250);
+  }
+
   if (typeof synth.addEventListener === "function") {
     synth.addEventListener("voiceschanged", handler);
-    return () => synth.removeEventListener("voiceschanged", handler);
+    return () => {
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      synth.removeEventListener("voiceschanged", handler);
+    };
   }
   const prev = synth.onvoiceschanged;
   synth.onvoiceschanged = () => {
@@ -42,6 +61,7 @@ export function onVoicesChanged(callback) {
     handler();
   };
   return () => {
+    if (fallbackTimer) clearTimeout(fallbackTimer);
     if (synth.onvoiceschanged === handler) {
       synth.onvoiceschanged = prev || null;
     }
