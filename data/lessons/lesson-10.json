@@ -12,10 +12,12 @@
       "prompt": "What is the manner in which a lay person is to baptize in case of necessity?",
       "text": "Pour common water on the head or face of the person to be baptized, and say while pouring it: \"I baptize thee in the name of the Father, and of the Son, and of the Holy Ghost.\"",
       "phrases": [
-        "Pour common water",
-        "on the head or face of the person to be baptized,",
+        "Pour common water on the head",
+        "or face of the person",
+        "to be baptized,",
         "and say while pouring it:",
-        "\"I baptize thee in the name of the Father,",
+        "\"I baptize thee",
+        "in the name of the Father,",
         "and of the Son,",
         "and of the Holy Ghost.\""
       ]

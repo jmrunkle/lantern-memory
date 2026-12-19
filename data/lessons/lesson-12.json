@@ -12,8 +12,7 @@
       "prompt": "What is God?",
       "text": "God is a spirit infinitely perfect.",
       "phrases": [
-        "God is a",
-        "spirit infinitely perfect."
+        "God is a spirit infinitely perfect."
       ]
     },
     {
@@ -25,7 +24,8 @@
       "text": "God had no beginning; He always was and He always will be.",
       "phrases": [
         "God had no beginning;",
-        "He always was and He always will be."
+        "He always was",
+        "and He always will be."
       ]
     },
     {
@@ -36,8 +36,7 @@
       "prompt": "Where is God?",
       "text": "God is everywhere.",
       "phrases": [
-        "God is",
-        "everywhere."
+        "God is everywhere."
       ]
     },
     {
@@ -61,8 +60,7 @@
       "prompt": "Does God see us?",
       "text": "God sees us and watches over us.",
       "phrases": [
-        "God sees us",
-        "and watches over us."
+        "God sees us and watches over us."
       ]
     },
     {
@@ -75,8 +73,7 @@
       "phrases": [
         "God knows all things,",
         "even our most secret thoughts,",
-        "words,",
-        "and actions."
+        "words, and actions."
       ]
     },
     {
@@ -88,7 +85,8 @@
       "text": "God can do all things, and nothing is hard or impossible to Him.",
       "phrases": [
         "God can do all things,",
-        "and nothing is hard or impossible to Him."
+        "and nothing is hard",
+        "or impossible to Him."
       ]
     },
     {

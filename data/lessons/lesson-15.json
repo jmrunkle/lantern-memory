@@ -12,7 +12,8 @@
       "prompt": "Is original sin the only kind of sin?",
       "text": "Original sin is not the only kind of sin; there is another kind of sin, which we commit ourselves, called actual sin.",
       "phrases": [
-        "Original sin is not the only kind of sin;",
+        "Original sin is not the only kind",
+        "of sin;",
         "there is another kind of sin,",
         "which we commit ourselves,",
         "called actual sin."
@@ -27,9 +28,9 @@
       "text": "Actual sin is any wilful thought, word, deed, or omission contrary to the law of God.",
       "phrases": [
         "Actual sin is any wilful thought,",
-        "word,",
-        "deed,",
-        "or omission contrary to the law of God."
+        "word, deed,",
+        "or omission contrary",
+        "to the law of God."
       ]
     },
     {
@@ -52,8 +53,8 @@
       "prompt": "What is mortal sin?",
       "text": "Mortal sin is a grievous offense against the law of God.",
       "phrases": [
-        "Mortal sin is a grievous",
-        "offense against the law of God."
+        "Mortal sin is a grievous offense",
+        "against the law of God."
       ]
     },
     {
@@ -64,8 +65,12 @@
       "prompt": "What is venial sin?",
       "text": "Venial sin is a slight offense against the law of God in matters of less importance, or in matters of great importance it is an offense committed without sufficient reflection or full consent of the will.",
       "phrases": [
-        "Venial sin is a slight offense against the law of God in matters of less importance,",
-        "or in matters of great importance it is an offense committed without sufficient reflection",
+        "Venial sin is a slight offense",
+        "against the law of God",
+        "in matters of less importance,",
+        "or in matters of great importance",
+        "it is an offense committed",
+        "without sufficient reflection",
         "or full consent of the will."
       ]
     },
@@ -78,8 +83,7 @@
       "text": "The chief sources of sin are seven: Pride, Covetousness, Lust, Anger, Gluttony, Envy, and Sloth; and they are commonly called capital sins.",
       "phrases": [
         "The chief sources of sin are seven:",
-        "Pride,",
-        "Covetousness,",
+        "Pride, Covetousness,",
         "Lust, Anger,",
         "Gluttony, Envy,",
         "and Sloth;",

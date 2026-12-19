@@ -13,11 +13,10 @@
       "text": "The Holy Eucharist is the Sacrament which contains the body and blood, soul and divinity, of our Lord Jesus Christ under the appearances of bread and wine.",
       "phrases": [
         "The Holy Eucharist is the Sacrament",
-        "which contains the body",
-        "and blood,",
+        "which contains the body and blood,",
         "soul and divinity,",
-        "of our Lord Jesus Christ under the appearances of bread",
-        "and wine."
+        "of our Lord Jesus Christ",
+        "under the appearances of bread and wine."
       ]
     },
     {
@@ -28,8 +27,8 @@
       "prompt": "What do you mean by the appearances of bread and wine?",
       "text": "By the appearances of bread and wine I mean the figure, the color, the taste, and whatever appears to the senses.",
       "phrases": [
-        "By the appearances of bread",
-        "and wine I mean the figure,",
+        "By the appearances",
+        "of bread and wine I mean the figure,",
         "the color,",
         "the taste,",
         "and whatever appears to the senses."
@@ -43,8 +42,9 @@
       "prompt": "When did Christ give His priests the power to change bread and wine into His body and blood?",
       "text": "Christ gave His priests the power to change bread and wine into His body and blood when He said to the Apostles, Do this for a commemoration of Me.",
       "phrases": [
-        "Christ gave His priests the power to change bread",
-        "and wine into His body",
+        "Christ gave His priests the power",
+        "to change bread and wine",
+        "into His body",
         "and blood",
         "when He said to the Apostles,",
         "Do this for a commemoration of Me."
@@ -58,9 +58,11 @@
       "prompt": "How do the priests exercise this power of changing bread and wine into the body and blood of Christ?",
       "text": "The priests exercise this power of changing bread and wine into the body and blood of Christ through the words of consecration in the Mass, which are the words of Christ: This is My body; this is My blood.",
       "phrases": [
-        "The priests exercise this power of changing bread",
-        "and wine into the body",
-        "and blood of Christ through the words of consecration in the Mass,",
+        "The priests exercise this power",
+        "of changing bread and wine",
+        "into the body",
+        "and blood of Christ through the words",
+        "of consecration in the Mass,",
         "which are the words of Christ:",
         "This is My body;",
         "this is My blood."

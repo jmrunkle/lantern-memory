@@ -12,7 +12,8 @@
       "prompt": "What is Confession?",
       "text": "Confession is the telling of our sins to a duly authorized priest, for the purpose of obtaining forgiveness.",
       "phrases": [
-        "Confession is the telling of our sins to a duly authorized priest,",
+        "Confession is the telling of our sins",
+        "to a duly authorized priest,",
         "for the purpose of obtaining forgiveness."
       ]
     },
@@ -24,8 +25,10 @@
       "prompt": "What sins are we bound to confess?",
       "text": "We are bound to confess all our mortal sins, but it is well also to confess our venial sins.",
       "phrases": [
-        "We are bound to confess all our mortal sins,",
-        "but it is well also to confess our venial sins."
+        "We are bound",
+        "to confess all our mortal sins,",
+        "but it is well also",
+        "to confess our venial sins."
       ]
     },
     {
@@ -36,8 +39,10 @@
       "prompt": "What should we do if we cannot remember the number of our sins?",
       "text": "If we cannot remember the number of our sins, we should tell the number as nearly as possible.",
       "phrases": [
-        "If we cannot remember the number of our sins,",
-        "we should tell the number as nearly as possible."
+        "If we cannot remember the number",
+        "of our sins,",
+        "we should tell the number",
+        "as nearly as possible."
       ]
     },
     {
@@ -48,8 +53,10 @@
       "prompt": "Is it a grievous offense wilfully to conceal a mortal sin in Confession?",
       "text": "It is a grievous offense wilfully to conceal a mortal sin in Confession, because we thereby tell a lie to the Holy Ghost, and make our Confession worthless.",
       "phrases": [
-        "It is a grievous offense wilfully to conceal a mortal sin in Confession,",
-        "because we thereby tell a lie to the Holy Ghost,",
+        "It is a grievous offense wilfully",
+        "to conceal a mortal sin in Confession,",
+        "because we thereby tell a lie",
+        "to the Holy Ghost,",
         "and make our Confession worthless."
       ]
     },
@@ -61,9 +68,11 @@
       "prompt": "What must he do who has wilfully concealed a mortal sin in Confession?",
       "text": "He who has wilfully concealed a mortal sin in Confession must not only confess it, but must also repeat all the sins he has committed since his last worthy Confession.",
       "phrases": [
-        "He",
-        "who has wilfully concealed a mortal sin in Confession must not only confess it,",
-        "but must also repeat all the sins he has committed since his last worthy Confession."
+        "He who has wilfully concealed a mortal sin",
+        "in Confession must not only confess it,",
+        "but must also repeat all the sins he",
+        "has committed",
+        "since his last worthy Confession."
       ]
     },
     {
@@ -74,8 +83,10 @@
       "prompt": "Why does the priest give us a penance after Confession?",
       "text": "The priest gives us a penance after Confession that we may satisfy God for the temporal punishment due to our sins.",
       "phrases": [
-        "The priest gives us a penance after Confession",
-        "that we may satisfy God for the temporal punishment due to our sins."
+        "The priest gives us a penance",
+        "after Confession that we may satisfy God",
+        "for the temporal punishment due",
+        "to our sins."
       ]
     }
   ]

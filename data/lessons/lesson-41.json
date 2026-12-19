@@ -12,13 +12,24 @@
       "prompt": "Which are the chief commandments of the Church?",
       "text": "The chief commandments of the Church are six: 1. To hear Mass on Sundays and holydays of obligation. 2. To fast and abstain on the days appointed. 3. To confess at least once a year. 4. To receive the Holy Eucharist during the Easter time. 5. To contribute to the support of our pastors. 6. Not to marry persons who are not Catholics, or who are related to us within the third degree of kindred, nor privately without witnesses, nor to solemnize marriage at forbidden times.",
       "phrases": [
-        "The chief commandments of the Church are six: 1.",
-        "To hear Mass on Sundays and holydays of obligation.",
-        "2. To fast and abstain on the days appointed. 3. To confess at least once a year. 4.",
-        "To receive the Holy Eucharist during the Easter time.",
-        "5. To contribute to the support of our pastors. 6. Not to marry persons who are not Catholics, or",
-        "who are related to us within the third degree of kindred,",
-        "nor privately without witnesses, nor to solemnize marriage at forbidden times."
+        "The chief commandments",
+        "of the Church are six:",
+        "1. To hear Mass on Sundays",
+        "and holydays of obligation.",
+        "2. To fast and abstain",
+        "on the days appointed.",
+        "3. To confess",
+        "at least once a year.",
+        "4. To receive the Holy Eucharist",
+        "during the Easter time.",
+        "5. To contribute to the support",
+        "of our pastors.",
+        "6. Not to marry persons",
+        "who are not Catholics,",
+        "or who are related to us",
+        "within the third degree of kindred,",
+        "nor privately without witnesses,",
+        "nor to solemnize marriage at forbidden times."
       ]
     },
     {
@@ -29,8 +40,11 @@
       "prompt": "Is it a mortal sin not to hear Mass on a Sunday or a holyday of obligation?",
       "text": "It is a mortal sin not to hear Mass on a Sunday or a holyday of obligation unless we are excused for a serious reason. They also commit a mortal sin who, having others under their charge, hinder them from hearing Mass, without a sufficient reason.",
       "phrases": [
-        "It is a mortal sin not to hear Mass on a Sunday",
-        "or a holyday of obligation unless we are excused for a serious reason.",
+        "It is a mortal sin not",
+        "to hear Mass on a Sunday",
+        "or a holyday of obligation",
+        "unless we are excused",
+        "for a serious reason.",
         "They also commit a mortal sin who,",
         "having others under their charge,",
         "hinder them from hearing Mass,",
@@ -61,7 +75,8 @@
         "By days of abstinence,",
         "I mean days on",
         "which we are forbidden to eat flesh-meat,",
-        "but are allowed the usual number of meals."
+        "but are allowed the usual number",
+        "of meals."
       ]
     },
     {
@@ -72,8 +87,8 @@
       "prompt": "Why does the Church command us to fast and abstain?",
       "text": "The Church commands us to fast and abstain in order that we may mortify our passions and satisfy for our sins.",
       "phrases": [
-        "The Church commands us to fast",
-        "and abstain in order",
+        "The Church commands us",
+        "to fast and abstain in order",
         "that we may mortify our passions",
         "and satisfy for our sins."
       ]

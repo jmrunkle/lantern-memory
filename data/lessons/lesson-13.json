@@ -12,8 +12,7 @@
       "prompt": "Is there but one God?",
       "text": "Yes; there is but one God.",
       "phrases": [
-        "Yes;",
-        "there is but one God."
+        "Yes; there is but one God."
       ]
     },
     {
@@ -54,7 +53,8 @@
       "text": "The Father is God and the first Person of the Blessed Trinity.",
       "phrases": [
         "The Father is God",
-        "and the first Person of the Blessed Trinity."
+        "and the first Person",
+        "of the Blessed Trinity."
       ]
     },
     {
@@ -66,7 +66,8 @@
       "text": "The Son is God and the second Person of the Blessed Trinity.",
       "phrases": [
         "The Son is God",
-        "and the second Person of the Blessed Trinity."
+        "and the second Person",
+        "of the Blessed Trinity."
       ]
     },
     {
@@ -78,7 +79,8 @@
       "text": "The Holy Ghost is God and the third Person of the Blessed Trinity.",
       "phrases": [
         "The Holy Ghost is God",
-        "and the third Person of the Blessed Trinity."
+        "and the third Person",
+        "of the Blessed Trinity."
       ]
     },
     {
@@ -89,8 +91,8 @@
       "prompt": "What do you mean by the Blessed Trinity?",
       "text": "By the Blessed Trinity I mean one God in three Divine Persons.",
       "phrases": [
-        "By the Blessed Trinity I mean",
-        "one God in three Divine Persons."
+        "By the Blessed Trinity I mean one God",
+        "in three Divine Persons."
       ]
     },
     {
@@ -103,7 +105,8 @@
       "phrases": [
         "The three Divine Persons are one",
         "and the same God,",
-        "having one and the same Divine nature and substance."
+        "having one and the same Divine nature",
+        "and substance."
       ]
     }
   ]

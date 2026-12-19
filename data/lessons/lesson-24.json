@@ -12,8 +12,9 @@
       "prompt": "What is the Sacrament of Penance?",
       "text": "Penance is a Sacrament in which the sins committed after Baptism are forgiven.",
       "phrases": [
-        "Penance is a Sacrament in",
-        "which the sins committed after Baptism are forgiven."
+        "Penance is a Sacrament",
+        "in which the sins committed",
+        "after Baptism are forgiven."
       ]
     },
     {
@@ -24,11 +25,16 @@
       "prompt": "What must we do to receive the Sacrament of Penance worthily?",
       "text": "To receive the Sacrament of Penance worthily we must do five things: 1. We must examine our conscience. 2. We must have sorrow for our sins. 3. We must make a firm resolution never more to offend God. 4. We must confess our sins to the priest. 5. We must accept the penance which the priest gives us.",
       "phrases": [
-        "To receive the Sacrament of Penance worthily we must do five things:",
+        "To receive the Sacrament",
+        "of Penance worthily we must do five things:",
         "1. We must examine our conscience.",
-        "2. We must have sorrow for our sins. 3.",
-        "We must make a firm resolution never more to offend God.",
-        "4. We must confess our sins to the priest.",
+        "2. We must have sorrow",
+        "for our sins.",
+        "3. We",
+        "must make a firm resolution never more",
+        "to offend God.",
+        "4. We must confess our sins",
+        "to the priest.",
         "5. We must accept the penance",
         "which the priest gives us."
       ]
@@ -41,8 +47,11 @@
       "prompt": "What is the examination of conscience?",
       "text": "The examination of conscience is an earnest effort to recall to mind all the sins we have committed since our last worthy confession.",
       "phrases": [
-        "The examination of conscience is an earnest effort to recall to",
-        "mind all the sins we have committed since our last worthy confession."
+        "The examination",
+        "of conscience is an earnest effort",
+        "to recall",
+        "to mind all the sins we have committed",
+        "since our last worthy confession."
       ]
     }
   ]

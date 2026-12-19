@@ -13,7 +13,8 @@
       "text": "An Indulgence is the remission in whole or in part of the temporal punishment due to sin.",
       "phrases": [
         "An Indulgence is the remission in whole",
-        "or in part of the temporal punishment due to sin."
+        "or in part",
+        "of the temporal punishment due to sin."
       ]
     },
     {
@@ -48,8 +49,9 @@
       "prompt": "What is a Partial Indulgence?",
       "text": "A Partial Indulgence is the remission of a part of the temporal punishment due to sin.",
       "phrases": [
-        "A Partial Indulgence is the remission of a",
-        "part of the temporal punishment due to sin."
+        "A Partial Indulgence is the remission",
+        "of a part",
+        "of the temporal punishment due to sin."
       ]
     },
     {
@@ -60,7 +62,8 @@
       "prompt": "What must we do to gain an Indulgence?",
       "text": "To gain an Indulgence we must be in the state of grace and perform the works enjoined.",
       "phrases": [
-        "To gain an Indulgence we must be in the state of grace",
+        "To gain an Indulgence we must be",
+        "in the state of grace",
         "and perform the works enjoined."
       ]
     }

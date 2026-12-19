@@ -14,7 +14,8 @@
       "phrases": [
         "The first Commandment is:",
         "I am the Lord thy God:",
-        "thou shalt not have strange gods before Me."
+        "thou shalt not have strange gods",
+        "before Me."
       ]
     },
     {
@@ -26,8 +27,7 @@
       "text": "We adore God by faith, hope, and love, by prayer and sacrifice.",
       "phrases": [
         "We adore God by faith,",
-        "hope,",
-        "and love,",
+        "hope, and love,",
         "by prayer and sacrifice."
       ]
     },
@@ -39,10 +39,12 @@
       "prompt": "How may the first Commandment be broken?",
       "text": "The first Commandment may be broken by giving to a creature the honor which belongs to God alone; by false worship; and by attributing to a creature a perfection which belongs to God alone.",
       "phrases": [
-        "The first Commandment may be broken by giving to a creature the honor",
+        "The first Commandment may be broken",
+        "by giving to a creature the honor",
         "which belongs to God alone;",
         "by false worship;",
-        "and by attributing to a creature a perfection",
+        "and by attributing",
+        "to a creature a perfection",
         "which belongs to God alone."
       ]
     },
@@ -54,9 +56,9 @@
       "prompt": "Are sins against faith, hope, and charity also sins against the first Commandment?",
       "text": "Sins against faith, hope, and charity are also sins against the first Commandment.",
       "phrases": [
-        "Sins against faith,",
-        "hope,",
-        "and charity are also sins against the first Commandment."
+        "Sins against faith, hope, and charity",
+        "are also sins",
+        "against the first Commandment."
       ]
     },
     {
@@ -68,12 +70,12 @@
       "text": "A person sins against faith: 1st, by not trying to know what God has taught; 2d, by refusing to believe all that God has taught; 3d, by neglecting to profess his belief in what God has taught.",
       "phrases": [
         "A person sins against faith:",
-        "1st,",
-        "by not trying to know what God has taught;",
-        "2d,",
-        "by refusing to believe all that God has taught;",
-        "3d,",
-        "by neglecting to profess his belief in what God has taught."
+        "1st, by not trying",
+        "to know what God has taught;",
+        "2d, by refusing to believe all",
+        "that God has taught; 3d,",
+        "by neglecting to profess his belief",
+        "in what God has taught."
       ]
     },
     {
@@ -84,7 +86,9 @@
       "prompt": "Are we obliged to make open profession of our faith?",
       "text": "We are obliged to make open profession of our faith as often as God's honor, our neighbor's spiritual good, or our own requires it.",
       "phrases": [
-        "We are obliged to make open profession of our faith as often as God's honor,",
+        "We are obliged",
+        "to make open profession of our faith",
+        "as often as God's honor,",
         "our neighbor's spiritual good,",
         "or our own requires it."
       ]
@@ -97,8 +101,8 @@
       "prompt": "Which are the sins against hope?",
       "text": "The sins against hope are presumption and despair.",
       "phrases": [
-        "The sins against hope",
-        "are presumption and despair."
+        "The sins against hope are presumption",
+        "and despair."
       ]
     },
     {
@@ -109,8 +113,9 @@
       "prompt": "What is presumption?",
       "text": "Presumption is a rash expectation of salvation without making proper use of the necessary means to obtain it.",
       "phrases": [
-        "Presumption is a rash expectation of salvation without making",
-        "proper use of the necessary means to obtain it."
+        "Presumption is a rash expectation",
+        "of salvation without making proper use",
+        "of the necessary means to obtain it."
       ]
     },
     {

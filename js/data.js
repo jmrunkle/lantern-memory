@@ -36,10 +36,12 @@ export const PRAYERS = [
       "Hail Mary, full of grace,",
       "the Lord is with thee.",
       "Blessed art thou amongst women,",
-      "and blessed is the fruit of thy womb, Jesus.",
+      "and blessed is",
+      "the fruit of thy womb, Jesus.",
       "Holy Mary, Mother of God,",
       "pray for us sinners,",
-      "now and at the hour of our death. Amen."
+      "now and at the hour of our death.",
+      "Amen."
     ],
     anchorIcons: [
       { phrase: "full of grace", emoji: "✨", cue: "Full of Grace" },
@@ -62,10 +64,14 @@ export const PRAYERS = [
       "Our Father, who art in heaven,",
       "hallowed be Thy name;",
       "Thy kingdom come;",
-      "Thy will be done on earth as it is in heaven.",
+      "Thy will be done",
+      "on earth as it is in heaven.",
       "Give us this day our daily bread;",
-      "and forgive us our trespasses as we forgive those who trespass against us;",
-      "and lead us not into temptation, but deliver us from evil. Amen."
+      "and forgive us our trespasses",
+      "as we forgive those",
+      "who trespass against us;",
+      "and lead us not into temptation,",
+      "but deliver us from evil. Amen."
     ],
     anchorIcons: [
       { phrase: "in heaven", emoji: "☁️", cue: "In Heaven" },
@@ -85,13 +91,29 @@ export const PRAYERS = [
     prompt: "The Apostles' Creed",
     text: "I believe in God, the Father Almighty, Creator of Heaven and earth; and in Jesus Christ, His only Son, Our Lord, Who was conceived by the Holy Ghost, born of the Virgin Mary, suffered under Pontius Pilate, was crucified, died, and was buried. He descended into Hell; the third day He arose again from the dead; He ascended into Heaven, sitteth at the right hand of God, the Father Almighty; from thence He shall come to judge the living and the dead. I believe in the Holy Ghost, the holy Catholic Church, the communion of saints, the forgiveness of sins, the resurrection of the body, and the life everlasting. Amen.",
     phrases: [
-      "I believe in God, the Father Almighty, Creator of Heaven and earth;",
-      "and in Jesus Christ, His only Son, Our Lord, Who was conceived by the Holy Ghost,",
-      "born of the Virgin Mary, suffered under Pontius Pilate, was crucified, died, and was buried.",
-      "He descended into Hell; the third day He arose again from the dead;",
-      "He ascended into Heaven, sitteth at the right hand of God, the Father Almighty;",
-      "from thence He shall come to judge the living and the dead.",
-      "I believe in the Holy Ghost, the holy Catholic Church, the communion of saints, the forgiveness of sins, the resurrection of the body, and the life everlasting. Amen."
+      "I believe in God,",
+      "the Father Almighty,",
+      "Creator of Heaven and earth;",
+      "and in Jesus Christ,",
+      "His only Son, Our Lord,",
+      "Who was conceived by the Holy Ghost,",
+      "born of the Virgin Mary,",
+      "suffered under Pontius Pilate,",
+      "was crucified, died, and was buried.",
+      "He descended into Hell;",
+      "the third day",
+      "He arose again from the dead;",
+      "He ascended into Heaven,",
+      "sitteth at the right hand of God,",
+      "the Father Almighty;",
+      "from thence He shall come",
+      "to judge the living and the dead.",
+      "I believe in the Holy Ghost,",
+      "the holy Catholic Church,",
+      "the communion of saints,",
+      "the forgiveness of sins,",
+      "the resurrection of the body,",
+      "and the life everlasting. Amen."
     ],
     anchorIcons: [
       { phrase: "Creator of Heaven and earth", emoji: "🌍", cue: "Creator" },
@@ -115,11 +137,22 @@ export const PRAYERS = [
     text: "I confess to Almighty God, to blessed Mary, ever Virgin, to blessed Michael the Archangel, to blessed John the Baptist, to the holy Apostles Peter and Paul, and to all the Saints, that I have sinned exceedingly in thought, word and deed, through my fault, through my fault, through my most grievous fault. Therefore, I beseech blessed Mary, ever Virgin, blessed Michael the Archangel, blessed John the Baptist, the holy Apostles Peter and Paul, and all the Saints, to pray to the Lord our God for me.",
     phrases: [
       "I confess to Almighty God,",
-      "to blessed Mary, ever Virgin, to blessed Michael the Archangel,",
-      "to blessed John the Baptist, to the holy Apostles Peter and Paul, and to all the Saints,",
-      "that I have sinned exceedingly in thought, word and deed, through my fault, through my fault, through my most grievous fault.",
-      "Therefore, I beseech blessed Mary, ever Virgin, blessed Michael the Archangel, blessed John the Baptist,",
-      "the holy Apostles Peter and Paul, and all the Saints, to pray to the Lord our God for me."
+      "to blessed Mary, ever Virgin,",
+      "to blessed Michael the Archangel,",
+      "to blessed John the Baptist,",
+      "to the holy Apostles Peter and Paul,",
+      "and to all the Saints,",
+      "that I have sinned exceedingly",
+      "in thought, word and deed,",
+      "through my fault, through my fault,",
+      "through my most grievous fault.",
+      "Therefore, I beseech blessed Mary, ever Virgin,",
+      "blessed Michael the Archangel,",
+      "blessed John the Baptist,",
+      "the holy Apostles Peter and Paul,",
+      "and all the Saints,",
+      "to pray to the Lord our God",
+      "for me."
     ],
     anchorIcons: [
       { phrase: "Almighty God", emoji: "☀️", cue: "Almighty God" },
@@ -141,10 +174,19 @@ export const PRAYERS = [
     text: "O my God! I firmly believe that Thou art one God in three Divine Persons, Father, Son, and Holy Ghost; I believe that Thy Divine Son became man, and died for our sins, and that he will come to judge the living and the dead. I believe these and all the truths which the Holy Catholic Church teaches, because Thou hast revealed them, who canst neither deceive nor be deceived.",
     phrases: [
       "O my God!",
-      "I firmly believe that Thou art one God in three Divine Persons, Father, Son, and Holy Ghost;",
-      "I believe that Thy Divine Son became man, and died for our sins,",
-      "and that he will come to judge the living and the dead.",
-      "I believe these and all the truths which the Holy Catholic Church teaches, because Thou hast revealed them, who canst neither deceive nor be deceived."
+      "I firmly believe",
+      "that Thou art one God",
+      "in three Divine Persons,",
+      "Father, Son, and Holy Ghost;",
+      "I believe that Thy Divine Son",
+      "became man,",
+      "and died for our sins,",
+      "and that he will come",
+      "to judge the living and the dead.",
+      "I believe these and all the truths",
+      "which the Holy Catholic Church teaches,",
+      "because Thou hast revealed them,",
+      "who canst neither deceive nor be deceived."
     ],
     anchorIcons: [
       { phrase: "three Divine Persons", emoji: "☘️", cue: "Three Persons" },
@@ -165,10 +207,12 @@ export const PRAYERS = [
     phrases: [
       "O my God!",
       "Relying on Thy infinite goodness and promises,",
-      "I hope to obtain pardon of my sins,",
+      "I hope to obtain",
+      "pardon of my sins,",
       "the help of Thy grace,",
       "and life everlasting,",
-      "through the merits of Jesus Christ, my Lord and Redeemer. Amen."
+      "through the merits of Jesus Christ,",
+      "my Lord and Redeemer. Amen."
     ],
     anchorIcons: [
       { phrase: "infinite goodness", emoji: "🌟", cue: "Goodness" },
@@ -187,12 +231,16 @@ export const PRAYERS = [
     prompt: "An Act of Love",
     text: "O my God! I love Thee above all things, with my whole heart and soul, because Thou art all-good and worthy of all love. I love my neighbor as myself for the love of Thee. I forgive all who have injured me, and ask pardon of all whom I have injured. Amen.",
     phrases: [
-      "O my God! I love Thee above all things,",
+      "O my God!",
+      "I love Thee above all things,",
       "with my whole heart and soul,",
-      "because Thou art all-good and worthy of all love.",
-      "I love my neighbor as myself for the love of Thee.",
+      "because Thou art all-good",
+      "and worthy of all love.",
+      "I love my neighbor as myself",
+      "for the love of Thee.",
       "I forgive all who have injured me,",
-      "and ask pardon of all whom I have injured. Amen."
+      "and ask pardon",
+      "of all whom I have injured. Amen."
     ],
     anchorIcons: [
       { phrase: "above all things", emoji: "👑", cue: "Above All" },
@@ -211,13 +259,21 @@ export const PRAYERS = [
     prompt: "An Act of Contrition",
     text: "O my God! I am heartily sorry for having offended Thee, and I detest all my sins, because I dread the loss of heaven and the pains of hell, but most of all because they offend Thee, my God, who art all-good and deserving of all my love. I firmly resolve, with the help of Thy grace, to confess my sins, to do penance, and to amend my life. Amen.",
     phrases: [
-      "O my God! I am heartily sorry for having offended Thee,",
+      "O my God!",
+      "I am heartily sorry",
+      "for having offended Thee,",
       "and I detest all my sins,",
-      "because I dread the loss of heaven and the pains of hell,",
-      "but most of all because they offend Thee, my God,",
-      "who art all-good and deserving of all my love.",
-      "I firmly resolve, with the help of Thy grace,",
-      "to confess my sins, to do penance, and to amend my life. Amen."
+      "because I dread the loss of heaven",
+      "and the pains of hell,",
+      "but most of all",
+      "because they offend Thee, my God,",
+      "who art all-good",
+      "and deserving of all my love.",
+      "I firmly resolve,",
+      "with the help of Thy grace,",
+      "to confess my sins,",
+      "to do penance,",
+      "and to amend my life. Amen."
     ],
     anchorIcons: [
       { phrase: "heartily sorry", emoji: "😢", cue: "Sorry" },
@@ -239,7 +295,8 @@ export const PRAYERS = [
     phrases: [
       "Bless us, O Lord!",
       "and these Thy gifts,",
-      "which we are about to receive from Thy bounty,",
+      "which we are about to receive",
+      "from Thy bounty,",
       "through Christ our Lord. Amen."
     ],
     anchorIcons: [
@@ -257,11 +314,14 @@ export const PRAYERS = [
     prompt: "Thanksgiving After Meals",
     text: "We give Thee thanks for all Thy benefits, O Almighty God, who livest and reignest forever, and may the souls of the faithful departed through the mercy of God, rest in peace. Amen.",
     phrases: [
-      "We give Thee thanks for all Thy benefits,",
+      "We give Thee thanks",
+      "for all Thy benefits,",
       "O Almighty God,",
       "who livest and reignest forever,",
-      "and may the souls of the faithful departed",
-      "through the mercy of God, rest in peace. Amen."
+      "and may the souls",
+      "of the faithful departed",
+      "through the mercy of God,",
+      "rest in peace. Amen."
     ],
     anchorIcons: [
       { phrase: "give Thee thanks", emoji: "🙌", cue: "Thanks" },

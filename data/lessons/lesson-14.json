@@ -12,8 +12,8 @@
       "prompt": "Which are the chief creatures of God?",
       "text": "The chief creatures of God are men and angels.",
       "phrases": [
-        "The chief creatures of",
-        "God are men and angels."
+        "The chief creatures",
+        "of God are men and angels."
       ]
     },
     {
@@ -36,8 +36,8 @@
       "prompt": "Who were the first man and woman?",
       "text": "The first man and woman were Adam and Eve.",
       "phrases": [
-        "The first man and",
-        "woman were Adam and Eve."
+        "The first man",
+        "and woman were Adam and Eve."
       ]
     },
     {
@@ -48,10 +48,9 @@
       "prompt": "Were Adam and Eve innocent and holy when they came from the hand of God?",
       "text": "Adam and Eve were innocent and holy when they came from the hand of God.",
       "phrases": [
-        "Adam",
-        "and Eve were innocent",
-        "and holy",
-        "when they came from the hand of God."
+        "Adam and Eve were innocent",
+        "and holy when they came",
+        "from the hand of God."
       ]
     },
     {
@@ -62,8 +61,10 @@
       "prompt": "Did Adam and Eve remain faithful to God?",
       "text": "Adam and Eve did not remain faithful to God; but broke His command by eating the forbidden fruit.",
       "phrases": [
-        "Adam and Eve did not remain faithful to God;",
-        "but broke His command by eating the forbidden fruit."
+        "Adam and Eve did not remain faithful",
+        "to God;",
+        "but broke His command",
+        "by eating the forbidden fruit."
       ]
     },
     {
@@ -88,9 +89,13 @@
       "prompt": "What evil befell us through the disobedience of our first parents?",
       "text": "Through the disobedience of our first parents we all inherit their sin and punishment, as we should have shared in their happiness if they had remained faithful.",
       "phrases": [
-        "Through the disobedience of our first parents we all inherit their sin",
+        "Through the disobedience",
+        "of our first parents",
+        "we all inherit their sin",
         "and punishment,",
-        "as we should have shared in their happiness if they had remained faithful."
+        "as we should have shared",
+        "in their happiness",
+        "if they had remained faithful."
       ]
     },
     {
@@ -101,8 +106,8 @@
       "prompt": "What is the sin called which we inherit from our first parents?",
       "text": "The sin which we inherit from our first parents is called original sin.",
       "phrases": [
-        "The sin",
-        "which we inherit from our first parents is called original sin."
+        "The sin which we inherit",
+        "from our first parents is called original sin."
       ]
     },
     {
@@ -115,7 +120,8 @@
       "phrases": [
         "The Blessed Virgin Mary,",
         "through the merits of her Divine Son,",
-        "was preserved free from the guilt of original sin,",
+        "was preserved free from the guilt",
+        "of original sin,",
         "and this privilege is called her Immaculate Conception."
       ]
     }

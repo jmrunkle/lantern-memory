@@ -24,8 +24,8 @@
       "prompt": "What are we commanded by the fourth Commandment?",
       "text": "We are commanded by the fourth Commandment to honor, love, and obey our parents in all that is not sin.",
       "phrases": [
-        "We are commanded by the fourth Commandment to honor,",
-        "love,",
+        "We are commanded",
+        "by the fourth Commandment to honor, love,",
         "and obey our parents in all",
         "that is not sin."
       ]
@@ -40,9 +40,7 @@
       "phrases": [
         "We are also bound to honor",
         "and obey our bishops,",
-        "pastors,",
-        "magistrates,",
-        "teachers,",
+        "pastors, magistrates, teachers,",
         "and other lawful superiors."
       ]
     },
@@ -55,8 +53,8 @@
       "text": "The fourth Commandment forbids all disobedience, contempt, and stubbornness towards our parents or lawful superiors.",
       "phrases": [
         "The fourth Commandment forbids all disobedience,",
-        "contempt,",
-        "and stubbornness towards our parents or lawful superiors."
+        "contempt, and stubbornness towards our parents",
+        "or lawful superiors."
       ]
     },
     {
@@ -79,12 +77,13 @@
       "prompt": "What are we commanded by the fifth Commandment?",
       "text": "We are commanded by the fifth Commandment to live in peace and union with our neighbor, to respect his rights, to seek his spiritual and bodily welfare, and to take proper care of our own life and health.",
       "phrases": [
-        "We are commanded by the fifth Commandment to live in peace",
+        "We are commanded by the fifth Commandment",
+        "to live in peace",
         "and union with our neighbor,",
         "to respect his rights,",
         "to seek his spiritual and bodily welfare,",
-        "and to take proper care of our own life",
-        "and health."
+        "and to take proper care",
+        "of our own life and health."
       ]
     },
     {
@@ -96,10 +95,8 @@
       "text": "The fifth Commandment forbids all wilful murder, fighting, anger, hatred, revenge, and bad example.",
       "phrases": [
         "The fifth Commandment forbids all wilful murder,",
-        "fighting,",
-        "anger,",
-        "hatred,",
-        "revenge,",
+        "fighting, anger,",
+        "hatred, revenge,",
         "and bad example."
       ]
     },
@@ -123,10 +120,10 @@
       "prompt": "What are we commanded by the sixth Commandment?",
       "text": "We are commanded by the sixth Commandment to be pure in thought and modest in all our looks, words, and actions.",
       "phrases": [
-        "We are commanded by the sixth Commandment to be pure in thought",
+        "We are commanded by the sixth Commandment",
+        "to be pure in thought",
         "and modest in all our looks,",
-        "words,",
-        "and actions."
+        "words, and actions."
       ]
     },
     {
@@ -137,11 +134,11 @@
       "prompt": "What is forbidden by the sixth Commandment?",
       "text": "The sixth commandment forbids all unchaste freedom with another's wife or husband; also all immodesty with ourselves or others in looks, dress, words, or actions.",
       "phrases": [
-        "The sixth commandment forbids all unchaste freedom with another's wife",
-        "or husband;",
-        "also all immodesty with ourselves or others in looks,",
-        "dress,",
-        "words,",
+        "The sixth commandment forbids all unchaste freedom",
+        "with another's wife or husband;",
+        "also all immodesty with ourselves",
+        "or others in looks,",
+        "dress, words,",
         "or actions."
       ]
     },
@@ -153,9 +150,9 @@
       "prompt": "Does the sixth Commandment forbid the reading of bad and immodest books and newspapers?",
       "text": "The sixth Commandment does forbid the reading of bad and immodest books and newspapers.",
       "phrases": [
-        "The sixth Commandment does forbid the reading of bad",
-        "and immodest books",
-        "and newspapers."
+        "The sixth Commandment does forbid the reading",
+        "of bad",
+        "and immodest books and newspapers."
       ]
     }
   ]

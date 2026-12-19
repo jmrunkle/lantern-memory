@@ -12,9 +12,10 @@
       "prompt": "When are the bread and wine changed into the body and blood of Christ?",
       "text": "The bread and wine are changed into the body and blood of Christ at the consecration in the Mass.",
       "phrases": [
-        "The bread",
-        "and wine are changed into the body",
-        "and blood of Christ at the consecration in the Mass."
+        "The bread and wine are changed",
+        "into the body",
+        "and blood of Christ",
+        "at the consecration in the Mass."
       ]
     },
     {
@@ -25,7 +26,8 @@
       "prompt": "What is the Mass?",
       "text": "The Mass is the unbloody sacrifice of the body and blood of Christ.",
       "phrases": [
-        "The Mass is the unbloody sacrifice of the body",
+        "The Mass is the unbloody sacrifice",
+        "of the body",
         "and blood of Christ."
       ]
     },
@@ -37,8 +39,8 @@
       "prompt": "Is the Mass the same sacrifice as that of the cross?",
       "text": "The Mass is the same sacrifice as that of the cross.",
       "phrases": [
-        "The Mass is the same sacrifice as",
-        "that of the cross."
+        "The Mass is the same sacrifice",
+        "as that of the cross."
       ]
     },
     {
@@ -49,9 +51,10 @@
       "prompt": "How should we assist at Mass?",
       "text": "We should assist at Mass with great interior recollection and piety, and with every outward mark of respect and devotion.",
       "phrases": [
-        "We should assist at Mass with great interior recollection",
-        "and piety,",
-        "and with every outward mark of respect and devotion."
+        "We should assist at Mass",
+        "with great interior recollection and piety,",
+        "and with every outward mark",
+        "of respect and devotion."
       ]
     }
   ]

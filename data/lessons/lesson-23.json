@@ -13,8 +13,8 @@
       "text": "Confirmation is a Sacrament through which we receive the Holy Ghost to make us strong and perfect Christians and soldiers of Jesus Christ.",
       "phrases": [
         "Confirmation is a Sacrament through",
-        "which we receive the Holy Ghost to make us strong",
-        "and perfect Christians",
+        "which we receive the Holy Ghost",
+        "to make us strong and perfect Christians",
         "and soldiers of Jesus Christ."
       ]
     },
@@ -26,8 +26,8 @@
       "prompt": "Who administers Confirmation?",
       "text": "The bishop is the ordinary minister of Confirmation.",
       "phrases": [
-        "The bishop is the",
-        "ordinary minister of Confirmation."
+        "The bishop is the ordinary minister",
+        "of Confirmation."
       ]
     },
     {
@@ -38,10 +38,12 @@
       "prompt": "How does the bishop give Confirmation?",
       "text": "The bishop extends his hands over those who are to be confirmed, prays that they may receive the Holy Ghost, and anoints the forehead of each with holy chrism in the form of a cross.",
       "phrases": [
-        "The bishop extends his hands over those",
-        "who are to be confirmed,",
+        "The bishop extends his hands",
+        "over those who are to be confirmed,",
         "prays that they may receive the Holy Ghost,",
-        "and anoints the forehead of each with holy chrism in the form of a cross."
+        "and anoints the forehead of each",
+        "with holy chrism in the form",
+        "of a cross."
       ]
     },
     {
@@ -52,9 +54,12 @@
       "prompt": "What does the bishop say in anointing the person he confirms?",
       "text": "In anointing the person he confirms the bishop says: I sign thee with the sign of the cross, and I confirm thee with the chrism of salvation, in the name of the Father, and of the Son, and of the Holy Ghost.",
       "phrases": [
-        "In anointing the person he confirms the bishop says:",
-        "I sign thee with the sign of the cross,",
-        "and I confirm thee with the chrism of salvation,",
+        "In anointing the person he confirms",
+        "the bishop says:",
+        "I sign thee",
+        "with the sign of the cross,",
+        "and I confirm thee",
+        "with the chrism of salvation,",
         "in the name of the Father,",
         "and of the Son,",
         "and of the Holy Ghost."
@@ -80,8 +85,8 @@
       "prompt": "What is a state of grace?",
       "text": "A state of grace is freedom from mortal sin.",
       "phrases": [
-        "A state of grace",
-        "is freedom from mortal sin."
+        "A state of grace is freedom",
+        "from mortal sin."
       ]
     },
     {
@@ -94,8 +99,8 @@
       "phrases": [
         "It is a sin to neglect Confirmation,",
         "especially in these evil days",
-        "when faith",
-        "and morals are exposed to so many",
+        "when faith and morals are exposed",
+        "to so many",
         "and such violent temptations."
       ]
     }

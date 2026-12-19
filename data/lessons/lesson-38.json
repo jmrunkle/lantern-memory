@@ -13,7 +13,8 @@
       "text": "The second Commandment is: Thou shalt not take the name of the Lord thy God in vain.",
       "phrases": [
         "The second Commandment is:",
-        "Thou shalt not take the name of the Lord thy God in vain."
+        "Thou shalt not take the name",
+        "of the Lord thy God in vain."
       ]
     },
     {
@@ -24,10 +25,12 @@
       "prompt": "What are we commanded by the second Commandment?",
       "text": "We are commanded by the second Commandment to speak with reverence of God and of the saints, and of all holy things, and to keep our lawful oaths and vows.",
       "phrases": [
-        "We are commanded by the second Commandment to speak with reverence of God",
+        "We are commanded by the second Commandment",
+        "to speak with reverence of God",
         "and of the saints,",
         "and of all holy things,",
-        "and to keep our lawful oaths and vows."
+        "and to keep our lawful oaths",
+        "and vows."
       ]
     },
     {
@@ -38,8 +41,9 @@
       "prompt": "What is an oath?",
       "text": "An oath is the calling upon God to witness the truth of what we say.",
       "phrases": [
-        "An oath is the calling upon God",
-        "to witness the truth of what we say."
+        "An oath is the calling",
+        "upon God to witness the truth",
+        "of what we say."
       ]
     },
     {
@@ -50,7 +54,8 @@
       "prompt": "What is a vow?",
       "text": "A vow is a deliberate promise made to God to do something that is pleasing to Him.",
       "phrases": [
-        "A vow is a deliberate promise made to God to do something",
+        "A vow is a deliberate promise made",
+        "to God to do something",
         "that is pleasing to Him."
       ]
     },
@@ -65,7 +70,8 @@
         "Not to fulfill our vows is a sin,",
         "mortal or venial,",
         "according to the nature of the vow",
-        "and the intention we had in making it."
+        "and the intention we had",
+        "in making it."
       ]
     },
     {
@@ -77,11 +83,9 @@
       "text": "The second Commandment forbids all false, rash, unjust, and unnecessary oaths, blasphemy, cursing, and profane words.",
       "phrases": [
         "The second Commandment forbids all false,",
-        "rash,",
-        "unjust,",
+        "rash, unjust,",
         "and unnecessary oaths,",
-        "blasphemy,",
-        "cursing,",
+        "blasphemy, cursing,",
         "and profane words."
       ]
     },
@@ -120,7 +124,8 @@
       "text": "The third Commandment forbids all unnecessary servile work and whatever else may hinder the due observance of the Lord's day.",
       "phrases": [
         "The third Commandment forbids all unnecessary servile work",
-        "and whatever else may hinder the due observance of the Lord's day."
+        "and whatever else may hinder the due observance",
+        "of the Lord's day."
       ]
     },
     {
@@ -131,8 +136,9 @@
       "prompt": "What are servile works?",
       "text": "Servile works are those which require labor rather of body than of mind.",
       "phrases": [
-        "Servile works are those",
-        "which require labor rather of body than of mind."
+        "Servile works are those which require labor rather",
+        "of body",
+        "than of mind."
       ]
     },
     {

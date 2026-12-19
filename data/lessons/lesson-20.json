@@ -12,7 +12,10 @@
       "prompt": "Which are the means instituted by our Lord to enable men at all times to share in the fruits of the Redemption?",
       "text": "The means instituted by our Lord to enable men at all times to share in the fruits of His Redemption are the Church and the Sacraments.",
       "phrases": [
-        "The means instituted by our Lord to enable men at all times to share in the fruits of His Redemption are the Church",
+        "The means instituted by our Lord",
+        "to enable men at all times",
+        "to share in the fruits",
+        "of His Redemption are the Church",
         "and the Sacraments."
       ]
     },
@@ -24,10 +27,12 @@
       "prompt": "What is the Church?",
       "text": "The Church is the congregation of all those who profess the faith of Christ, partake of the same Sacraments, and are governed by their lawful pastors under one visible Head.",
       "phrases": [
-        "The Church is the congregation of all those",
-        "who profess the faith of Christ,",
+        "The Church is the congregation",
+        "of all those who profess the faith",
+        "of Christ,",
         "partake of the same Sacraments,",
-        "and are governed by their lawful pastors under one visible Head."
+        "and are governed by their lawful pastors",
+        "under one visible Head."
       ]
     },
     {
@@ -38,8 +43,8 @@
       "prompt": "Who is the invisible Head of the Church?",
       "text": "Jesus Christ is the invisible Head of the Church.",
       "phrases": [
-        "Jesus Christ is the",
-        "invisible Head of the Church."
+        "Jesus Christ is the invisible Head",
+        "of the Church."
       ]
     },
     {
@@ -80,8 +85,8 @@
       "prompt": "In which Church are these marks found?",
       "text": "These marks are found in the Holy Roman Catholic Church alone.",
       "phrases": [
-        "These marks are found in",
-        "the Holy Roman Catholic Church alone."
+        "These marks are found",
+        "in the Holy Roman Catholic Church alone."
       ]
     }
   ]

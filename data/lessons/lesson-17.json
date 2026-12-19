@@ -26,8 +26,7 @@
       "prompt": "On what day did Christ die?",
       "text": "Christ died on Good Friday.",
       "phrases": [
-        "Christ died",
-        "on Good Friday."
+        "Christ died on Good Friday."
       ]
     },
     {
@@ -38,8 +37,7 @@
       "prompt": "Why did Christ suffer and die?",
       "text": "Christ suffered and died for our sins.",
       "phrases": [
-        "Christ suffered and",
-        "died for our sins."
+        "Christ suffered and died for our sins."
       ]
     },
     {
@@ -66,7 +64,8 @@
       "phrases": [
         "After forty days Christ ascended into heaven,",
         "and the day on",
-        "which He ascended into heaven is called Ascension day."
+        "which He ascended",
+        "into heaven is called Ascension day."
       ]
     }
   ]

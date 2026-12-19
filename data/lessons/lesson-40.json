@@ -24,7 +24,9 @@
       "prompt": "What are we commanded by the seventh Commandment?",
       "text": "By the seventh Commandment we are commanded to give to all men what belongs to them and to respect their property.",
       "phrases": [
-        "By the seventh Commandment we are commanded to give to all men what belongs to them",
+        "By the seventh Commandment we are commanded",
+        "to give to all men what belongs",
+        "to them",
         "and to respect their property."
       ]
     },
@@ -62,8 +64,8 @@
       "prompt": "Are we obliged to repair the damage we have unjustly caused?",
       "text": "We are bound to repair the damage we have unjustly caused.",
       "phrases": [
-        "We are bound to repair",
-        "the damage we have unjustly caused."
+        "We are bound",
+        "to repair the damage we have unjustly caused."
       ]
     },
     {
@@ -75,7 +77,8 @@
       "text": "The eighth Commandment is: Thou shalt not bear false witness against thy neighbor.",
       "phrases": [
         "The eighth Commandment is:",
-        "Thou shalt not bear false witness against thy neighbor."
+        "Thou shalt not bear false witness",
+        "against thy neighbor."
       ]
     },
     {
@@ -86,7 +89,8 @@
       "prompt": "What are we commanded by the eighth Commandment?",
       "text": "We are commanded by the eighth Commandment to speak the truth in all things, and to be careful of the honor and reputation of every one.",
       "phrases": [
-        "We are commanded by the eighth Commandment to speak the truth in all things,",
+        "We are commanded by the eighth Commandment",
+        "to speak the truth in all things,",
         "and to be careful of the honor",
         "and reputation of every one."
       ]
@@ -100,8 +104,7 @@
       "text": "The eighth Commandment forbids all rash judgments, backbiting, slanders, and lies.",
       "phrases": [
         "The eighth Commandment forbids all rash judgments,",
-        "backbiting,",
-        "slanders,",
+        "backbiting, slanders,",
         "and lies."
       ]
     },
@@ -125,8 +128,9 @@
       "prompt": "What are we commanded by the ninth Commandment?",
       "text": "We are commanded by the ninth Commandment to keep ourselves pure in thought and desire.",
       "phrases": [
-        "We are commanded by the ninth Commandment to keep ourselves pure in thought",
-        "and desire."
+        "We are commanded by the ninth Commandment",
+        "to keep ourselves pure",
+        "in thought and desire."
       ]
     },
     {
@@ -139,7 +143,8 @@
       "phrases": [
         "The ninth Commandment forbids unchaste thoughts,",
         "desires of another's wife or husband,",
-        "and all other unlawful impure thoughts and desires."
+        "and all other unlawful impure thoughts",
+        "and desires."
       ]
     },
     {
@@ -162,7 +167,8 @@
       "prompt": "What are we commanded by the tenth Commandment?",
       "text": "By the tenth Commandment we are commanded to be content with what we have, and to rejoice in our neighbor's welfare.",
       "phrases": [
-        "By the tenth Commandment we are commanded to be content with what we have,",
+        "By the tenth Commandment we are commanded",
+        "to be content with what we have,",
         "and to rejoice in our neighbor's welfare."
       ]
     },
@@ -174,7 +180,8 @@
       "prompt": "What is forbidden by the tenth Commandment?",
       "text": "The tenth Commandment forbids all desires to take or keep wrongfully what belongs to another.",
       "phrases": [
-        "The tenth Commandment forbids all desires to take",
+        "The tenth Commandment forbids all desires",
+        "to take",
         "or keep wrongfully what belongs to another."
       ]
     }
