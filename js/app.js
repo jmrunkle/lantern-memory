@@ -816,36 +816,7 @@ function renderStageContent(item, stage) {
     const audio = getAudioSettings();
     const voices = getAvailableVoices();
     return `
-      <div class="passage-surface" aria-label="Passage text">
-        ${phrases
-          .map((phrase, idx) => {
-            const isSpeaking = ui.speakingPhraseIdx === idx;
-            const isEcho = ui.echoActive && ui.echoIndex === idx;
-            return `<div class="phrase-line ${isSpeaking ? "speaking" : ""} ${isEcho ? "echo-active" : ""}">${escapeHtml(phrase)}</div>`;
-          })
-          .join("")}
-      </div>
-
-      ${
-        ui.echoActive
-          ? `
-        <div class="echo-prompt-box">
-          <div>
-            <strong>Echo Mode (${ui.echoIndex + 1} of ${phrases.length})</strong>
-            <div style="font-size:0.9rem;color:var(--text-muted);">Listen, repeat the highlighted line aloud, then tap Next.</div>
-          </div>
-          <div class="controls-group">
-            <button type="button" class="btn btn-sm" data-action="echo-repeat">Repeat Line</button>
-            <button type="button" class="btn btn-sm btn-primary" data-action="echo-next">
-              ${ui.echoIndex + 1 < phrases.length ? "Next Phrase →" : "Finish Echo"}
-            </button>
-          </div>
-        </div>
-      `
-          : ""
-      }
-
-      <div class="action-row between">
+      <div class="stage1-audio-bar">
         <div class="controls-group">
           <button type="button" class="btn" data-action="read-all" ${speechOk ? "" : "disabled"}>
             ${ui.isReadingAll ? "⏹ Stop Reading" : "🔊 Read All"}
@@ -872,15 +843,47 @@ function renderStageContent(item, stage) {
               : ""
           }
         </div>
+        ${
+          !speechOk
+            ? `<p class="stage1-audio-note">Your browser does not support Web Speech audio, so read each line aloud gently at your own pace.</p>`
+            : ""
+        }
+      </div>
+
+      ${
+        ui.echoActive
+          ? `
+        <div class="echo-prompt-box">
+          <div>
+            <strong>Echo Mode (${ui.echoIndex + 1} of ${phrases.length})</strong>
+            <div style="font-size:0.9rem;color:var(--text-muted);">Listen, repeat the highlighted line aloud, then tap Next.</div>
+          </div>
+          <div class="controls-group">
+            <button type="button" class="btn btn-sm" data-action="echo-repeat">Repeat Line</button>
+            <button type="button" class="btn btn-sm btn-primary" data-action="echo-next">
+              ${ui.echoIndex + 1 < phrases.length ? "Next Phrase →" : "Finish Echo"}
+            </button>
+          </div>
+        </div>
+      `
+          : ""
+      }
+
+      <div class="passage-surface" aria-label="Passage text">
+        ${phrases
+          .map((phrase, idx) => {
+            const isSpeaking = ui.speakingPhraseIdx === idx;
+            const isEcho = ui.echoActive && ui.echoIndex === idx;
+            return `<div class="phrase-line ${isSpeaking ? "speaking" : ""} ${isEcho ? "echo-active" : ""}">${escapeHtml(phrase)}</div>`;
+          })
+          .join("")}
+      </div>
+
+      <div class="action-row" style="justify-content:flex-end;">
         <button type="button" class="btn btn-primary" data-action="next-stage">
           Continue →
         </button>
       </div>
-      ${
-        !speechOk
-          ? `<p style="font-size:0.84rem;color:var(--text-muted);margin-top:10px;">Your browser does not support Web Speech audio, so read each line aloud gently at your own pace.</p>`
-          : ""
-      }
     `;
   }
 

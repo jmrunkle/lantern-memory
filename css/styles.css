@@ -615,6 +615,16 @@ a {
   max-width: 240px;
 }
 
+.stage1-audio-bar {
+  margin-bottom: 16px;
+}
+
+.stage1-audio-note {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin: 10px 0 0;
+}
+
 .select-control {
   min-height: 44px;
   padding: 8px 12px;
