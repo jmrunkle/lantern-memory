@@ -76,6 +76,200 @@ export const PRAYERS = [
       { phrase: "forgive us", emoji: "🤝", cue: "Forgive" },
       { phrase: "deliver us from evil", emoji: "🛡️", cue: "Deliver From Evil" }
     ]
+  },
+  {
+    id: "prayer-apostles-creed",
+    track: "prayers",
+    lesson: null,
+    title: "The Apostles' Creed",
+    prompt: "The Apostles' Creed",
+    text: "I believe in God, the Father Almighty, Creator of Heaven and earth; and in Jesus Christ, His only Son, Our Lord, Who was conceived by the Holy Ghost, born of the Virgin Mary, suffered under Pontius Pilate, was crucified, died, and was buried. He descended into Hell; the third day He arose again from the dead; He ascended into Heaven, sitteth at the right hand of God, the Father Almighty; from thence He shall come to judge the living and the dead. I believe in the Holy Ghost, the holy Catholic Church, the communion of saints, the forgiveness of sins, the resurrection of the body, and the life everlasting. Amen.",
+    phrases: [
+      "I believe in God, the Father Almighty, Creator of Heaven and earth;",
+      "and in Jesus Christ, His only Son, Our Lord, Who was conceived by the Holy Ghost,",
+      "born of the Virgin Mary, suffered under Pontius Pilate, was crucified, died, and was buried.",
+      "He descended into Hell; the third day He arose again from the dead;",
+      "He ascended into Heaven, sitteth at the right hand of God, the Father Almighty;",
+      "from thence He shall come to judge the living and the dead.",
+      "I believe in the Holy Ghost, the holy Catholic Church, the communion of saints, the forgiveness of sins, the resurrection of the body, and the life everlasting. Amen."
+    ],
+    anchorIcons: [
+      { phrase: "Creator of Heaven and earth", emoji: "🌍", cue: "Creator" },
+      { phrase: "Jesus Christ", emoji: "✝️", cue: "Jesus Christ" },
+      { phrase: "Virgin Mary", emoji: "🌹", cue: "Virgin Mary" },
+      { phrase: "crucified, died, and was buried", emoji: "⚰️", cue: "Crucified & Buried" },
+      { phrase: "arose again from the dead", emoji: "🌅", cue: "Arose Again" },
+      { phrase: "ascended into Heaven", emoji: "☁️", cue: "Ascended" },
+      { phrase: "judge the living and the dead", emoji: "⚖️", cue: "Judge" },
+      { phrase: "Holy Ghost", emoji: "🕊️", cue: "Holy Ghost" },
+      { phrase: "holy Catholic Church", emoji: "⛪", cue: "Catholic Church" },
+      { phrase: "life everlasting", emoji: "✨", cue: "Life Everlasting" }
+    ]
+  },
+  {
+    id: "prayer-confiteor",
+    track: "prayers",
+    lesson: null,
+    title: "The Confiteor",
+    prompt: "I Confess to Almighty God",
+    text: "I confess to Almighty God, to blessed Mary, ever Virgin, to blessed Michael the Archangel, to blessed John the Baptist, to the holy Apostles Peter and Paul, and to all the Saints, that I have sinned exceedingly in thought, word and deed, through my fault, through my fault, through my most grievous fault. Therefore, I beseech blessed Mary, ever Virgin, blessed Michael the Archangel, blessed John the Baptist, the holy Apostles Peter and Paul, and all the Saints, to pray to the Lord our God for me.",
+    phrases: [
+      "I confess to Almighty God,",
+      "to blessed Mary, ever Virgin, to blessed Michael the Archangel,",
+      "to blessed John the Baptist, to the holy Apostles Peter and Paul, and to all the Saints,",
+      "that I have sinned exceedingly in thought, word and deed, through my fault, through my fault, through my most grievous fault.",
+      "Therefore, I beseech blessed Mary, ever Virgin, blessed Michael the Archangel, blessed John the Baptist,",
+      "the holy Apostles Peter and Paul, and all the Saints, to pray to the Lord our God for me."
+    ],
+    anchorIcons: [
+      { phrase: "Almighty God", emoji: "☀️", cue: "Almighty God" },
+      { phrase: "blessed Mary", emoji: "🌹", cue: "Mary" },
+      { phrase: "Michael the Archangel", emoji: "⚔️", cue: "St. Michael" },
+      { phrase: "John the Baptist", emoji: "💧", cue: "St. John" },
+      { phrase: "Peter and Paul", emoji: "🔑", cue: "Peter & Paul" },
+      { phrase: "all the Saints", emoji: "🌟", cue: "Saints" },
+      { phrase: "thought, word and deed", emoji: "💭", cue: "Thought, Word, Deed" },
+      { phrase: "pray to the Lord", emoji: "🙏", cue: "Pray to the Lord" }
+    ]
+  },
+  {
+    id: "prayer-act-of-faith",
+    track: "prayers",
+    lesson: null,
+    title: "Act of Faith",
+    prompt: "An Act of Faith",
+    text: "O my God! I firmly believe that Thou art one God in three Divine Persons, Father, Son, and Holy Ghost; I believe that Thy Divine Son became man, and died for our sins, and that he will come to judge the living and the dead. I believe these and all the truths which the Holy Catholic Church teaches, because Thou hast revealed them, who canst neither deceive nor be deceived.",
+    phrases: [
+      "O my God!",
+      "I firmly believe that Thou art one God in three Divine Persons, Father, Son, and Holy Ghost;",
+      "I believe that Thy Divine Son became man, and died for our sins,",
+      "and that he will come to judge the living and the dead.",
+      "I believe these and all the truths which the Holy Catholic Church teaches, because Thou hast revealed them, who canst neither deceive nor be deceived."
+    ],
+    anchorIcons: [
+      { phrase: "three Divine Persons", emoji: "☘️", cue: "Three Persons" },
+      { phrase: "became man", emoji: "👶", cue: "Became Man" },
+      { phrase: "died for our sins", emoji: "✝️", cue: "Died for Sins" },
+      { phrase: "judge the living and the dead", emoji: "⚖️", cue: "Judge" },
+      { phrase: "Holy Catholic Church", emoji: "⛪", cue: "Catholic Church" },
+      { phrase: "neither deceive nor be deceived", emoji: "💡", cue: "Truth" }
+    ]
+  },
+  {
+    id: "prayer-act-of-hope",
+    track: "prayers",
+    lesson: null,
+    title: "Act of Hope",
+    prompt: "An Act of Hope",
+    text: "O my God! Relying on Thy infinite goodness and promises, I hope to obtain pardon of my sins, the help of Thy grace, and life everlasting, through the merits of Jesus Christ, my Lord and Redeemer. Amen.",
+    phrases: [
+      "O my God!",
+      "Relying on Thy infinite goodness and promises,",
+      "I hope to obtain pardon of my sins,",
+      "the help of Thy grace,",
+      "and life everlasting,",
+      "through the merits of Jesus Christ, my Lord and Redeemer. Amen."
+    ],
+    anchorIcons: [
+      { phrase: "infinite goodness", emoji: "🌟", cue: "Goodness" },
+      { phrase: "promises", emoji: "🌈", cue: "Promises" },
+      { phrase: "pardon of my sins", emoji: "🤝", cue: "Pardon" },
+      { phrase: "help of Thy grace", emoji: "🕊️", cue: "Grace" },
+      { phrase: "life everlasting", emoji: "☁️", cue: "Life Everlasting" },
+      { phrase: "Jesus Christ", emoji: "✝️", cue: "Jesus Christ" }
+    ]
+  },
+  {
+    id: "prayer-act-of-love",
+    track: "prayers",
+    lesson: null,
+    title: "Act of Love",
+    prompt: "An Act of Love",
+    text: "O my God! I love Thee above all things, with my whole heart and soul, because Thou art all-good and worthy of all love. I love my neighbor as myself for the love of Thee. I forgive all who have injured me, and ask pardon of all whom I have injured. Amen.",
+    phrases: [
+      "O my God! I love Thee above all things,",
+      "with my whole heart and soul,",
+      "because Thou art all-good and worthy of all love.",
+      "I love my neighbor as myself for the love of Thee.",
+      "I forgive all who have injured me,",
+      "and ask pardon of all whom I have injured. Amen."
+    ],
+    anchorIcons: [
+      { phrase: "above all things", emoji: "👑", cue: "Above All" },
+      { phrase: "whole heart and soul", emoji: "❤️", cue: "Heart & Soul" },
+      { phrase: "all-good", emoji: "☀️", cue: "All-Good" },
+      { phrase: "my neighbor", emoji: "🫂", cue: "Neighbor" },
+      { phrase: "forgive all", emoji: "🤝", cue: "Forgive" },
+      { phrase: "ask pardon", emoji: "🙏", cue: "Ask Pardon" }
+    ]
+  },
+  {
+    id: "prayer-act-of-contrition",
+    track: "prayers",
+    lesson: null,
+    title: "Act of Contrition",
+    prompt: "An Act of Contrition",
+    text: "O my God! I am heartily sorry for having offended Thee, and I detest all my sins, because I dread the loss of heaven and the pains of hell, but most of all because they offend Thee, my God, who art all-good and deserving of all my love. I firmly resolve, with the help of Thy grace, to confess my sins, to do penance, and to amend my life. Amen.",
+    phrases: [
+      "O my God! I am heartily sorry for having offended Thee,",
+      "and I detest all my sins,",
+      "because I dread the loss of heaven and the pains of hell,",
+      "but most of all because they offend Thee, my God,",
+      "who art all-good and deserving of all my love.",
+      "I firmly resolve, with the help of Thy grace,",
+      "to confess my sins, to do penance, and to amend my life. Amen."
+    ],
+    anchorIcons: [
+      { phrase: "heartily sorry", emoji: "😢", cue: "Sorry" },
+      { phrase: "loss of heaven", emoji: "☁️", cue: "Heaven" },
+      { phrase: "pains of hell", emoji: "🔥", cue: "Hell" },
+      { phrase: "all my love", emoji: "❤️", cue: "All My Love" },
+      { phrase: "help of Thy grace", emoji: "🕊️", cue: "Grace" },
+      { phrase: "confess my sins", emoji: "🙏", cue: "Confess" },
+      { phrase: "amend my life", emoji: "🌱", cue: "Amend Life" }
+    ]
+  },
+  {
+    id: "prayer-blessing-before-meals",
+    track: "prayers",
+    lesson: null,
+    title: "Blessing Before Meals",
+    prompt: "Grace Before Meals",
+    text: "Bless us, O Lord! and these Thy gifts, which we are about to receive from Thy bounty, through Christ our Lord. Amen.",
+    phrases: [
+      "Bless us, O Lord!",
+      "and these Thy gifts,",
+      "which we are about to receive from Thy bounty,",
+      "through Christ our Lord. Amen."
+    ],
+    anchorIcons: [
+      { phrase: "Bless us", emoji: "🙏", cue: "Bless Us" },
+      { phrase: "Thy gifts", emoji: "🍞", cue: "Thy Gifts" },
+      { phrase: "Thy bounty", emoji: "🍇", cue: "Thy Bounty" },
+      { phrase: "Christ our Lord", emoji: "✝️", cue: "Christ Our Lord" }
+    ]
+  },
+  {
+    id: "prayer-grace-after-meals",
+    track: "prayers",
+    lesson: null,
+    title: "Grace After Meals",
+    prompt: "Thanksgiving After Meals",
+    text: "We give Thee thanks for all Thy benefits, O Almighty God, who livest and reignest forever, and may the souls of the faithful departed through the mercy of God, rest in peace. Amen.",
+    phrases: [
+      "We give Thee thanks for all Thy benefits,",
+      "O Almighty God,",
+      "who livest and reignest forever,",
+      "and may the souls of the faithful departed",
+      "through the mercy of God, rest in peace. Amen."
+    ],
+    anchorIcons: [
+      { phrase: "give Thee thanks", emoji: "🙌", cue: "Thanks" },
+      { phrase: "Almighty God", emoji: "☀️", cue: "Almighty God" },
+      { phrase: "reignest forever", emoji: "👑", cue: "Reign Forever" },
+      { phrase: "faithful departed", emoji: "🕯️", cue: "Departed Souls" },
+      { phrase: "rest in peace", emoji: "🕊️", cue: "Rest in Peace" }
+    ]
   }
 ];
 
@@ -83,78 +277,6 @@ export const CATECHISM_SOURCE_INDEX =
   "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/";
 
 export const CATECHISM_LESSONS = [
-  {
-    lesson: 1,
-    title: "The Lord's Prayer",
-    slug: "baltimore-catechism-i-lesson-01-the-lords-prayer",
-    sourceUrl: "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-01-the-lords-prayer/",
-    file: "data/lessons/lesson-01.json",
-    itemCount: 1
-  },
-  {
-    lesson: 2,
-    title: "The Hail Mary",
-    slug: "baltimore-catechism-i-lesson-02-the-hail-mary",
-    sourceUrl: "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-02-the-hail-mary/",
-    file: "data/lessons/lesson-02.json",
-    itemCount: 1
-  },
-  {
-    lesson: 3,
-    title: "The Apostles' Creed",
-    slug: "baltimore-catechism-i-lesson-03-the-apostles-creed",
-    sourceUrl: "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-03-the-apostles-creed/",
-    file: "data/lessons/lesson-03.json",
-    itemCount: 1
-  },
-  {
-    lesson: 4,
-    title: "The Confiteor",
-    slug: "baltimore-catechism-i-lesson-04-the-confiteor",
-    sourceUrl: "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-04-the-confiteor/",
-    file: "data/lessons/lesson-04.json",
-    itemCount: 1
-  },
-  {
-    lesson: 5,
-    title: "The Act of Faith",
-    slug: "baltimore-catechism-i-lesson-05-the-act-of-faith",
-    sourceUrl: "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-05-the-act-of-faith/",
-    file: "data/lessons/lesson-05.json",
-    itemCount: 1
-  },
-  {
-    lesson: 6,
-    title: "The Act of Hope",
-    slug: "baltimore-catechism-i-lesson-06-the-act-of-hope",
-    sourceUrl: "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-06-the-act-of-hope/",
-    file: "data/lessons/lesson-06.json",
-    itemCount: 1
-  },
-  {
-    lesson: 7,
-    title: "Act of Love",
-    slug: "baltimore-catechism-i-lesson-07-act-of-love",
-    sourceUrl: "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-07-act-of-love/",
-    file: "data/lessons/lesson-07.json",
-    itemCount: 1
-  },
-  {
-    lesson: 8,
-    title: "The Act of Contrition",
-    slug: "baltimore-catechism-i-lesson-0lesson-08-the-act-of-contrition",
-    sourceUrl: "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-0lesson-08-the-act-of-contrition/",
-    file: "data/lessons/lesson-08.json",
-    itemCount: 1
-  },
-  {
-    lesson: 9,
-    title: "Blessing Before & After Meals",
-    slug: "baltimore-catechism-i-lesson-09-blessing-before-after-meals",
-    sourceUrl: "https://classicalliberalarts.com/thl-111-baltimore-catechism-i/baltimore-catechism-i-lesson-09-blessing-before-after-meals/",
-    file: "data/lessons/lesson-09.json",
-    itemCount: 2
-  },
   {
     lesson: 10,
     title: "Manner of Lay Baptism",
