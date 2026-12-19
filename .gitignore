@@ -1,0 +1,15 @@
+# OS artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python caches / virtual environments
+__pycache__/
+*.pyc
+.venv/
+
+# Editor & temp files
+.vscode/
+.idea/
+*.swp
+*.tmp
