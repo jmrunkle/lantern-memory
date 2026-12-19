@@ -11,7 +11,7 @@ export const STAGE_META = {
     id: "1.5",
     shortLabel: "1.5",
     title: "Anchor Icons",
-    subtitle: "Picture the clues, then tap any icon for a hint."
+    subtitle: "Spot the key phrases, pair them with icons, then recall them from the icons alone."
   },
   "2": {
     id: "2",
@@ -66,7 +66,7 @@ export function getStageMeta(item, stageId) {
       shortLabel: "2",
       title: "Icons",
       subtitle:
-        "Use the strip of memory-palace icons to recite the prayer. Tap any icon to peek at its phrase."
+        "Spot the key phrases, pair them with icons, then recall them from the icons alone."
     };
   }
   return STAGE_META[stageId] || STAGE_META["1"];
@@ -206,6 +206,19 @@ export function maskWordFirstLetter(token) {
  */
 export function firstLetterHint(token) {
   return maskWordFirstLetter(token);
+}
+
+/**
+ * Masks every word in a phrase to its first letter while preserving spacing
+ * and punctuation (e.g., "daily bread" -> "d____ b____").
+ */
+export function maskPhraseFirstLetters(phrase) {
+  return String(phrase || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(maskWordFirstLetter)
+    .join(" ");
 }
 
 export function tokenizePhraseWords(phrase) {

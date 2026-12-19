@@ -873,6 +873,112 @@ a {
   margin-right: 4px;
 }
 
+/* ---------- Progressive Inline Icons (Steps 1, 2, 3) ---------- */
+
+.icon-phrase-box {
+  display: inline;
+  padding: 2px 8px;
+  margin: 0 2px;
+  border-radius: 8px;
+  border: 2px solid var(--border-strong);
+  background: var(--accent-soft);
+  color: var(--text);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.icon-bridge-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 12px;
+  margin: 3px 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  vertical-align: middle;
+  line-height: 1.2;
+}
+
+.icon-bridge-emoji {
+  font-size: 1.45rem;
+  line-height: 1.05;
+}
+
+.icon-bridge-text {
+  font-family: var(--font-serif);
+  font-size: 0.78em;
+  color: var(--accent-strong);
+  font-weight: 600;
+  text-align: center;
+}
+
+.icon-practice-slot {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 56px;
+  min-height: 48px;
+  padding: 5px 12px;
+  margin: 3px 4px;
+  border-radius: 12px;
+  border: 2px dashed var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text);
+  vertical-align: middle;
+  line-height: 1.2;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.icon-practice-slot:hover,
+.icon-practice-slot:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.icon-practice-slot.tap1 {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.icon-practice-slot.tap2 {
+  border-style: solid;
+  border-color: var(--warn);
+  background: var(--warn-soft);
+  color: var(--text);
+}
+
+.icon-slot-emoji {
+  font-size: 1.45rem;
+  line-height: 1.05;
+}
+
+.icon-slot-hint {
+  font-family: var(--font-serif);
+  font-size: 0.78em;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.icon-checked-phrase {
+  display: inline;
+  padding: 2px 7px;
+  margin: 0 2px;
+  border-radius: 8px;
+  background: var(--success-soft);
+  color: var(--text);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
 /* ---------- Stage 2: First-Letter Word Chips ---------- */
 
 .word-row {

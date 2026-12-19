@@ -57,6 +57,7 @@ import {
   getPreviousStage,
   getItemPhrases,
   tokenizePhraseWithAnchors,
+  maskPhraseFirstLetters,
   tokenizePhraseWords,
   createFadeSession,
   getHiddenIndicesForTier,
@@ -232,6 +233,11 @@ const ui = {
   // Shared self-check state for hidden-word stages (1.5, 2, 3)
   stageChecked: false,
 
+  // Progressive Icons stage (Prayer Stage 2 & Catechism Stage 1.5)
+  iconStep: 0, // 0 = Spot Phrases, 1 = Icons + Words, 2 = Recall with Icons
+  iconScore: 100,
+  iconSlots: {}, // key -> { taps }
+
   // Stage 1.5: Anchor Icons
   revealedAnchors: {}, // key -> true
 
@@ -321,6 +327,9 @@ function initStageState(item, stage) {
   ui.revealedAnchors = {};
   ui.peekedWords = {};
   ui.showIconCues = false;
+  ui.iconStep = 0;
+  ui.iconScore = 100;
+  ui.iconSlots = {};
   ui.stageChecked = false;
   ui.recallRevealed = false;
   ui.recallOutcome = null;
@@ -808,6 +817,124 @@ function renderSelfCheckPrompt({ gotItLabel = "✨ I Got It!" } = {}) {
   `;
 }
 
+function renderProgressiveIconsStage(item, phrases) {
+  const stepLabels = ["1. Spot Phrases", "2. Icons + Words", "3. Recall"];
+  const step = Math.max(0, Math.min(2, ui.iconStep));
+  const threshold = getPassThreshold();
+  const passing = ui.iconScore >= threshold;
+
+  const bodyHtml = phrases
+    .map((phrase, lineIdx) => {
+      const segs = tokenizePhraseWithAnchors(phrase, item.anchorIcons || []);
+      const lineHtml = segs
+        .map((seg, segIdx) => {
+          if (seg.type === "text") {
+            return escapeHtml(seg.value);
+          }
+          if (ui.stageChecked) {
+            return `<span class="icon-checked-phrase"><span class="icon-inline-badge" aria-hidden="true">${escapeHtml(seg.emoji)}</span>${escapeHtml(seg.phrase)}</span>`;
+          }
+          if (step === 0) {
+            return `<span class="icon-phrase-box">${escapeHtml(seg.phrase)}</span>`;
+          }
+          if (step === 1) {
+            return `<span class="icon-bridge-chip"><span class="icon-bridge-emoji" aria-hidden="true">${escapeHtml(seg.emoji)}</span><span class="icon-bridge-text">${escapeHtml(seg.phrase)}</span></span>`;
+          }
+          const key = `${lineIdx}-${segIdx}`;
+          const slot = ui.iconSlots[key] || { taps: 0 };
+          if (slot.taps === 0) {
+            return `<button type="button" class="icon-practice-slot" data-action="tap-icon-slot" data-icon-key="${key}" aria-label="Icon hint. Tap once for first letters (-1%), twice for full phrase (-10%)."><span class="icon-slot-emoji" aria-hidden="true">${escapeHtml(seg.emoji)}</span></button>`;
+          }
+          if (slot.taps === 1) {
+            const hint = maskPhraseFirstLetters(seg.phrase);
+            return `<button type="button" class="icon-practice-slot tap1" data-action="tap-icon-slot" data-icon-key="${key}" aria-label="First-letter hint shown. Tap again for full phrase (-10%)."><span class="icon-slot-emoji" aria-hidden="true">${escapeHtml(seg.emoji)}</span><span class="icon-slot-hint">${escapeHtml(hint)}</span></button>`;
+          }
+          return `<button type="button" class="icon-practice-slot tap2" data-action="tap-icon-slot" data-icon-key="${key}" aria-label="Full phrase revealed: ${escapeHtml(seg.phrase)}"><span class="icon-slot-emoji" aria-hidden="true">${escapeHtml(seg.emoji)}</span><span class="icon-slot-hint">${escapeHtml(seg.phrase)}</span></button>`;
+        })
+        .join("");
+      return `<div class="phrase-line">${lineHtml}</div>`;
+    })
+    .join("");
+
+  const topBar = `
+    <div class="fade-status-bar">
+      <div class="tier-dots" aria-label="Icon stage steps">
+        ${stepLabels
+          .map(
+            (label, idx) => `
+              <span class="tier-dot ${idx < step ? "done" : ""} ${idx === step ? "active" : ""}">
+                ${escapeHtml(label)}
+              </span>
+            `
+          )
+          .join("")}
+      </div>
+      ${
+        step === 2
+          ? `<div class="score-pill ${passing ? "" : "low"}" aria-live="polite">Score: ${ui.iconScore}% · Pass: ${threshold}%</div>`
+          : ""
+      }
+    </div>
+  `;
+
+  if (ui.stageChecked) {
+    return `
+      ${topBar}
+      <div class="passage-surface" aria-label="Full passage with icons">
+        ${bodyHtml}
+      </div>
+      ${renderSelfCheckPrompt()}
+    `;
+  }
+
+  if (step === 0) {
+    return `
+      ${topBar}
+      <div class="passage-surface" aria-label="Key phrases highlighted">
+        ${bodyHtml}
+      </div>
+      <div class="gentle-feedback ok">Read through the passage and notice each boxed phrase that will become an icon.</div>
+      <div class="action-row between">
+        <button type="button" class="btn" data-action="prev-stage">← Back</button>
+        <button type="button" class="btn btn-primary" data-action="icon-next-step">Add Icons →</button>
+      </div>
+    `;
+  }
+
+  if (step === 1) {
+    return `
+      ${topBar}
+      <div class="passage-surface" aria-label="Icons paired with phrases">
+        ${bodyHtml}
+      </div>
+      <div class="gentle-feedback ok">Picture how each icon matches the words underneath it, then hide the words to practice!</div>
+      <div class="action-row between">
+        <button type="button" class="btn" data-action="icon-prev-step">← Back to Phrases</button>
+        <button type="button" class="btn btn-primary" data-action="icon-next-step">Hide Words (Start Recall) →</button>
+      </div>
+    `;
+  }
+
+  return `
+    ${topBar}
+    <div class="passage-surface" aria-label="Recall passage with inline icons">
+      ${bodyHtml}
+    </div>
+    ${
+      !passing
+        ? `<div class="gentle-feedback">Your score dipped below ${threshold}%. Take a calm breath and retry, or check the full text to review.</div>`
+        : `<div class="gentle-feedback ok">Say the full passage using the icons. Tap an icon once for first letters (-1%), or twice for the full phrase (-10%).</div>`
+    }
+    <div class="action-row between">
+      <div class="controls-group">
+        <button type="button" class="btn" data-action="icon-prev-step">← Icons + Words</button>
+        <button type="button" class="btn" data-action="icon-retry">Retry Recall</button>
+      </div>
+      <button type="button" class="btn btn-primary" data-action="stage-check">✓ Check Full Text</button>
+    </div>
+  `;
+}
+
 function renderStageContent(item, stage) {
   const phrases = getItemPhrases(item);
 
@@ -888,104 +1015,11 @@ function renderStageContent(item, stage) {
   }
 
   if (stage === "1.5") {
-    return `
-      <div class="passage-surface" aria-label="Anchor icons">
-        ${phrases
-          .map((phrase, lineIdx) => {
-            if (ui.stageChecked) {
-              return `<div class="phrase-line">${escapeHtml(phrase)}</div>`;
-            }
-            const segs = tokenizePhraseWithAnchors(phrase, item.anchorIcons || []);
-            const lineHtml = segs
-              .map((seg, segIdx) => {
-                if (seg.type === "text") {
-                  return escapeHtml(seg.value);
-                }
-                const key = `${lineIdx}-${segIdx}`;
-                const revealed = Boolean(ui.revealedAnchors[key]);
-                return `<button type="button" class="anchor-pill ${revealed ? "revealed" : ""}" data-action="tap-anchor" data-anchor-key="${key}" aria-label="${revealed ? escapeHtml(seg.phrase) : "Reveal phrase hint"}">${revealed ? escapeHtml(seg.phrase) : escapeHtml(seg.emoji)}</button>`;
-              })
-              .join("");
-            return `<div class="phrase-line">${lineHtml}</div>`;
-          })
-          .join("")}
-      </div>
-
-      ${
-        ui.stageChecked
-          ? renderSelfCheckPrompt()
-          : `
-        <div class="action-row between">
-          <button type="button" class="btn" data-action="prev-stage">← Back</button>
-          <button type="button" class="btn btn-primary" data-action="stage-check">✓ Check Full Text</button>
-        </div>
-      `
-      }
-    `;
+    return renderProgressiveIconsStage(item, phrases);
   }
 
   if (stage === "2" && isPrayerIconsStage(item)) {
-    const icons = item.anchorIcons || [];
-    if (ui.stageChecked) {
-      return `
-        <div class="passage-surface" aria-label="Full prayer with icons">
-          ${phrases
-            .map((phrase, idx) => {
-              const icon = icons[idx];
-              return `
-                <div class="phrase-line">
-                  ${icon ? `<span class="icon-inline-badge" aria-hidden="true">${escapeHtml(icon.emoji)}</span> ` : ""}
-                  ${escapeHtml(phrase)}
-                </div>
-              `;
-            })
-            .join("")}
-        </div>
-        ${renderSelfCheckPrompt()}
-      `;
-    }
-
-    return `
-      <div class="icon-strip" role="list" aria-label="Memory palace icon strip">
-        ${icons
-          .map((icon, idx) => {
-            const key = `icon-${idx}`;
-            const peeked = Boolean(ui.peekedWords[key]);
-            const cue = icon.cue || icon.phrase;
-            return `
-              <button
-                type="button"
-                role="listitem"
-                class="icon-hook-tile ${peeked ? "peeked" : ""}"
-                data-action="peek-word"
-                data-word-key="${key}"
-                aria-label="${peeked ? escapeHtml(icon.phrase) : `Memory icon ${idx + 1}: ${escapeHtml(cue)}. Tap to peek.`}"
-              >
-                <span class="icon-hook-emoji" aria-hidden="true">${escapeHtml(icon.emoji)}</span>
-                ${
-                  peeked
-                    ? `<span class="icon-hook-phrase">${escapeHtml(icon.phrase)}</span>`
-                    : ui.showIconCues
-                    ? `<span class="icon-hook-cue">${escapeHtml(cue)}</span>`
-                    : ""
-                }
-              </button>
-            `;
-          })
-          .join("")}
-      </div>
-
-      <div class="action-row between">
-        <div class="controls-group">
-          <button type="button" class="btn" data-action="prev-stage">← Back</button>
-          <button type="button" class="btn" data-action="toggle-icon-cues">
-            ${ui.showIconCues ? "Hide Short Cues" : "Show Short Cues"}
-          </button>
-          <button type="button" class="btn" data-action="reset-peeks">Hide Peeks</button>
-        </div>
-        <button type="button" class="btn btn-primary" data-action="stage-check">✓ Check Full Text</button>
-      </div>
-    `;
+    return renderProgressiveIconsStage(item, phrases);
   }
 
   if (stage === "2") {
@@ -1789,11 +1823,46 @@ function handleAction(action, el) {
       }
       break;
 
+    /* ----- Progressive Icons Stage (Prayer Stage 2 & Catechism Stage 1.5) ----- */
+    case "icon-next-step":
+      ui.iconStep = Math.min(2, ui.iconStep + 1);
+      ui.iconSlots = {};
+      ui.iconScore = 100;
+      ui.stageChecked = false;
+      render();
+      break;
+
+    case "icon-prev-step":
+      ui.iconStep = Math.max(0, ui.iconStep - 1);
+      ui.stageChecked = false;
+      render();
+      break;
+
+    case "icon-retry":
+      ui.iconSlots = {};
+      ui.iconScore = 100;
+      ui.stageChecked = false;
+      render();
+      break;
+
+    case "tap-icon-slot": {
+      const key = el.dataset.iconKey;
+      if (!key) break;
+      const currentSlot = ui.iconSlots[key] || { taps: 0 };
+      const res = applyBlankTap(currentSlot, ui.iconScore);
+      ui.iconSlots[key] = { taps: res.taps };
+      ui.iconScore = res.score;
+      render();
+      break;
+    }
+
     case "stage-try-again":
       clearAnchorTimers();
       ui.stageChecked = false;
       ui.revealedAnchors = {};
       ui.peekedWords = {};
+      ui.iconSlots = {};
+      ui.iconScore = 100;
       if (ui.activeStage === "3") {
         ui.fadeSlots = {};
         ui.fadeScore = 100;
