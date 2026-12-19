@@ -50,6 +50,8 @@ import {
 import {
   STAGE_META,
   FADE_TIERS,
+  isPrayerIconsStage,
+  getStageMeta,
   getStagesForItem,
   getNextStage,
   getPreviousStage,
@@ -233,8 +235,9 @@ const ui = {
   // Stage 1.5: Anchor Icons
   revealedAnchors: {}, // key -> true
 
-  // Stage 2: First Letters
+  // Stage 2: First Letters / Prayer Memory Palace Icons
   peekedWords: {}, // key -> true
+  showIconCues: false,
 
   // Stage 3: Progressive Word Fade
   fadeSession: null,
@@ -317,6 +320,7 @@ function initStageState(item, stage) {
   ui.echoIndex = 0;
   ui.revealedAnchors = {};
   ui.peekedWords = {};
+  ui.showIconCues = false;
   ui.stageChecked = false;
   ui.recallRevealed = false;
   ui.recallOutcome = null;
@@ -913,6 +917,70 @@ function renderStageContent(item, stage) {
     `;
   }
 
+  if (stage === "2" && isPrayerIconsStage(item)) {
+    const icons = item.anchorIcons || [];
+    if (ui.stageChecked) {
+      return `
+        <div class="passage-surface" aria-label="Full prayer with icons">
+          ${phrases
+            .map((phrase, idx) => {
+              const icon = icons[idx];
+              return `
+                <div class="phrase-line">
+                  ${icon ? `<span class="icon-inline-badge" aria-hidden="true">${escapeHtml(icon.emoji)}</span> ` : ""}
+                  ${escapeHtml(phrase)}
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+        ${renderSelfCheckPrompt()}
+      `;
+    }
+
+    return `
+      <div class="icon-strip" role="list" aria-label="Memory palace icon strip">
+        ${icons
+          .map((icon, idx) => {
+            const key = `icon-${idx}`;
+            const peeked = Boolean(ui.peekedWords[key]);
+            const cue = icon.cue || icon.phrase;
+            return `
+              <button
+                type="button"
+                role="listitem"
+                class="icon-hook-tile ${peeked ? "peeked" : ""}"
+                data-action="peek-word"
+                data-word-key="${key}"
+                aria-label="${peeked ? escapeHtml(icon.phrase) : `Memory icon ${idx + 1}: ${escapeHtml(cue)}. Tap to peek.`}"
+              >
+                <span class="icon-hook-emoji" aria-hidden="true">${escapeHtml(icon.emoji)}</span>
+                ${
+                  peeked
+                    ? `<span class="icon-hook-phrase">${escapeHtml(icon.phrase)}</span>`
+                    : ui.showIconCues
+                    ? `<span class="icon-hook-cue">${escapeHtml(cue)}</span>`
+                    : ""
+                }
+              </button>
+            `;
+          })
+          .join("")}
+      </div>
+
+      <div class="action-row between">
+        <div class="controls-group">
+          <button type="button" class="btn" data-action="prev-stage">← Back</button>
+          <button type="button" class="btn" data-action="toggle-icon-cues">
+            ${ui.showIconCues ? "Hide Short Cues" : "Show Short Cues"}
+          </button>
+          <button type="button" class="btn" data-action="reset-peeks">Hide Peeks</button>
+        </div>
+        <button type="button" class="btn btn-primary" data-action="stage-check">✓ Check Full Text</button>
+      </div>
+    `;
+  }
+
   if (stage === "2") {
     return `
       <div class="passage-surface" aria-label="First-letter scaffolding">
@@ -1224,7 +1292,7 @@ function renderPracticeView() {
 
   const stages = getStagesForItem(item);
   const currentIdx = stages.indexOf(ui.activeStage);
-  const meta = STAGE_META[ui.activeStage] || STAGE_META["1"];
+  const meta = getStageMeta(item, ui.activeStage);
   const trackLabel =
     item.track === "catechism"
       ? `Baltimore Catechism I · Lesson ${String(item.lesson).padStart(2, "0")} · ${item.title}`
@@ -1238,7 +1306,7 @@ function renderPracticeView() {
         <select id="jump-stage-select" class="select-control" data-action="jump-stage">
           ${stages
             .map((s) => {
-              const sm = STAGE_META[s];
+              const sm = getStageMeta(item, s);
               return `<option value="${s}" ${s === ui.activeStage ? "selected" : ""}>Stage ${sm.shortLabel}: ${escapeHtml(sm.title)}</option>`;
             })
             .join("")}
@@ -1264,7 +1332,7 @@ function renderPracticeView() {
       <div class="stepper-bar" role="tablist" aria-label="Mastery ladder stages">
         ${stages
           .map((s, idx) => {
-            const sm = STAGE_META[s];
+            const sm = getStageMeta(item, s);
             const cls = idx < currentIdx ? "done" : s === ui.activeStage ? "active" : "";
             return `
               <button type="button" class="step-pill ${cls}" role="tab" aria-selected="${s === ui.activeStage}" data-action="jump-stage-btn" data-stage="${s}">
@@ -1686,6 +1754,11 @@ function handleAction(action, el) {
 
     case "reset-peeks":
       ui.peekedWords = {};
+      render();
+      break;
+
+    case "toggle-icon-cues":
+      ui.showIconCues = !ui.showIconCues;
       render();
       break;
 

@@ -51,9 +51,34 @@ export const FADE_TIERS = [
   { label: "75% Hidden", ratio: 0.75 }
 ];
 
+export function isPrayerIconsStage(item) {
+  return (
+    item?.track === "prayers" &&
+    Array.isArray(item?.anchorIcons) &&
+    item.anchorIcons.length > 0
+  );
+}
+
+export function getStageMeta(item, stageId) {
+  if (stageId === "2" && isPrayerIconsStage(item)) {
+    return {
+      id: "2",
+      shortLabel: "2",
+      title: "Icons",
+      subtitle:
+        "Use the strip of memory-palace icons to recite the prayer. Tap any icon to peek at its phrase."
+    };
+  }
+  return STAGE_META[stageId] || STAGE_META["1"];
+}
+
 export function getStagesForItem(item) {
   const stages = ["1"];
-  if (Array.isArray(item?.anchorIcons) && item.anchorIcons.length > 0) {
+  if (
+    !isPrayerIconsStage(item) &&
+    Array.isArray(item?.anchorIcons) &&
+    item.anchorIcons.length > 0
+  ) {
     stages.push("1.5");
   }
   stages.push("2", "3");

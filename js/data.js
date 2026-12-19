@@ -15,8 +15,15 @@ export const PRAYERS = [
       "As it was in the beginning,",
       "is now, and ever shall be,",
       "world without end. Amen."
+    ],
+    anchorIcons: [
+      { phrase: "to the Father", emoji: "☀️", cue: "Father" },
+      { phrase: "to the Son", emoji: "✝️", cue: "Son" },
+      { phrase: "Holy Spirit", emoji: "🕊️", cue: "Holy Spirit" },
+      { phrase: "in the beginning", emoji: "🌅", cue: "Beginning" },
+      { phrase: "is now, and ever shall be", emoji: "⏳", cue: "Now & Ever" },
+      { phrase: "world without end", emoji: "🌍", cue: "World Without End" }
     ]
-    // Intentionally omits anchorIcons so Stage 1.5 auto-skip can be experienced directly.
   },
   {
     id: "prayer-hail-mary",
@@ -35,12 +42,13 @@ export const PRAYERS = [
       "now and at the hour of our death. Amen."
     ],
     anchorIcons: [
-      { phrase: "full of grace", emoji: "✨" },
-      { phrase: "amongst women", emoji: "🌹" },
-      { phrase: "fruit of thy womb", emoji: "🌟" },
-      { phrase: "Mother of God", emoji: "👑" },
-      { phrase: "pray for us", emoji: "🙏" },
-      { phrase: "hour of our death", emoji: "🕯️" }
+      { phrase: "full of grace", emoji: "✨", cue: "Full of Grace" },
+      { phrase: "Lord is with thee", emoji: "🕊️", cue: "Lord With Thee" },
+      { phrase: "amongst women", emoji: "🌹", cue: "Blessed" },
+      { phrase: "fruit of thy womb, Jesus", emoji: "👶", cue: "Jesus" },
+      { phrase: "Mother of God", emoji: "👑", cue: "Mother of God" },
+      { phrase: "pray for us", emoji: "🙏", cue: "Pray for Us" },
+      { phrase: "hour of our death", emoji: "🕯️", cue: "Our Death" }
     ]
   },
   {
@@ -60,12 +68,13 @@ export const PRAYERS = [
       "and lead us not into temptation, but deliver us from evil. Amen."
     ],
     anchorIcons: [
-      { phrase: "in heaven", emoji: "☁️" },
-      { phrase: "Thy kingdom", emoji: "👑" },
-      { phrase: "on earth", emoji: "🌍" },
-      { phrase: "daily bread", emoji: "🍞" },
-      { phrase: "forgive us", emoji: "🤝" },
-      { phrase: "deliver us from evil", emoji: "🛡️" }
+      { phrase: "in heaven", emoji: "☁️", cue: "In Heaven" },
+      { phrase: "Thy name", emoji: "✨", cue: "Thy Name" },
+      { phrase: "Thy kingdom", emoji: "👑", cue: "Kingdom" },
+      { phrase: "on earth", emoji: "🌍", cue: "On Earth" },
+      { phrase: "daily bread", emoji: "🍞", cue: "Daily Bread" },
+      { phrase: "forgive us", emoji: "🤝", cue: "Forgive" },
+      { phrase: "deliver us from evil", emoji: "🛡️", cue: "Deliver From Evil" }
     ]
   }
 ];

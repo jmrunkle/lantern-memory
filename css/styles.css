@@ -787,6 +787,76 @@ a {
   background: var(--accent-soft);
 }
 
+/* ---------- Stage 2 (Prayers): Memory Palace Icon Strip ---------- */
+
+.icon-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 22px 16px;
+  margin-bottom: 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.icon-hook-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 84px;
+  min-height: 84px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.icon-hook-tile:hover,
+.icon-hook-tile:focus-visible {
+  transform: translateY(-2px) scale(1.03);
+  background: var(--accent-soft);
+  border-color: var(--accent-strong);
+  outline: none;
+}
+
+.icon-hook-tile.peeked {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.icon-hook-emoji {
+  font-size: 2.2rem;
+  line-height: 1.1;
+}
+
+.icon-hook-cue {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.icon-hook-phrase {
+  font-family: var(--font-serif);
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--accent-strong);
+  text-align: center;
+}
+
+.icon-inline-badge {
+  display: inline-block;
+  font-size: 1.1em;
+  margin-right: 4px;
+}
+
 /* ---------- Stage 2: First-Letter Word Chips ---------- */
 
 .word-row {
