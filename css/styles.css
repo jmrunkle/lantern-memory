@@ -198,6 +198,12 @@ a {
   justify-content: center;
 }
 
+.pill-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
 .guest-tag {
   font-size: 0.72rem;
   padding: 2px 7px;

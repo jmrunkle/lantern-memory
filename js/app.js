@@ -477,8 +477,10 @@ async function advanceReviewQueueOrExit() {
 function renderHeader() {
   const profile = getActiveProfile();
   const theme = getTheme();
-  const themeIcon = theme === "parchment" ? "🌙" : "☀️";
-  const themeLabel = theme === "parchment" ? "Evening" : "Parchment";
+  const isLight = theme === "parchment";
+  const themeIcon = isLight ? "☀️" : "🌙";
+  const themeLabel = isLight ? "Light" : "Dark";
+  const nextThemeLabel = isLight ? "Dark" : "Light";
 
   return `
     <header class="top-bar">
@@ -491,7 +493,8 @@ function renderHeader() {
       </button>
 
       <div class="top-actions">
-        <button type="button" class="pill-btn" data-action="open-profiles" aria-label="Switch child profile">
+        <button type="button" class="pill-btn" data-action="open-profiles" aria-label="Profile: ${escapeHtml(profile.name)}. Switch child profile.">
+          <span class="pill-label">Profile:</span>
           <span aria-hidden="true">${escapeHtml(profile.avatar)}</span>
           <span>${escapeHtml(profile.name)}</span>
           ${profile.isGuest ? `<span class="guest-tag">Untracked</span>` : ""}
@@ -501,7 +504,8 @@ function renderHeader() {
           <span aria-hidden="true">🔊</span>
         </button>
 
-        <button type="button" class="pill-btn" data-action="toggle-theme" title="Switch theme" aria-label="Switch color theme">
+        <button type="button" class="pill-btn" data-action="toggle-theme" title="Switch to ${nextThemeLabel} theme" aria-label="Theme: ${themeLabel}. Switch to ${nextThemeLabel} theme.">
+          <span class="pill-label">Theme:</span>
           <span aria-hidden="true">${themeIcon}</span>
           <span>${themeLabel}</span>
         </button>
