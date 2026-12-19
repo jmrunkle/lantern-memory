@@ -227,6 +227,9 @@ const ui = {
   echoActive: false,
   echoIndex: 0,
 
+  // Shared self-check state for hidden-word stages (1.5, 2, 3)
+  stageChecked: false,
+
   // Stage 1.5: Anchor Icons
   revealedAnchors: {}, // key -> true
 
@@ -314,6 +317,7 @@ function initStageState(item, stage) {
   ui.echoIndex = 0;
   ui.revealedAnchors = {};
   ui.peekedWords = {};
+  ui.stageChecked = false;
   ui.recallRevealed = false;
   ui.recallOutcome = null;
 
@@ -777,6 +781,25 @@ function renderLanternShelfView() {
    Practice View (5-Stage Mastery Ladder)
    ========================================================================= */
 
+function renderSelfCheckPrompt({ gotItLabel = "✨ I Got It!" } = {}) {
+  return `
+    <div class="self-check-card" role="region" aria-label="Self check">
+      <div class="self-check-copy">
+        <strong>How did you do?</strong>
+        <span>Compare what you recited with the full passage above.</span>
+      </div>
+      <div class="controls-group">
+        <button type="button" class="btn btn-success" data-action="stage-got-it">
+          ${escapeHtml(gotItLabel)}
+        </button>
+        <button type="button" class="btn btn-soft-danger" data-action="stage-try-again">
+          ↺ Need to Try Again
+        </button>
+      </div>
+    </div>
+  `;
+}
+
 function renderStageContent(item, stage) {
   const phrases = getItemPhrases(item);
 
@@ -838,6 +861,9 @@ function renderStageContent(item, stage) {
       <div class="passage-surface" aria-label="Anchor icons">
         ${phrases
           .map((phrase, lineIdx) => {
+            if (ui.stageChecked) {
+              return `<div class="phrase-line">${escapeHtml(phrase)}</div>`;
+            }
             const segs = tokenizePhraseWithAnchors(phrase, item.anchorIcons || []);
             const lineHtml = segs
               .map((seg, segIdx) => {
@@ -854,10 +880,16 @@ function renderStageContent(item, stage) {
           .join("")}
       </div>
 
-      <div class="action-row between">
-        <button type="button" class="btn" data-action="prev-stage">← Back</button>
-        <button type="button" class="btn btn-primary" data-action="next-stage">Continue →</button>
-      </div>
+      ${
+        ui.stageChecked
+          ? renderSelfCheckPrompt()
+          : `
+        <div class="action-row between">
+          <button type="button" class="btn" data-action="prev-stage">← Back</button>
+          <button type="button" class="btn btn-primary" data-action="stage-check">✓ Check Full Text</button>
+        </div>
+      `
+      }
     `;
   }
 
@@ -866,6 +898,9 @@ function renderStageContent(item, stage) {
       <div class="passage-surface" aria-label="First-letter scaffolding">
         ${phrases
           .map((phrase, lineIdx) => {
+            if (ui.stageChecked) {
+              return `<div class="phrase-line">${escapeHtml(phrase)}</div>`;
+            }
             const words = tokenizePhraseWords(phrase);
             return `
               <div class="phrase-line">
@@ -885,13 +920,19 @@ function renderStageContent(item, stage) {
           .join("")}
       </div>
 
-      <div class="action-row between">
-        <div class="controls-group">
-          <button type="button" class="btn" data-action="prev-stage">← Back</button>
-          <button type="button" class="btn" data-action="reset-peeks">Hide All Peeks</button>
+      ${
+        ui.stageChecked
+          ? renderSelfCheckPrompt()
+          : `
+        <div class="action-row between">
+          <div class="controls-group">
+            <button type="button" class="btn" data-action="prev-stage">← Back</button>
+            <button type="button" class="btn" data-action="reset-peeks">Hide All Peeks</button>
+          </div>
+          <button type="button" class="btn btn-primary" data-action="stage-check">✓ Check Full Text</button>
         </div>
-        <button type="button" class="btn btn-primary" data-action="next-stage">Continue →</button>
-      </div>
+      `
+      }
     `;
   }
 
@@ -905,6 +946,8 @@ function renderStageContent(item, stage) {
     const lines = Array.from({ length: session.lineCount }, (_, idx) =>
       session.words.filter((w) => w.lineIndex === idx)
     );
+
+    const hasMoreTiers = ui.fadeTier + 1 < FADE_TIERS.length;
 
     return `
       <div class="fade-status-bar">
@@ -930,7 +973,7 @@ function renderStageContent(item, stage) {
               <div class="word-row">
                 ${lineWords
                   .map((w) => {
-                    if (!hiddenSet.has(w.index)) {
+                    if (ui.stageChecked || !hiddenSet.has(w.index)) {
                       return `<span class="fade-word-visible">${escapeHtml(w.raw)}</span>`;
                     }
                     const slot = ui.fadeSlots[w.index] || { taps: 0 };
@@ -951,24 +994,30 @@ function renderStageContent(item, stage) {
       </div>
 
       ${
-        !passing
-          ? `<div class="gentle-feedback">Your score dipped below ${threshold}%. Take a calm breath and retry this round, or ask a parent to jump ahead.</div>`
-          : `<div class="gentle-feedback ok">Great recall! Tap a blank once for its first letter (-1%), or twice for the whole word (-10%).</div>`
-      }
+        ui.stageChecked
+          ? renderSelfCheckPrompt({
+              gotItLabel: hasMoreTiers
+                ? `✨ I Got It! (${FADE_TIERS[ui.fadeTier + 1].label})`
+                : "✨ I Got It!"
+            })
+          : `
+        ${
+          !passing
+            ? `<div class="gentle-feedback">Your score dipped below ${threshold}%. Take a calm breath and retry this round, or ask a parent to jump ahead.</div>`
+            : `<div class="gentle-feedback ok">Great recall! Tap a blank once for its first letter (-1%), or twice for the whole word (-10%).</div>`
+        }
 
-      <div class="action-row between">
-        <div class="controls-group">
-          <button type="button" class="btn" data-action="prev-stage">← Back</button>
-          <button type="button" class="btn" data-action="fade-retry">Retry ${escapeHtml(FADE_TIERS[ui.fadeTier].label)}</button>
+        <div class="action-row between">
+          <div class="controls-group">
+            <button type="button" class="btn" data-action="prev-stage">← Back</button>
+            <button type="button" class="btn" data-action="fade-retry">Retry ${escapeHtml(FADE_TIERS[ui.fadeTier].label)}</button>
+          </div>
+          <div class="controls-group">
+            <button type="button" class="btn btn-primary" data-action="stage-check">✓ Check Full Text</button>
+          </div>
         </div>
-        <div class="controls-group">
-          ${
-            ui.fadeTier + 1 < FADE_TIERS.length
-              ? `<button type="button" class="btn btn-primary" data-action="fade-next-tier">Next Fade (${escapeHtml(FADE_TIERS[ui.fadeTier + 1].label)}) →</button>`
-              : `<button type="button" class="btn btn-primary" data-action="next-stage">Continue →</button>`
-          }
-        </div>
-      </div>
+      `
+      }
     `;
   }
 
@@ -1620,7 +1669,39 @@ function handleAction(action, el) {
       render();
       break;
 
-    /* ----- Stage 3A: Word Fade ----- */
+    /* ----- Shared Check Full Text Prompt (Stages 1.5, 2, 3) ----- */
+    case "stage-check":
+      clearAnchorTimers();
+      ui.stageChecked = true;
+      render();
+      break;
+
+    case "stage-got-it":
+      ui.stageChecked = false;
+      if (ui.activeStage === "3" && ui.fadeTier + 1 < FADE_TIERS.length) {
+        ui.fadeTier += 1;
+        ui.fadeSlots = {};
+        ui.fadeScore = 100;
+        render();
+      } else {
+        const next = getNextStage(ui.activeItem, ui.activeStage);
+        if (next) changeStage(next);
+      }
+      break;
+
+    case "stage-try-again":
+      clearAnchorTimers();
+      ui.stageChecked = false;
+      ui.revealedAnchors = {};
+      ui.peekedWords = {};
+      if (ui.activeStage === "3") {
+        ui.fadeSlots = {};
+        ui.fadeScore = 100;
+      }
+      render();
+      break;
+
+    /* ----- Stage 3: Word Fade ----- */
     case "tap-blank": {
       const idx = Number(el.dataset.wordIdx);
       const currentSlot = ui.fadeSlots[idx] || { taps: 0 };
@@ -1632,6 +1713,7 @@ function handleAction(action, el) {
     }
 
     case "fade-retry":
+      ui.stageChecked = false;
       ui.fadeSlots = {};
       ui.fadeScore = 100;
       render();
@@ -1639,6 +1721,7 @@ function handleAction(action, el) {
 
     case "fade-next-tier":
       if (ui.fadeTier + 1 < FADE_TIERS.length) {
+        ui.stageChecked = false;
         ui.fadeTier += 1;
         ui.fadeSlots = {};
         ui.fadeScore = 100;
