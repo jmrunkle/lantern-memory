@@ -233,17 +233,17 @@ const ui = {
   // Stage 2: First Letters
   peekedWords: {}, // key -> true
 
-  // Stage 3A: Progressive Word Fade
+  // Stage 3: Progressive Word Fade
   fadeSession: null,
   fadeTier: 0,
   fadeScore: 100,
   fadeSlots: {}, // wordIndex -> { taps }
 
-  // Stage 3B: Backward Chain
+  // Stage 4: Backward Chain
   chainStep: 1,
   chainShowPreview: false,
 
-  // Stage 4: Tile Scramble
+  // Stage 5: Tile Scramble
   scrambleData: null,
   placedTileIds: [],
   scrambleFeedback: "",
@@ -251,7 +251,7 @@ const ui = {
   shakingTileId: null,
   scrambleComplete: false,
 
-  // Stage 5: Full Recall
+  // Stage 6: Full Recall
   recallRevealed: false,
   recallOutcome: null, // null | { type, message }
 
@@ -317,15 +317,15 @@ function initStageState(item, stage) {
   ui.recallRevealed = false;
   ui.recallOutcome = null;
 
-  if (stage === "3a") {
+  if (stage === "3") {
     ui.fadeSession = createFadeSession(item);
     ui.fadeTier = 0;
     ui.fadeScore = 100;
     ui.fadeSlots = {};
-  } else if (stage === "3b") {
+  } else if (stage === "4") {
     ui.chainStep = 1;
     ui.chainShowPreview = false;
-  } else if (stage === "4") {
+  } else if (stage === "5") {
     ui.scrambleData = buildScrambleTiles(item);
     ui.placedTileIds = [];
     ui.scrambleFeedback = "";
@@ -347,7 +347,7 @@ function openPractice(item, stageOverride = null, { reviewMode = false } = {}) {
 
   if (!targetStage) {
     if (progress.stage === "mastered") {
-      targetStage = "5";
+      targetStage = "6";
     } else if (stages.includes(progress.stage)) {
       targetStage = progress.stage;
     } else {
@@ -364,7 +364,7 @@ function openPractice(item, stageOverride = null, { reviewMode = false } = {}) {
   ui.reviewMode = reviewMode;
   ui.view = "practice";
   initStageState(item, targetStage);
-  if (!reviewMode && targetStage !== "5" && progress.stage !== "mastered") {
+  if (!reviewMode && targetStage !== "6" && progress.stage !== "mastered") {
     setItemStage(item.id, targetStage);
   }
   render();
@@ -433,7 +433,7 @@ async function startTodaysReview() {
       showToast("Could not find the next review item.");
       return;
     }
-    openPractice(item, "5", { reviewMode: true });
+    openPractice(item, "6", { reviewMode: true });
   } catch (err) {
     showToast(err?.message || "Could not load lesson for review.");
   }
@@ -453,7 +453,7 @@ async function advanceReviewQueueOrExit() {
   try {
     const nextItem = await resolveItemById(ui.reviewQueue[0]);
     if (nextItem) {
-      openPractice(nextItem, "5", { reviewMode: true });
+      openPractice(nextItem, "6", { reviewMode: true });
     } else {
       exitPractice();
     }
@@ -537,7 +537,7 @@ function renderReviewBanner() {
         <span style="font-size:1.6rem" aria-hidden="true">🕯️</span>
         <div>
           <h2 class="review-banner-title">${escapeHtml(label)}</h2>
-          <p class="review-banner-sub">Keep your lit lanterns bright with a quick Stage 5 recall.</p>
+          <p class="review-banner-sub">Keep your lit lanterns bright with a quick Stage 6 recall.</p>
         </div>
       </div>
       <button type="button" class="btn btn-primary" data-action="start-review">
@@ -588,7 +588,7 @@ function renderPrayersView() {
     <div class="section-header">
       <div>
         <h1 class="section-title">Prayers</h1>
-        <p class="section-subtitle">Choose a prayer to walk through the gentle 5-stage mastery ladder.</p>
+        <p class="section-subtitle">Choose a prayer to walk through the gentle 6-stage mastery ladder.</p>
       </div>
     </div>
     <div class="card-grid">
@@ -721,7 +721,7 @@ function renderLanternShelfView() {
           ${renderLanternSvg("ivory_classic_slate", { size: 74, lit: false, glow: false })}
         </div>
         <h2 style="margin:0 0 8px;font-family:var(--font-serif);color:var(--text);">Your shelf is ready to shine</h2>
-        <p style="margin:0 0 18px;">Complete Stage 5 on any item to pick 1 of 3 custom lanterns.</p>
+        <p style="margin:0 0 18px;">Complete Stage 6 on any item to pick 1 of 3 custom lanterns.</p>
         <button type="button" class="btn btn-primary" data-action="switch-tab" data-tab="prayers">
           Start with a Prayer
         </button>
@@ -895,7 +895,7 @@ function renderStageContent(item, stage) {
     `;
   }
 
-  if (stage === "3a") {
+  if (stage === "3") {
     const session = ui.fadeSession || createFadeSession(item);
     ui.fadeSession = session;
     const hiddenSet = getHiddenIndicesForTier(session, ui.fadeTier);
@@ -972,7 +972,7 @@ function renderStageContent(item, stage) {
     `;
   }
 
-  if (stage === "3b") {
+  if (stage === "4") {
     const chain = getBackwardChainStep(phrases, ui.chainStep);
     const speechOk = isSpeechSupported();
 
@@ -1020,7 +1020,7 @@ function renderStageContent(item, stage) {
     `;
   }
 
-  if (stage === "4") {
+  if (stage === "5") {
     const data = ui.scrambleData || buildScrambleTiles(item);
     ui.scrambleData = data;
     const tileById = new Map(data.scrambledTiles.map((t) => [t.id, t]));
@@ -1078,7 +1078,7 @@ function renderStageContent(item, stage) {
     `;
   }
 
-  // Stage 5: Full Recall (Honor System)
+  // Stage 6: Full Recall (Honor System)
   const isCatechism = item.track === "catechism";
   const promptLabel = isCatechism ? "Question" : "Prayer";
   const promptText = isCatechism ? item.prompt : item.title;
@@ -1135,7 +1135,7 @@ function renderStageContent(item, stage) {
           Need More Practice (Keep in Review)
         </button>
         <button type="button" class="btn" data-action="recall-drop-stage3">
-          Practice Stage 3A Again
+          Practice Stage 3 Again
         </button>
       </div>
     `
@@ -1374,7 +1374,7 @@ function renderModal() {
 
           <div class="field-group">
             <label for="threshold-range" class="field-label">
-              <span>Stage 3A Passing Score</span>
+              <span>Stage 3 Passing Score</span>
               <span id="threshold-value">${threshold}%</span>
             </label>
             <input id="threshold-range" class="range-input" type="range" min="50" max="100" step="5" value="${threshold}" />
@@ -1473,7 +1473,7 @@ function handleAction(action, el) {
       const id = el.dataset.itemId;
       resolveItemById(id)
         .then((item) => {
-          if (item) openPractice(item, "5", { reviewMode: false });
+          if (item) openPractice(item, "6", { reviewMode: false });
           else showToast("Item not found.");
         })
         .catch((err) => showToast(err?.message || "Could not load item."));
@@ -1699,7 +1699,7 @@ function handleAction(action, el) {
         setTimeout(() => {
           if (ui.shakingTileId === tileId) {
             ui.shakingTileId = null;
-            if (ui.view === "practice" && ui.activeStage === "4") render();
+            if (ui.view === "practice" && ui.activeStage === "5") render();
           }
         }, 420);
       }
@@ -1769,8 +1769,8 @@ function handleAction(action, el) {
 
     case "recall-drop-stage3":
       recordNeedsPractice(ui.activeItem.id, true);
-      showToast("Let's refresh with Stage 3A Word Fade.");
-      changeStage("3a");
+      showToast("Let's refresh with Stage 3 Word Fade.");
+      changeStage("3");
       break;
 
     case "next-review":

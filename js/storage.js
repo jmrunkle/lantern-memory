@@ -3,6 +3,31 @@
 const STORAGE_KEY = "lantern_memory_v1";
 const MS_PER_DAY = 86400000;
 
+const LEGACY_STAGE_MAP = {
+  "3a": "3",
+  "3b": "4",
+  "4": "5",
+  "5": "6"
+};
+
+function migrateLegacyStage(stage) {
+  if (typeof stage !== "string") return "1";
+  return LEGACY_STAGE_MAP[stage] || stage;
+}
+
+function migrateProfileProgress(progress) {
+  if (!progress || typeof progress !== "object") return {};
+  const next = {};
+  for (const [itemId, entry] of Object.entries(progress)) {
+    if (!entry || typeof entry !== "object") continue;
+    next[itemId] = {
+      ...entry,
+      stage: migrateLegacyStage(entry.stage)
+    };
+  }
+  return next;
+}
+
 export const BOX_INTERVAL_DAYS = {
   1: 1,
   2: 3,
@@ -63,7 +88,7 @@ function safeLoadState() {
           name: String(p.name || "Reader").slice(0, 32),
           avatar: String(p.avatar || "🕯️"),
           createdAt: Number(p.createdAt || Date.now()),
-          progress: p.progress && typeof p.progress === "object" ? p.progress : {},
+          progress: migrateProfileProgress(p.progress),
           lanterns: Array.isArray(p.lanterns) ? p.lanterns : []
         }))
       : [];
@@ -342,7 +367,7 @@ export function recordNeedsPractice(itemId, dropToStage3 = false) {
   const now = Date.now();
 
   bucket.progress[itemId] = {
-    stage: dropToStage3 ? "3a" : prev.mastered ? "5" : "3a",
+    stage: dropToStage3 ? "3" : prev.mastered ? "6" : "3",
     mastered: Boolean(prev.mastered),
     leitnerBox: 1,
     nextReviewAt: now, // Due immediately in Today's Review

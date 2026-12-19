@@ -19,27 +19,27 @@ export const STAGE_META = {
     title: "First Letters",
     subtitle: "Say the passage using the first letter of each word."
   },
-  "3a": {
-    id: "3a",
-    shortLabel: "3A",
+  "3": {
+    id: "3",
+    shortLabel: "3",
     title: "Word Fade",
     subtitle: "Fill missing words from memory. Tap once for a letter (-1%), twice for the word (-10%)."
-  },
-  "3b": {
-    id: "3b",
-    shortLabel: "3B",
-    title: "Backward Chain",
-    subtitle: "Master the ending first, then build backward to the beginning."
   },
   "4": {
     id: "4",
     shortLabel: "4",
-    title: "Tile Scramble",
-    subtitle: "Tap the tiles in order to rebuild the passage."
+    title: "Backward Chain",
+    subtitle: "Master the ending first, then build backward to the beginning."
   },
   "5": {
     id: "5",
     shortLabel: "5",
+    title: "Tile Scramble",
+    subtitle: "Tap the tiles in order to rebuild the passage."
+  },
+  "6": {
+    id: "6",
+    shortLabel: "6",
     title: "Full Recall",
     subtitle: "Recite from memory, then check your answer."
   }
@@ -56,11 +56,11 @@ export function getStagesForItem(item) {
   if (Array.isArray(item?.anchorIcons) && item.anchorIcons.length > 0) {
     stages.push("1.5");
   }
-  stages.push("2", "3a");
+  stages.push("2", "3");
   if (Array.isArray(item?.phrases) && item.phrases.length >= 2) {
-    stages.push("3b");
+    stages.push("4");
   }
-  stages.push("4", "5");
+  stages.push("5", "6");
   return stages;
 }
 
