@@ -843,11 +843,11 @@ function renderProgressiveIconsStage(item, phrases) {
           const key = `${lineIdx}-${segIdx}`;
           const slot = ui.iconSlots[key] || { taps: 0 };
           if (slot.taps === 0) {
-            return `<button type="button" class="icon-practice-slot" data-action="tap-icon-slot" data-icon-key="${key}" aria-label="Icon hint. Tap once for first letters (-1%), twice for full phrase (-10%)."><span class="icon-slot-emoji" aria-hidden="true">${escapeHtml(seg.emoji)}</span></button>`;
+            return `<button type="button" class="icon-practice-slot" data-action="tap-icon-slot" data-icon-key="${key}" aria-label="Icon hint. Tap once for first letters (-1%), twice for full phrase (-10% total)."><span class="icon-slot-emoji" aria-hidden="true">${escapeHtml(seg.emoji)}</span></button>`;
           }
           if (slot.taps === 1) {
             const hint = maskPhraseFirstLetters(seg.phrase);
-            return `<button type="button" class="icon-practice-slot tap1" data-action="tap-icon-slot" data-icon-key="${key}" aria-label="First-letter hint shown. Tap again for full phrase (-10%)."><span class="icon-slot-emoji" aria-hidden="true">${escapeHtml(seg.emoji)}</span><span class="icon-slot-hint">${escapeHtml(hint)}</span></button>`;
+            return `<button type="button" class="icon-practice-slot tap1" data-action="tap-icon-slot" data-icon-key="${key}" aria-label="First-letter hint shown. Tap again for full phrase (-10% total, -9% more)."><span class="icon-slot-emoji" aria-hidden="true">${escapeHtml(seg.emoji)}</span><span class="icon-slot-hint">${escapeHtml(hint)}</span></button>`;
           }
           return `<button type="button" class="icon-practice-slot tap2" data-action="tap-icon-slot" data-icon-key="${key}" aria-label="Full phrase revealed: ${escapeHtml(seg.phrase)}"><span class="icon-slot-emoji" aria-hidden="true">${escapeHtml(seg.emoji)}</span><span class="icon-slot-hint">${escapeHtml(seg.phrase)}</span></button>`;
         })
@@ -923,7 +923,7 @@ function renderProgressiveIconsStage(item, phrases) {
     ${
       !passing
         ? `<div class="gentle-feedback">Your score dipped below ${threshold}%. Take a calm breath and retry, or check the full text to review.</div>`
-        : `<div class="gentle-feedback ok">Say the full passage using the icons. Tap an icon once for first letters (-1%), or twice for the full phrase (-10%).</div>`
+        : `<div class="gentle-feedback ok">Say the full passage using the icons. Tap an icon once for first letters (-1%), or twice for the full phrase (-10% total).</div>`
     }
     <div class="action-row between">
       <div class="controls-group">
@@ -1107,10 +1107,10 @@ function renderStageContent(item, stage) {
                     }
                     const slot = ui.fadeSlots[w.index] || { taps: 0 };
                     if (slot.taps === 0) {
-                      return `<button type="button" class="blank-slot" data-action="tap-blank" data-word-idx="${w.index}" aria-label="Hidden word. Tap once for first letter (-1%), twice for full word (-10%).">____</button>`;
+                      return `<button type="button" class="blank-slot" data-action="tap-blank" data-word-idx="${w.index}" aria-label="Hidden word. Tap once for first letter (-1%), twice for full word (-10% total).">____</button>`;
                     }
                     if (slot.taps === 1) {
-                      return `<button type="button" class="blank-slot tap1" data-action="tap-blank" data-word-idx="${w.index}" aria-label="First letter hint shown. Tap again for full word (-10%).">${escapeHtml(w.masked)}</button>`;
+                      return `<button type="button" class="blank-slot tap1" data-action="tap-blank" data-word-idx="${w.index}" aria-label="First letter hint shown. Tap again for full word (-10% total, -9% more).">${escapeHtml(w.masked)}</button>`;
                     }
                     return `<button type="button" class="blank-slot tap2" data-action="tap-blank" data-word-idx="${w.index}" aria-label="Word revealed">${escapeHtml(w.raw)}</button>`;
                   })
@@ -1133,7 +1133,7 @@ function renderStageContent(item, stage) {
         ${
           !passing
             ? `<div class="gentle-feedback">Your score dipped below ${threshold}%. Take a calm breath and retry this round, or ask a parent to jump ahead.</div>`
-            : `<div class="gentle-feedback ok">Great recall! Tap a blank once for its first letter (-1%), or twice for the whole word (-10%).</div>`
+            : `<div class="gentle-feedback ok">Great recall! Tap a blank once for its first letter (-1%), or twice for the whole word (-10% total).</div>`
         }
 
         <div class="action-row between">

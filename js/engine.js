@@ -23,7 +23,7 @@ export const STAGE_META = {
     id: "3",
     shortLabel: "3",
     title: "Word Fade",
-    subtitle: "Fill missing words from memory. Tap once for a letter (-1%), twice for the word (-10%)."
+    subtitle: "Fill missing words from memory. Tap once for a letter (-1%), twice for the word (-10% total)."
   },
   "4": {
     id: "4",
@@ -292,8 +292,8 @@ export function applyBlankTap(slotState, currentScore) {
   if (taps === 1) {
     return {
       taps: 2,
-      penalty: 10,
-      score: Math.max(0, safeScore - 10)
+      penalty: 9,
+      score: Math.max(0, safeScore - 9)
     };
   }
   return {
