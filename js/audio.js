@@ -19,13 +19,9 @@ export function isSpeechSupported() {
 export function getAvailableVoices() {
   if (!hasSpeech()) return [];
   const voices = window.speechSynthesis.getVoices() || [];
-  // Sort English voices first, keeping natural/local ones easy to spot.
-  return [...voices].sort((a, b) => {
-    const aEn = /^en/i.test(a.lang) ? 0 : 1;
-    const bEn = /^en/i.test(b.lang) ? 0 : 1;
-    if (aEn !== bEn) return aEn - bEn;
-    return a.name.localeCompare(b.name);
-  });
+  const englishVoices = voices.filter((v) => /^en/i.test(v.lang));
+  const pool = englishVoices.length > 0 ? englishVoices : voices;
+  return [...pool].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export function onVoicesChanged(callback) {
