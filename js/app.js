@@ -3,7 +3,6 @@
 import {
   PRAYERS,
   CATECHISM_LESSONS,
-  CATECHISM_SOURCE_INDEX,
   loadCatechismLesson,
   getLoadedLesson,
   getItemById,
@@ -625,7 +624,6 @@ function renderCatechismView() {
       <div class="section-header">
         <div>
           <h1 class="section-title">Baltimore Catechism I</h1>
-          <p class="section-subtitle">Classical Liberal Arts Academy (THL-111) lessons loaded on demand.</p>
         </div>
       </div>
       <div class="card-grid">
@@ -661,13 +659,6 @@ function renderCatechismView() {
             </button>
           `;
         }).join("")}
-      </div>
-      <div class="info-note">
-        More THL-111 lessons can be added without changing app code: run
-        <code>python scripts/import_catechism.py --url &lt;lesson-url&gt; --lesson 2</code>
-        to generate <code>data/lessons/lesson-02.json</code>, then register its summary in
-        <code>CATECHISM_LESSONS</code> inside <code>js/data.js</code>.
-        Course index: <a href="${escapeHtml(CATECHISM_SOURCE_INDEX)}" target="_blank" rel="noopener noreferrer">CLAA THL-111</a>.
       </div>
     `;
   }
