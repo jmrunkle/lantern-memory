@@ -5,6 +5,7 @@ import {
   CATECHISM_LESSONS,
   loadCatechismLesson,
   getLoadedLesson,
+  findLessonForItemId,
   getItemById,
   resolveItemById
 } from "./data.js";
@@ -333,6 +334,23 @@ const ui = {
 };
 
 let toastTimer = null;
+const shelfLessonLoads = new Set();
+
+function ensureShelfLessonsLoaded() {
+  const lanterns = getEarnedLanterns();
+  const toLoad = [];
+  for (const entry of lanterns) {
+    const lessonNum = findLessonForItemId(entry.itemId);
+    if (lessonNum === null) continue;
+    if (getLoadedLesson(lessonNum) || shelfLessonLoads.has(lessonNum)) continue;
+    shelfLessonLoads.add(lessonNum);
+    toLoad.push(lessonNum);
+  }
+  if (toLoad.length === 0) return;
+  Promise.allSettled(toLoad.map((n) => loadCatechismLesson(n))).then(() => {
+    if (ui.view === "list" && ui.tab === "shelf") render();
+  });
+}
 
 function escapeHtml(str) {
   return String(str ?? "")
@@ -898,6 +916,7 @@ function renderCatechismView() {
 }
 
 function renderLanternShelfView() {
+  ensureShelfLessonsLoaded();
   const lanterns = getEarnedLanterns();
   const profile = getActiveProfile();
 
@@ -946,11 +965,19 @@ function renderLanternShelfView() {
               const item = getItemById(entry.itemId);
               const progress = getItemProgress(entry.itemId);
               const variant = parseLanternVariant(entry.variantId);
-              const label = item ? item.title : entry.itemId;
+              const lessonNum = item?.lesson ?? findLessonForItemId(entry.itemId);
+              const isCatechism = lessonNum !== null;
+              const kicker = isCatechism
+                ? `Lesson ${lessonNum}${item?.title ? ` · ${item.title}` : ""}`
+                : "Prayer";
+              const label = isCatechism
+                ? item?.prompt || "Loading question…"
+                : item?.title || entry.itemId;
               const box = progress.leitnerBox || 1;
               return `
                 <button type="button" class="lantern-hook-card" data-action="open-shelf-item" data-item-id="${escapeHtml(entry.itemId)}">
                   <span class="lantern-sway">${renderLanternSvg(entry.variantId, { size: 84, lit: true, glow: true })}</span>
+                  <span class="lantern-item-kicker">${escapeHtml(kicker)}</span>
                   <span class="lantern-item-name">${escapeHtml(label)}</span>
                   <span class="lantern-variant-name">${escapeHtml(variant.palette.label)} · Box ${box}</span>
                 </button>
@@ -2301,6 +2328,7 @@ function handleAction(action, el) {
       cancelParentHold(false);
       ui.view = "list";
       ui.tab = el.dataset.tab || "prayers";
+      if (ui.tab === "shelf") ensureShelfLessonsLoaded();
       render();
       break;
 

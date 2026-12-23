@@ -1332,7 +1332,7 @@ a {
 
 .shelf-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 18px 14px;
   padding: 0 8px;
 }
@@ -1378,12 +1378,22 @@ a {
   50% { transform: rotate(1.4deg); }
 }
 
+.lantern-item-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-strong);
+  line-height: 1.2;
+}
+
 .lantern-item-name {
   font-family: var(--font-serif);
-  font-size: 0.98rem;
+  font-size: 0.96rem;
   font-weight: 700;
   color: var(--text);
-  line-height: 1.25;
+  line-height: 1.3;
+  max-width: 24ch;
 }
 
 .lantern-variant-name {
