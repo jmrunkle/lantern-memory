@@ -1678,6 +1678,604 @@ a {
   }
 }
 
+/* ---------- Objective 6-Stage Mastery Flow ---------- */
+
+/* Lantern Glow Meter */
+.glow-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.glow-meter-lantern {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.35s ease, filter 0.35s ease;
+}
+
+.glow-level-1 .glow-meter-lantern { filter: drop-shadow(0 0 2px rgba(242, 184, 91, 0.15)); }
+.glow-level-2 .glow-meter-lantern { filter: drop-shadow(0 0 5px rgba(242, 184, 91, 0.28)); }
+.glow-level-3 .glow-meter-lantern { filter: drop-shadow(0 0 8px rgba(242, 184, 91, 0.42)); }
+.glow-level-4 .glow-meter-lantern { filter: drop-shadow(0 0 12px rgba(242, 184, 91, 0.56)); }
+.glow-level-5 .glow-meter-lantern { filter: drop-shadow(0 0 16px rgba(242, 184, 91, 0.72)); }
+.glow-level-6 .glow-meter-lantern { filter: drop-shadow(0 0 22px rgba(255, 210, 128, 0.92)); }
+
+.glow-level-5,
+.glow-level-6 {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-glow);
+}
+
+.glow-meter-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.glow-meter-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+  letter-spacing: 0.03em;
+}
+
+.glow-meter-segments {
+  display: flex;
+  gap: 4px;
+}
+
+.glow-seg {
+  width: 14px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glow-seg.lit {
+  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 8px rgba(242, 184, 91, 0.45);
+}
+
+/* Parent Override Controls */
+.parent-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.parent-toggle-btn {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.parent-toggle-btn.active {
+  border-style: solid;
+  border-color: var(--accent-strong);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  cursor: pointer;
+}
+
+.toggle-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.toggle-sub {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Stepper Lock & Score Badges */
+.step-pill.locked {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+.step-pill.locked:hover {
+  background: transparent;
+  color: var(--text-dim);
+}
+
+.step-lock {
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.step-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+/* Live Accuracy Pill Target */
+.score-target {
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0.82;
+}
+
+/* Auto-Advance & Retry Banners */
+.stage-pass-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--success);
+  background: linear-gradient(135deg, var(--success-soft), var(--surface-elevated));
+  box-shadow: var(--shadow-glow);
+}
+
+.stage-pass-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.stage-pass-copy strong {
+  font-family: var(--font-serif);
+  font-size: 1.16rem;
+  color: var(--success);
+}
+
+.stage-pass-copy span {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.stage-retry-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--warn);
+  background: var(--warn-soft);
+}
+
+/* Stage 1: Interactive Read Phrase Cards */
+.phrase-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.phrase-card {
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.phrase-card.active {
+  border-color: var(--border-strong);
+  background: var(--accent-soft);
+  box-shadow: var(--shadow-glow);
+}
+
+.phrase-card.speaking {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 22px rgba(242, 184, 91, 0.35);
+}
+
+.phrase-card.completed {
+  border-color: rgba(123, 211, 164, 0.35);
+  background: var(--success-soft);
+}
+
+.phrase-card.upcoming {
+  opacity: 0.62;
+}
+
+.phrase-card-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: none;
+  border: none;
+  text-align: left;
+  font-family: var(--font-serif);
+  font-size: clamp(1.12rem, 2.3vw, 1.38rem);
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.phrase-card-num {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.phrase-card.active .phrase-card-num {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.phrase-card.completed .phrase-card-num {
+  background: var(--success);
+  border-color: var(--success);
+  color: #0e2418;
+}
+
+.phrase-card-text {
+  flex: 1;
+}
+
+.phrase-card-cta {
+  flex-shrink: 0;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.phrase-card-cta.done {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.phrase-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 14px 12px;
+}
+
+/* Stage 2 & Stage 6: Phrase Choice Cards & Slots */
+.phrase-blank-slot {
+  padding: 14px 18px;
+  margin: 8px 0;
+  border-radius: 12px;
+  border: 2px dashed var(--accent-strong);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.phrase-locked {
+  background: var(--success-soft);
+  border-color: rgba(123, 211, 164, 0.35);
+  color: var(--text);
+}
+
+.choice-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.phrase-choice-btn {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  line-height: 1.4;
+  text-align: left;
+  transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.phrase-choice-btn:hover,
+.phrase-choice-btn:focus-visible {
+  background: var(--accent-soft);
+  border-color: var(--accent-strong);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.phrase-choice-btn.shake {
+  animation: gentle-wiggle 0.36s ease;
+  border-color: var(--warn);
+  background: var(--warn-soft);
+}
+
+/* Mode Toggle Pill (Stage 4 & Stage 6) */
+.mode-toggle {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  gap: 4px;
+}
+
+.mode-toggle-btn {
+  min-height: 36px;
+  padding: 5px 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.mode-toggle-btn.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Stage 4: First-Letter Word Builder */
+.first-word-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--text-muted);
+  font-family: var(--font-serif);
+  font-size: 1.04em;
+  letter-spacing: 0.03em;
+}
+
+.first-word-slot.active {
+  border: 2px solid var(--accent-strong);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  box-shadow: var(--shadow-glow);
+  font-weight: 700;
+}
+
+.first-word-slot.locked {
+  border-color: rgba(123, 211, 164, 0.35);
+  background: var(--success-soft);
+  color: var(--text);
+  letter-spacing: 0;
+}
+
+.type-letter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+}
+
+.type-letter-label {
+  font-weight: 600;
+  font-size: 0.96rem;
+  color: var(--text);
+}
+
+.type-letter-input {
+  width: 64px;
+  height: 52px;
+  border-radius: 12px;
+  border: 2px solid var(--accent-strong);
+  background: var(--surface);
+  color: var(--accent-strong);
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.type-letter-input:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.type-letter-input.shake {
+  animation: gentle-wiggle 0.36s ease;
+  border-color: var(--warn);
+  background: var(--warn-soft);
+}
+
+/* Stage 4 & Stage 5: Shared Word Bank */
+.word-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.word-bank-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.2s ease;
+}
+
+.word-bank-chip:hover:not(:disabled),
+.word-bank-chip:focus-visible:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent-strong);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.word-bank-chip.shake {
+  animation: gentle-wiggle 0.36s ease;
+  border-color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.word-bank-chip.used {
+  opacity: 0.28;
+  text-decoration: line-through;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* Stage 5: Active Blank, Filled Blank & Hint Bar */
+.blank-slot.active-blank {
+  border-style: solid;
+  border-color: var(--accent-strong);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  box-shadow: var(--shadow-glow);
+}
+
+.blank-slot.filled {
+  border-style: solid;
+  border-color: rgba(123, 211, 164, 0.45);
+  background: var(--success-soft);
+  color: var(--text);
+  min-width: 0;
+  padding: 4px 10px;
+}
+
+.hint-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.hint-bar-label {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+/* Stage 6: Full Build & Parent Hold-to-Verify */
+.full-build-area {
+  margin-top: 18px;
+  text-align: left;
+}
+
+.parent-gate-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.hold-verify-btn {
+  position: relative;
+  overflow: hidden;
+  min-height: 58px;
+  width: 100%;
+  max-width: 440px;
+  border-radius: 999px;
+  border: 2px solid var(--accent-strong);
+  background: var(--surface-elevated);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 1rem;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.hold-verify-btn.holding {
+  transform: scale(0.99);
+}
+
+.hold-verify-fill {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--success));
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.hold-verify-label {
+  position: relative;
+  z-index: 1;
+}
+
+.parent-hold-hint {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+@media (max-width: 620px) {
+  .phrase-card-btn {
+    flex-wrap: wrap;
+  }
+
+  .glow-meter {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

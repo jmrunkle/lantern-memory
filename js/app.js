@@ -24,8 +24,11 @@ import {
   setAudioSettings,
   getPassThreshold,
   setPassThreshold,
+  getParentOverride,
+  setParentOverride,
   getItemProgress,
   setItemStage,
+  recordStagePass,
   recordMasterySuccess,
   recordNeedsPractice,
   getDueReviewItemIds,
@@ -43,27 +46,32 @@ import {
   setRate,
   stopSpeech,
   speakText,
-  speakPhrasesSequence
+  speakPhrasesSequence,
+  playGentleChime
 } from "./audio.js";
 
 import {
+  STAGE_ORDER,
   STAGE_META,
   FADE_TIERS,
-  isPrayerIconsStage,
   getStageMeta,
   getStagesForItem,
   getNextStage,
   getPreviousStage,
+  isStageUnlocked,
+  getLanternGlowLevel,
   getItemPhrases,
-  tokenizePhraseWithAnchors,
-  maskPhraseFirstLetters,
-  tokenizePhraseWords,
+  createFirstLetterSession,
+  buildFirstLetterChoices,
   createFadeSession,
   getHiddenIndicesForTier,
-  applyBlankTap,
+  buildWordBankForTier,
+  applyWordHint,
   getBackwardChainStep,
+  buildBackwardStepChoices,
   buildScrambleTiles,
-  normalizeTileText
+  normalizeTileText,
+  buildFullRecallChoices
 } from "./engine.js";
 
 /* =========================================================================
@@ -124,9 +132,6 @@ export function parseLanternVariant(variantId) {
   };
 }
 
-/**
- * Deterministically select 3 slightly different colored lanterns for an item.
- */
 function getThreeLanternChoices(itemId) {
   const h = hashString(String(itemId || "lantern"));
   const basePalette = h % LANTERN_PALETTES.length;
@@ -143,7 +148,7 @@ function getThreeLanternChoices(itemId) {
 
 let svgCounter = 0;
 
-function renderLanternSvg(variantId, { size = 84, lit = true, glow = true } = {}) {
+function renderLanternSvg(variantId, { size = 84, lit = true, glow = true, glowOpacity = 0.48 } = {}) {
   svgCounter += 1;
   const uid = `lg${svgCounter}`;
   const { palette, frame, metal } = parseLanternVariant(variantId);
@@ -181,7 +186,7 @@ function renderLanternSvg(variantId, { size = 84, lit = true, glow = true } = {}
     <svg width="${w}" height="${h}" viewBox="0 0 80 100" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="${uid}-halo" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="${palette.glow}" stop-opacity="0.48"/>
+          <stop offset="0%" stop-color="${palette.glow}" stop-opacity="${glowOpacity}"/>
           <stop offset="100%" stop-color="${palette.glow}" stop-opacity="0"/>
         </radialGradient>
         <linearGradient id="${uid}-g" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -209,6 +214,8 @@ const appEl = document.getElementById("app");
 const modalRoot = document.getElementById("modal-root");
 const toastRoot = document.getElementById("toast-root");
 
+const PARENT_HOLD_MS = 2000;
+
 const ui = {
   tab: "prayers", // "prayers" | "catechism" | "shelf"
   view: "list",   // "list" | "practice"
@@ -218,53 +225,82 @@ const ui = {
 
   // Active Practice Item
   activeItem: null,
-  activeStage: "1",
+  activeStage: "read",
   reviewMode: false,
   reviewQueue: [],
   returnTo: null, // { tab, selectedLesson }
 
   // Stage 1: Read & Echo
+  readCompletedCount: 0,
+  readPassed: false,
   speakingPhraseIdx: -1,
   isReadingAll: false,
   echoActive: false,
-  echoIndex: 0,
+  readHint: "",
 
-  // Shared self-check state for hidden-word stages (1.5, 2, 3)
-  stageChecked: false,
-
-  // Progressive Icons stage (Prayer Stage 2 & Catechism Stage 1.5)
-  iconStep: 0, // 0 = Spot Phrases, 1 = Icons + Words, 2 = Recall with Icons
-  iconScore: 100,
-  iconSlots: {}, // key -> { taps }
-
-  // Stage 1.5: Anchor Icons
-  revealedAnchors: {}, // key -> true
-
-  // Stage 2: First Letters / Prayer Memory Palace Icons
-  peekedWords: {}, // key -> true
-  showIconCues: false,
-
-  // Stage 3: Progressive Word Fade
-  fadeSession: null,
-  fadeTier: 0,
-  fadeScore: 100,
-  fadeSlots: {}, // wordIndex -> { taps }
-
-  // Stage 4: Backward Chain
+  // Stage 2: Backward Chaining
   chainStep: 1,
-  chainShowPreview: false,
+  backwardScore: 100,
+  backwardChoices: [],
+  backwardShakingId: null,
+  backwardFeedback: "",
+  backwardFeedbackOk: false,
+  backwardComplete: false,
 
-  // Stage 5: Tile Scramble
+  // Stage 3: Tile Scramble
   scrambleData: null,
   placedTileIds: [],
+  tileScore: 100,
   scrambleFeedback: "",
   scrambleFeedbackOk: false,
   shakingTileId: null,
   scrambleComplete: false,
+  tilePassed: false,
+
+  // Stage 4: First-Letter Word Builder
+  firstSession: null,
+  firstSlotIdx: 0,
+  firstMode: "pick", // "pick" | "type"
+  firstChoices: [],
+  firstScore: 100,
+  firstShakingId: null,
+  firstFeedback: "",
+  firstFeedbackOk: false,
+  firstComplete: false,
+  firstPassed: false,
+
+  // Stage 5: Word Fade (Scrambled Blank-Word Quiz)
+  fadeSession: null,
+  fadeTier: 0,
+  wordScore: 100,
+  wordFilled: {}, // wordIndex -> true
+  wordHints: {},  // wordIndex -> 0 | 1 | 2
+  wordBank: [],
+  wordActiveBlankIdx: null,
+  wordShakingBankId: null,
+  wordFeedback: "",
+  wordFeedbackOk: false,
+  wordRoundComplete: false,
+  wordStagePassed: false,
 
   // Stage 6: Full Recall
+  fullMode: "solo", // "solo" | "parent"
+  fullBuildIdx: 0,
+  fullChoices: [],
+  fullScore: 100,
+  fullShakingId: null,
+  fullFeedback: "",
+  fullFeedbackOk: false,
+  fullComplete: false,
+  fullFailed: false,
   recallRevealed: false,
-  recallOutcome: null, // null | { type, message }
+  recallOutcome: null, // null | { title, message }
+
+  // Parent Hold Verification State
+  parentHoldRaf: null,
+  parentHoldStart: 0,
+  parentHoldActive: false,
+  parentHoldHint: "",
 
   // Modals
   modal: null, // null | "profiles" | "settings" | "lantern-picker"
@@ -273,7 +309,6 @@ const ui = {
 };
 
 let toastTimer = null;
-const anchorTimers = new Map();
 
 function escapeHtml(str) {
   return String(str ?? "")
@@ -296,58 +331,139 @@ function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
 }
 
+function getContextItemsFor(item) {
+  if (!item) return [];
+  if (item.track === "prayers") return PRAYERS;
+  if (item.track === "catechism") {
+    return getLoadedLesson(item.lesson)?.items || [];
+  }
+  return [];
+}
+
 function stageBadgeLabel(progress) {
-  if (!progress) return "Stage 1";
+  if (!progress) return "Stage 1 · Read";
   if (progress.mastered || progress.stage === "mastered") {
     const box = progress.leitnerBox || 1;
     return `Mastered · Box ${box}`;
   }
-  const meta = STAGE_META[progress.stage] || STAGE_META["1"];
-  return `Stage ${meta.shortLabel}`;
+  const meta = STAGE_META[progress.stage] || STAGE_META.read;
+  return `Stage ${meta.index} · ${meta.shortLabel}`;
 }
 
-function clearAnchorTimers() {
-  for (const timer of anchorTimers.values()) {
-    clearTimeout(timer);
+function cancelParentHold(showHint = false) {
+  if (ui.parentHoldRaf !== null) {
+    cancelAnimationFrame(ui.parentHoldRaf);
+    ui.parentHoldRaf = null;
   }
-  anchorTimers.clear();
+  const wasActive = ui.parentHoldActive;
+  ui.parentHoldActive = false;
+  ui.parentHoldStart = 0;
+
+  const fillEl = document.querySelector(".hold-verify-fill");
+  if (fillEl) fillEl.style.width = "0%";
+  const btnEl = document.getElementById("parent-hold-btn");
+  if (btnEl) btnEl.classList.remove("holding");
+
+  if (showHint && wasActive) {
+    ui.parentHoldHint = "Hold for 2 full seconds to verify.";
+    const hintEl = document.getElementById("parent-hold-hint");
+    if (hintEl) hintEl.textContent = ui.parentHoldHint;
+  }
+}
+
+function findNextUnfilledBlankIndex() {
+  if (!ui.fadeSession) return null;
+  const hiddenSet = getHiddenIndicesForTier(ui.fadeSession, ui.fadeTier);
+  const ordered = [...hiddenSet].sort((a, b) => a - b);
+  for (const idx of ordered) {
+    if (!ui.wordFilled[idx]) return idx;
+  }
+  return null;
+}
+
+function setupWordFadeRound(item, tierIndex) {
+  if (!ui.fadeSession) {
+    ui.fadeSession = createFadeSession(item);
+  }
+  ui.fadeTier = Math.max(0, Math.min(FADE_TIERS.length - 1, tierIndex));
+  const hiddenSet = getHiddenIndicesForTier(ui.fadeSession, ui.fadeTier);
+  ui.wordScore = 100;
+  ui.wordFilled = {};
+  ui.wordHints = {};
+  ui.wordBank = buildWordBankForTier(ui.fadeSession, hiddenSet);
+  ui.wordActiveBlankIdx = findNextUnfilledBlankIndex();
+  ui.wordShakingBankId = null;
+  ui.wordFeedback = "";
+  ui.wordFeedbackOk = false;
+  ui.wordRoundComplete = false;
+  ui.wordStagePassed = false;
 }
 
 function initStageState(item, stage) {
   stopSpeech();
-  clearAnchorTimers();
+  cancelParentHold(false);
 
   ui.activeItem = item;
   ui.activeStage = stage;
   ui.speakingPhraseIdx = -1;
   ui.isReadingAll = false;
   ui.echoActive = false;
-  ui.echoIndex = 0;
-  ui.revealedAnchors = {};
-  ui.peekedWords = {};
-  ui.showIconCues = false;
-  ui.iconStep = 0;
-  ui.iconScore = 100;
-  ui.iconSlots = {};
-  ui.stageChecked = false;
-  ui.recallRevealed = false;
-  ui.recallOutcome = null;
+  ui.readHint = "";
+  ui.parentHoldHint = "";
 
-  if (stage === "3") {
-    ui.fadeSession = createFadeSession(item);
-    ui.fadeTier = 0;
-    ui.fadeScore = 100;
-    ui.fadeSlots = {};
-  } else if (stage === "4") {
+  const phrases = getItemPhrases(item);
+  const contextItems = getContextItemsFor(item);
+
+  if (stage === "read") {
+    ui.readCompletedCount = 0;
+    ui.readPassed = false;
+  } else if (stage === "backward") {
     ui.chainStep = 1;
-    ui.chainShowPreview = false;
-  } else if (stage === "5") {
+    ui.backwardScore = 100;
+    ui.backwardShakingId = null;
+    ui.backwardFeedback = "";
+    ui.backwardFeedbackOk = false;
+    ui.backwardComplete = false;
+    const step = getBackwardChainStep(phrases, 1);
+    ui.backwardChoices = buildBackwardStepChoices(item, step.targetIndex, contextItems);
+  } else if (stage === "tile") {
     ui.scrambleData = buildScrambleTiles(item);
     ui.placedTileIds = [];
+    ui.tileScore = 100;
     ui.scrambleFeedback = "";
     ui.scrambleFeedbackOk = false;
     ui.shakingTileId = null;
     ui.scrambleComplete = false;
+    ui.tilePassed = false;
+  } else if (stage === "first") {
+    ui.firstSession = createFirstLetterSession(item);
+    ui.firstSlotIdx = 0;
+    ui.firstScore = 100;
+    ui.firstShakingId = null;
+    ui.firstFeedback = "";
+    ui.firstFeedbackOk = false;
+    ui.firstComplete = ui.firstSession.slotIndices.length === 0;
+    ui.firstPassed = ui.firstComplete;
+    const activeWordIdx = ui.firstSession.slotIndices[0];
+    ui.firstChoices =
+      activeWordIdx !== undefined
+        ? buildFirstLetterChoices(ui.firstSession, activeWordIdx, contextItems)
+        : [];
+  } else if (stage === "word") {
+    ui.fadeSession = createFadeSession(item);
+    setupWordFadeRound(item, 0);
+  } else if (stage === "full") {
+    ui.fullMode = "solo";
+    ui.fullBuildIdx = 0;
+    ui.fullScore = 100;
+    ui.fullShakingId = null;
+    ui.fullFeedback = "";
+    ui.fullFeedbackOk = false;
+    ui.fullComplete = false;
+    ui.fullFailed = false;
+    ui.recallRevealed = false;
+    ui.recallOutcome = null;
+    ui.fullChoices = buildFullRecallChoices(item, 0, contextItems);
   }
 }
 
@@ -359,11 +475,12 @@ function openPractice(item, stageOverride = null, { reviewMode = false } = {}) {
   if (!item) return;
   const stages = getStagesForItem(item);
   const progress = getItemProgress(item.id);
+  const parentOverride = getParentOverride();
   let targetStage = stageOverride;
 
   if (!targetStage) {
     if (progress.stage === "mastered") {
-      targetStage = "6";
+      targetStage = "full";
     } else if (stages.includes(progress.stage)) {
       targetStage = progress.stage;
     } else {
@@ -373,6 +490,9 @@ function openPractice(item, stageOverride = null, { reviewMode = false } = {}) {
   if (!stages.includes(targetStage)) {
     targetStage = stages[0];
   }
+  if (!isStageUnlocked(progress, targetStage, parentOverride)) {
+    targetStage = stages[0];
+  }
 
   if (ui.view !== "practice") {
     ui.returnTo = { tab: ui.tab, selectedLesson: ui.selectedLesson };
@@ -380,7 +500,7 @@ function openPractice(item, stageOverride = null, { reviewMode = false } = {}) {
   ui.reviewMode = reviewMode;
   ui.view = "practice";
   initStageState(item, targetStage);
-  if (!reviewMode && targetStage !== "6" && progress.stage !== "mastered") {
+  if (!reviewMode && !progress.mastered && targetStage !== "full") {
     setItemStage(item.id, targetStage);
   }
   render();
@@ -389,7 +509,7 @@ function openPractice(item, stageOverride = null, { reviewMode = false } = {}) {
 
 function exitPractice() {
   stopSpeech();
-  clearAnchorTimers();
+  cancelParentHold(false);
   ui.view = "list";
   ui.activeItem = null;
   ui.reviewMode = false;
@@ -400,16 +520,27 @@ function exitPractice() {
   render();
 }
 
-function changeStage(nextStage) {
+function changeStage(nextStage, { bypassLock = false } = {}) {
   if (!ui.activeItem) return;
   const stages = getStagesForItem(ui.activeItem);
   if (!stages.includes(nextStage)) return;
+
   const progress = getItemProgress(ui.activeItem.id);
+  const parentOverride = getParentOverride() || bypassLock;
+  if (!isStageUnlocked(progress, nextStage, parentOverride)) {
+    const targetMeta = getStageMeta(ui.activeItem, nextStage);
+    const prevStage = getPreviousStage(ui.activeItem, nextStage);
+    const prevMeta = getStageMeta(ui.activeItem, prevStage || "read");
+    showToast(`Pass Stage ${prevMeta.index} (${prevMeta.shortLabel}) to unlock Stage ${targetMeta.index} (${targetMeta.shortLabel})!`);
+    return;
+  }
+
   initStageState(ui.activeItem, nextStage);
   if (!progress.mastered) {
     setItemStage(ui.activeItem.id, nextStage);
   }
   render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 async function openLesson(lessonNumber) {
@@ -449,7 +580,7 @@ async function startTodaysReview() {
       showToast("Could not find the next review item.");
       return;
     }
-    openPractice(item, "6", { reviewMode: true });
+    openPractice(item, "full", { reviewMode: true });
   } catch (err) {
     showToast(err?.message || "Could not load lesson for review.");
   }
@@ -469,13 +600,41 @@ async function advanceReviewQueueOrExit() {
   try {
     const nextItem = await resolveItemById(ui.reviewQueue[0]);
     if (nextItem) {
-      openPractice(nextItem, "6", { reviewMode: true });
+      openPractice(nextItem, "full", { reviewMode: true });
     } else {
       exitPractice();
     }
   } catch {
     exitPractice();
   }
+}
+
+function completeFullRecallMastery(item, score) {
+  if (!item) return;
+  const cleanScore = Math.max(0, Math.min(100, Math.round(Number(score) || 0)));
+  recordStagePass(item.id, "full", cleanScore);
+  const result = recordMasterySuccess(item.id, cleanScore);
+  playGentleChime();
+
+  const hasLantern = Boolean(getLanternForItem(item.id));
+  ui.fullComplete = true;
+  ui.fullFailed = false;
+
+  if (result.isFirstMastery || !hasLantern) {
+    ui.lanternPickerItem = item;
+    ui.modal = "lantern-picker";
+    ui.recallOutcome = {
+      title: `Mastered at ${cleanScore}%!`,
+      message: `Added to Leitner Box ${result.leitnerBox} · next review in ${result.nextIntervalDays} day.`
+    };
+  } else {
+    ui.recallOutcome = {
+      title: `Bright and steady! (${cleanScore}% · Box ${result.leitnerBox})`,
+      message: `Next review in ${result.nextIntervalDays} ${result.nextIntervalDays === 1 ? "day" : "days"}.`
+    };
+    showToast(`Moved to Box ${result.leitnerBox}`);
+  }
+  render();
 }
 
 /* =========================================================================
@@ -509,7 +668,7 @@ function renderHeader() {
         </button>
 
         <button type="button" class="pill-btn icon-only" data-action="open-settings" title="Audio &amp; Reading Settings" aria-label="Audio and reading settings">
-          <span aria-hidden="true">🔊</span>
+          <span aria-hidden="true">⚙️</span>
         </button>
 
         <button type="button" class="pill-btn" data-action="toggle-theme" title="Switch to ${nextThemeLabel} theme" aria-label="Theme: ${themeLabel}. Switch to ${nextThemeLabel} theme.">
@@ -572,8 +731,8 @@ function renderItemCard(item) {
   const lantern = getLanternForItem(item.id);
   const phraseCount = getItemPhrases(item).length;
   const wordCount = item.text.trim().split(/\s+/).filter(Boolean).length;
-  const hasIcons = Array.isArray(item.anchorIcons) && item.anchorIcons.length > 0;
   const isMastered = Boolean(progress.mastered || lantern);
+  const tileLabel = wordCount <= 7 ? "Word Tiles" : "Phrase Tiles";
 
   return `
     <button type="button" class="item-card" data-action="open-item" data-item-id="${escapeHtml(item.id)}">
@@ -595,8 +754,8 @@ function renderItemCard(item) {
           ${escapeHtml(stageBadgeLabel(progress))}
         </span>
         <span class="chip">${wordCount} words</span>
-        <span class="chip">${phraseCount} phrases</span>
-        ${hasIcons ? `<span class="chip">Icons</span>` : ""}
+        <span class="chip">${phraseCount} ${phraseCount === 1 ? "phrase" : "phrases"}</span>
+        <span class="chip">${tileLabel}</span>
       </div>
     </button>
   `;
@@ -608,7 +767,7 @@ function renderPrayersView() {
     <div class="section-header">
       <div>
         <h1 class="section-title">Prayers</h1>
-        <p class="section-subtitle">Choose a prayer to walk through the gentle 6-stage mastery ladder.</p>
+        <p class="section-subtitle">Pass each objective stage from Read &amp; Echo to Full Recall to light a lantern.</p>
       </div>
     </div>
     <div class="card-grid">
@@ -624,6 +783,7 @@ function renderCatechismView() {
       <div class="section-header">
         <div>
           <h1 class="section-title">Baltimore Catechism I</h1>
+          <p class="section-subtitle">Select a lesson to practice with pass-to-unlock mastery stages.</p>
         </div>
       </div>
       <div class="card-grid">
@@ -741,7 +901,6 @@ function renderLanternShelfView() {
     `;
   }
 
-  // Group into cozy hanging shelves of 4 lanterns each.
   const rows = [];
   for (let i = 0; i < lanterns.length; i += 4) {
     rows.push(lanterns.slice(i, i + 4));
@@ -786,438 +945,285 @@ function renderLanternShelfView() {
 }
 
 /* =========================================================================
-   Practice View (5-Stage Mastery Ladder)
+   Shared Practice UI Helpers
    ========================================================================= */
 
-function renderSelfCheckPrompt({ gotItLabel = "✨ I Got It!" } = {}) {
+function renderAccuracyPill(score, threshold = null) {
+  const safeScore = Math.max(0, Math.min(100, Math.round(Number(score) || 0)));
+  const isLow = threshold !== null ? safeScore < threshold : safeScore < 80;
   return `
-    <div class="self-check-card" role="region" aria-label="Self check">
-      <div class="self-check-copy">
-        <strong>How did you do?</strong>
-        <span>Compare what you recited with the full passage above.</span>
+    <span class="score-pill ${isLow ? "low" : ""}" aria-live="polite" aria-label="Accuracy ${safeScore} percent">
+      <span>${safeScore}%</span>
+      ${threshold !== null ? `<span class="score-target">· Pass ≥ ${threshold}%</span>` : ""}
+    </span>
+  `;
+}
+
+function renderAutoAdvanceBanner(currentStageId, score = null) {
+  const nextStage = getNextStage(ui.activeItem, currentStageId);
+  if (!nextStage) return "";
+  const currentMeta = getStageMeta(ui.activeItem, currentStageId);
+  const nextMeta = getStageMeta(ui.activeItem, nextStage);
+
+  return `
+    <div class="stage-pass-banner" role="status" aria-live="polite">
+      <div class="stage-pass-copy">
+        <strong>✨ Stage ${currentMeta.index} Complete!${score !== null ? ` (${score}%)` : ""}</strong>
+        <span>${escapeHtml(nextMeta.title)} is now unlocked and ready.</span>
       </div>
-      <div class="controls-group">
-        <button type="button" class="btn btn-success" data-action="stage-got-it">
-          ${escapeHtml(gotItLabel)}
-        </button>
-        <button type="button" class="btn btn-soft-danger" data-action="stage-try-again">
-          ↺ Need to Try Again
-        </button>
+      <button type="button" class="btn btn-primary" data-action="next-stage">
+        Continue to Stage ${nextMeta.index} →
+      </button>
+    </div>
+  `;
+}
+
+function renderGlowMeter(stageId, isMastered) {
+  const glow = getLanternGlowLevel(stageId, isMastered);
+  return `
+    <div class="glow-meter glow-level-${glow.level}" aria-label="Lantern Glow Meter: ${glow.level} of 6">
+      <span class="glow-meter-lantern" style="opacity:${glow.opacity};">
+        ${renderLanternSvg("amber_classic_gold", {
+          size: 28,
+          lit: true,
+          glow: glow.level >= 2,
+          glowOpacity: Math.min(0.85, 0.14 + glow.level * 0.11)
+        })}
+      </span>
+      <div class="glow-meter-meta">
+        <span class="glow-meter-label">Glow ${glow.level}/6</span>
+        <div class="glow-meter-segments" aria-hidden="true">
+          ${Array.from({ length: 6 }, (_, i) => `<span class="glow-seg ${i < glow.level ? "lit" : ""}"></span>`).join("")}
+        </div>
       </div>
     </div>
   `;
 }
 
-function renderProgressiveIconsStage(item, phrases) {
-  const stepLabels = ["1. Spot Phrases", "2. Icons + Words", "3. Recall"];
-  const step = Math.max(0, Math.min(2, ui.iconStep));
-  const threshold = getPassThreshold();
-  const passing = ui.iconScore >= threshold;
+/* =========================================================================
+   Stage Content Renderers
+   ========================================================================= */
 
-  const bodyHtml = phrases
-    .map((phrase, lineIdx) => {
-      const segs = tokenizePhraseWithAnchors(phrase, item.anchorIcons || []);
-      const lineHtml = segs
-        .map((seg, segIdx) => {
-          if (seg.type === "text") {
-            return escapeHtml(seg.value);
-          }
-          if (ui.stageChecked) {
-            return `<span class="icon-checked-phrase"><span class="icon-inline-badge" aria-hidden="true">${escapeHtml(seg.emoji)}</span>${escapeHtml(seg.phrase)}</span>`;
-          }
-          if (step === 0) {
-            return `<span class="icon-phrase-box">${escapeHtml(seg.phrase)}</span>`;
-          }
-          if (step === 1) {
-            return `<span class="icon-bridge-chip"><span class="icon-bridge-emoji" aria-hidden="true">${escapeHtml(seg.emoji)}</span><span class="icon-bridge-text">${escapeHtml(seg.phrase)}</span></span>`;
-          }
-          const key = `${lineIdx}-${segIdx}`;
-          const slot = ui.iconSlots[key] || { taps: 0 };
-          if (slot.taps === 0) {
-            return `<button type="button" class="icon-practice-slot" data-action="tap-icon-slot" data-icon-key="${key}" aria-label="Icon hint. Tap once for first letters (-1%), twice for full phrase (-10% total)."><span class="icon-slot-emoji" aria-hidden="true">${escapeHtml(seg.emoji)}</span></button>`;
-          }
-          if (slot.taps === 1) {
-            const hint = maskPhraseFirstLetters(seg.phrase);
-            return `<button type="button" class="icon-practice-slot tap1" data-action="tap-icon-slot" data-icon-key="${key}" aria-label="First-letter hint shown. Tap again for full phrase (-10% total, -9% more)."><span class="icon-slot-emoji" aria-hidden="true">${escapeHtml(seg.emoji)}</span><span class="icon-slot-hint">${escapeHtml(hint)}</span></button>`;
-          }
-          return `<button type="button" class="icon-practice-slot tap2" data-action="tap-icon-slot" data-icon-key="${key}" aria-label="Full phrase revealed: ${escapeHtml(seg.phrase)}"><span class="icon-slot-emoji" aria-hidden="true">${escapeHtml(seg.emoji)}</span><span class="icon-slot-hint">${escapeHtml(seg.phrase)}</span></button>`;
-        })
-        .join("");
-      return `<div class="phrase-line">${lineHtml}</div>`;
-    })
-    .join("");
+function renderReadStage(item, phrases) {
+  const speechOk = isSpeechSupported();
+  const audio = getAudioSettings();
+  const voices = getAvailableVoices();
+  const completed = ui.readCompletedCount;
+  const total = phrases.length;
+  const allDone = completed >= total;
 
-  const topBar = `
+  return `
     <div class="fade-status-bar">
-      <div class="tier-dots" aria-label="Icon stage steps">
-        ${stepLabels
+      <div class="controls-group">
+        <button type="button" class="btn btn-sm" data-action="read-all" ${speechOk ? "" : "disabled"}>
+          ${ui.isReadingAll ? "⏹ Stop Reading" : "🔊 Read All"}
+        </button>
+        <button type="button" class="btn btn-sm" data-action="toggle-echo">
+          ${ui.echoActive ? "Exit Echo Mode" : "🗣️ Echo Mode"}
+        </button>
+        ${
+          speechOk
+            ? `
+          <div class="voice-select-wrap">
+            <label for="stage1-voice-select">Voice:</label>
+            <select id="stage1-voice-select" class="select-control voice-select" data-action="select-voice" aria-label="Select reading voice">
+              <option value="">System Default</option>
+              ${voices
+                .map(
+                  (v) =>
+                    `<option value="${escapeHtml(v.voiceURI)}" ${v.voiceURI === audio.voiceURI ? "selected" : ""}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`
+                )
+                .join("")}
+            </select>
+          </div>
+        `
+            : ""
+        }
+      </div>
+      <span class="chip ${allDone ? "chip-success" : "chip-accent"}" aria-live="polite">
+        ${completed} / ${total} ${total === 1 ? "phrase" : "phrases"}
+      </span>
+    </div>
+
+    ${
+      !speechOk
+        ? `<p class="stage1-audio-note">Speech audio is unavailable in this browser — read each highlighted phrase aloud, then tap it.</p>`
+        : ""
+    }
+
+    <div class="passage-surface phrase-card-list" aria-label="Read each phrase in order">
+      ${phrases
+        .map((phrase, idx) => {
+          const isCompleted = idx < completed;
+          const isActive = !allDone && idx === completed;
+          const isSpeaking = ui.speakingPhraseIdx === idx;
+          const stateCls = isCompleted
+            ? "completed"
+            : isActive
+            ? "active"
+            : "upcoming";
+          return `
+            <div class="phrase-card ${stateCls} ${isSpeaking ? "speaking" : ""}">
+              <button
+                type="button"
+                class="phrase-card-btn"
+                data-action="read-phrase-tap"
+                data-phrase-idx="${idx}"
+                aria-label="${isCompleted ? "Replay phrase" : isActive ? "Mark phrase read" : "Upcoming phrase"}: ${escapeHtml(phrase)}"
+              >
+                <span class="phrase-card-num" aria-hidden="true">${isCompleted ? "✓" : idx + 1}</span>
+                <span class="phrase-card-text">${escapeHtml(phrase)}</span>
+                ${
+                  isActive
+                    ? `<span class="phrase-card-cta">Tap or say aloud</span>`
+                    : isCompleted
+                    ? `<span class="phrase-card-cta done">Done</span>`
+                    : ""
+                }
+              </button>
+              ${
+                isActive
+                  ? `
+                <div class="phrase-card-actions">
+                  ${
+                    speechOk
+                      ? `<button type="button" class="btn btn-sm" data-action="read-phrase-hear" data-phrase-idx="${idx}">🔊 Hear</button>`
+                      : ""
+                  }
+                  <button type="button" class="btn btn-sm btn-primary" data-action="read-phrase-said">
+                    ✓ I said it
+                  </button>
+                </div>
+              `
+                  : ""
+              }
+            </div>
+          `;
+        })
+        .join("")}
+    </div>
+
+    ${
+      allDone
+        ? renderAutoAdvanceBanner("read")
+        : `<div class="gentle-feedback ${ui.readHint ? "" : "ok"}" aria-live="polite">
+            ${escapeHtml(ui.readHint || "Tap the highlighted phrase card (or click “I said it”) after reading each phrase aloud.")}
+          </div>`
+    }
+  `;
+}
+
+function renderBackwardStage(item, phrases) {
+  const step = getBackwardChainStep(phrases, ui.chainStep);
+  const speechOk = isSpeechSupported();
+  const isComplete = ui.backwardComplete;
+
+  return `
+    <div class="fade-status-bar">
+      <div class="controls-group">
+        <span style="font-weight:700;color:var(--accent-strong);">
+          ${isComplete ? "Full Chain Complete!" : `Step ${step.stepNumber} of ${step.totalSteps} · Building backward`}
+        </span>
+        ${
+          speechOk && (step.lockedSuffixPhrases.length > 0 || isComplete)
+            ? `<button type="button" class="btn btn-sm" data-action="chain-read">🔊 Read Locked</button>`
+            : ""
+        }
+      </div>
+      ${renderAccuracyPill(ui.backwardScore)}
+    </div>
+
+    <div class="passage-surface" aria-label="Backward chaining passage">
+      ${
+        !isComplete && step.leadInPhrases.length > 0
+          ? `<div class="phrase-line dimmed" style="font-size:0.92rem;font-family:var(--font-sans);">(${step.leadInPhrases.length} earlier ${step.leadInPhrases.length === 1 ? "phrase" : "phrases"} coming next…)</div>`
+          : ""
+      }
+      ${
+        isComplete
+          ? phrases.map((p) => `<div class="phrase-line phrase-locked">${escapeHtml(p)}</div>`).join("")
+          : `
+        <div class="phrase-blank-slot" aria-label="Missing phrase slot">
+          [ Choose the phrase that comes here ]
+        </div>
+        ${step.lockedSuffixPhrases
+          .map((p) => `<div class="phrase-line phrase-locked">${escapeHtml(p)}</div>`)
+          .join("")}
+      `
+      }
+    </div>
+
+    ${
+      isComplete
+        ? renderAutoAdvanceBanner("backward", ui.backwardScore)
+        : `
+      <p class="scramble-label">Which phrase fits in the blank above?</p>
+      <div class="choice-stack" aria-label="Phrase choices">
+        ${ui.backwardChoices
           .map(
-            (label, idx) => `
-              <span class="tier-dot ${idx < step ? "done" : ""} ${idx === step ? "active" : ""}">
-                ${escapeHtml(label)}
-              </span>
-            `
+            (choice) => `
+            <button
+              type="button"
+              class="phrase-choice-btn ${ui.backwardShakingId === choice.id ? "shake" : ""}"
+              data-action="backward-pick"
+              data-choice-id="${escapeHtml(choice.id)}"
+            >
+              ${escapeHtml(choice.text)}
+            </button>
+          `
           )
           .join("")}
       </div>
-      ${
-        step === 2
-          ? `<div class="score-pill ${passing ? "" : "low"}" aria-live="polite">Score: ${ui.iconScore}% · Pass: ${threshold}%</div>`
-          : ""
-      }
-    </div>
-  `;
-
-  if (ui.stageChecked) {
-    return `
-      ${topBar}
-      <div class="passage-surface" aria-label="Full passage with icons">
-        ${bodyHtml}
+      <div class="gentle-feedback ${ui.backwardFeedbackOk ? "ok" : ""}" aria-live="polite">
+        ${escapeHtml(ui.backwardFeedback)}
       </div>
-      ${renderSelfCheckPrompt()}
-    `;
-  }
-
-  if (step === 0) {
-    return `
-      ${topBar}
-      <div class="passage-surface" aria-label="Key phrases highlighted">
-        ${bodyHtml}
-      </div>
-      <div class="gentle-feedback ok">Read through the passage and notice each boxed phrase that will become an icon.</div>
-      <div class="action-row between">
-        <button type="button" class="btn" data-action="prev-stage">← Back</button>
-        <button type="button" class="btn btn-primary" data-action="icon-next-step">Add Icons →</button>
-      </div>
-    `;
-  }
-
-  if (step === 1) {
-    return `
-      ${topBar}
-      <div class="passage-surface" aria-label="Icons paired with phrases">
-        ${bodyHtml}
-      </div>
-      <div class="gentle-feedback ok">Picture how each icon matches the words underneath it, then hide the words to practice!</div>
-      <div class="action-row between">
-        <button type="button" class="btn" data-action="icon-prev-step">← Back to Phrases</button>
-        <button type="button" class="btn btn-primary" data-action="icon-next-step">Hide Words (Start Recall) →</button>
-      </div>
-    `;
-  }
-
-  return `
-    ${topBar}
-    <div class="passage-surface" aria-label="Recall passage with inline icons">
-      ${bodyHtml}
-    </div>
-    ${
-      !passing
-        ? `<div class="gentle-feedback">Your score dipped below ${threshold}%. Take a calm breath and retry, or check the full text to review.</div>`
-        : `<div class="gentle-feedback ok">Say the full passage using the icons. Tap an icon once for first letters (-1%), or twice for the full phrase (-10% total).</div>`
+    `
     }
+
     <div class="action-row between">
-      <div class="controls-group">
-        <button type="button" class="btn" data-action="icon-prev-step">← Icons + Words</button>
-        <button type="button" class="btn" data-action="icon-retry">Retry Recall</button>
-      </div>
-      <button type="button" class="btn btn-primary" data-action="stage-check">✓ Check Full Text</button>
+      <button type="button" class="btn" data-action="prev-stage">← Back</button>
+      ${isComplete ? `<button type="button" class="btn" data-action="backward-restart">Practice Again</button>` : ""}
     </div>
   `;
 }
 
-function renderStageContent(item, stage) {
-  const phrases = getItemPhrases(item);
+function renderTileStage(item) {
+  const data = ui.scrambleData || buildScrambleTiles(item);
+  ui.scrambleData = data;
+  const tileById = new Map(data.scrambledTiles.map((t) => [t.id, t]));
+  const bankTiles = data.scrambledTiles.filter((t) => !ui.placedTileIds.includes(t.id));
+  const threshold = getPassThreshold();
+  const failedAttempt = ui.scrambleComplete && ui.tileScore < threshold;
 
-  if (stage === "1") {
-    const speechOk = isSpeechSupported();
-    const audio = getAudioSettings();
-    const voices = getAvailableVoices();
-    return `
-      <div class="stage1-audio-bar">
-        <div class="controls-group">
-          <button type="button" class="btn" data-action="read-all" ${speechOk ? "" : "disabled"}>
-            ${ui.isReadingAll ? "⏹ Stop Reading" : "🔊 Read All"}
-          </button>
-          <button type="button" class="btn" data-action="toggle-echo">
-            ${ui.echoActive ? "Exit Echo Mode" : "🗣️ Echo Mode"}
-          </button>
-          ${
-            speechOk
-              ? `
-            <div class="voice-select-wrap">
-              <label for="stage1-voice-select">Voice:</label>
-              <select id="stage1-voice-select" class="select-control voice-select" data-action="select-voice" aria-label="Select reading voice">
-                <option value="">System Default</option>
-                ${voices
-                  .map(
-                    (v) =>
-                      `<option value="${escapeHtml(v.voiceURI)}" ${v.voiceURI === audio.voiceURI ? "selected" : ""}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`
-                  )
-                  .join("")}
-              </select>
-            </div>
-          `
-              : ""
-          }
-        </div>
-        ${
-          !speechOk
-            ? `<p class="stage1-audio-note">Your browser does not support Web Speech audio, so read each line aloud gently at your own pace.</p>`
-            : ""
-        }
-      </div>
-
-      ${
-        ui.echoActive
-          ? `
-        <div class="echo-prompt-box">
-          <div>
-            <strong>Echo Mode (${ui.echoIndex + 1} of ${phrases.length})</strong>
-            <div style="font-size:0.9rem;color:var(--text-muted);">Listen, repeat the highlighted line aloud, then tap Next.</div>
-          </div>
-          <div class="controls-group">
-            <button type="button" class="btn btn-sm" data-action="echo-repeat">Repeat Line</button>
-            <button type="button" class="btn btn-sm btn-primary" data-action="echo-next">
-              ${ui.echoIndex + 1 < phrases.length ? "Next Phrase →" : "Finish Echo"}
-            </button>
-          </div>
-        </div>
-      `
-          : ""
-      }
-
-      <div class="passage-surface" aria-label="Passage text">
-        ${phrases
-          .map((phrase, idx) => {
-            const isSpeaking = ui.speakingPhraseIdx === idx;
-            const isEcho = ui.echoActive && ui.echoIndex === idx;
-            return `<div class="phrase-line ${isSpeaking ? "speaking" : ""} ${isEcho ? "echo-active" : ""}">${escapeHtml(phrase)}</div>`;
-          })
-          .join("")}
-      </div>
-
-      <div class="action-row" style="justify-content:flex-end;">
-        <button type="button" class="btn btn-primary" data-action="next-stage">
-          Continue →
-        </button>
-      </div>
-    `;
-  }
-
-  if (stage === "1.5") {
-    return renderProgressiveIconsStage(item, phrases);
-  }
-
-  if (stage === "2" && isPrayerIconsStage(item)) {
-    return renderProgressiveIconsStage(item, phrases);
-  }
-
-  if (stage === "2") {
-    return `
-      <div class="passage-surface" aria-label="First-letter scaffolding">
-        ${phrases
-          .map((phrase, lineIdx) => {
-            if (ui.stageChecked) {
-              return `<div class="phrase-line">${escapeHtml(phrase)}</div>`;
-            }
-            const words = tokenizePhraseWords(phrase);
-            return `
-              <div class="phrase-line">
-                <div class="word-row">
-                  ${words
-                    .map((w, wIdx) => {
-                      if (!w.hasLetters) return `<span>${escapeHtml(w.raw)}</span>`;
-                      const key = `${lineIdx}-${wIdx}`;
-                      const peeked = Boolean(ui.peekedWords[key]);
-                      return `<button type="button" class="scaffold-word ${peeked ? "peeked" : ""}" data-action="peek-word" data-word-key="${key}" aria-label="${peeked ? escapeHtml(w.raw) : "Peek at word"}">${escapeHtml(peeked ? w.raw : w.masked)}</button>`;
-                    })
-                    .join("")}
-                </div>
-              </div>
-            `;
-          })
-          .join("")}
-      </div>
-
-      ${
-        ui.stageChecked
-          ? renderSelfCheckPrompt()
-          : `
-        <div class="action-row between">
-          <div class="controls-group">
-            <button type="button" class="btn" data-action="prev-stage">← Back</button>
-            <button type="button" class="btn" data-action="reset-peeks">Hide All Peeks</button>
-          </div>
-          <button type="button" class="btn btn-primary" data-action="stage-check">✓ Check Full Text</button>
-        </div>
-      `
-      }
-    `;
-  }
-
-  if (stage === "3") {
-    const session = ui.fadeSession || createFadeSession(item);
-    ui.fadeSession = session;
-    const hiddenSet = getHiddenIndicesForTier(session, ui.fadeTier);
-    const threshold = getPassThreshold();
-    const passing = ui.fadeScore >= threshold;
-
-    const lines = Array.from({ length: session.lineCount }, (_, idx) =>
-      session.words.filter((w) => w.lineIndex === idx)
-    );
-
-    const hasMoreTiers = ui.fadeTier + 1 < FADE_TIERS.length;
-
-    return `
-      <div class="fade-status-bar">
-        <div class="tier-dots" aria-label="Fade progress">
-          ${FADE_TIERS.map(
-            (tier, idx) => `
-              <span class="tier-dot ${idx < ui.fadeTier ? "done" : ""} ${idx === ui.fadeTier ? "active" : ""}">
-                ${escapeHtml(tier.label)}
-              </span>
-            `
-          ).join("")}
-        </div>
-        <div class="score-pill ${passing ? "" : "low"}" aria-live="polite">
-          Score: ${ui.fadeScore}% · Pass: ${threshold}%
-        </div>
-      </div>
-
-      <div class="passage-surface" aria-label="Progressive word fade">
-        ${lines
-          .map(
-            (lineWords) => `
-            <div class="phrase-line">
-              <div class="word-row">
-                ${lineWords
-                  .map((w) => {
-                    if (ui.stageChecked || !hiddenSet.has(w.index)) {
-                      return `<span class="fade-word-visible">${escapeHtml(w.raw)}</span>`;
-                    }
-                    const slot = ui.fadeSlots[w.index] || { taps: 0 };
-                    if (slot.taps === 0) {
-                      return `<button type="button" class="blank-slot" data-action="tap-blank" data-word-idx="${w.index}" aria-label="Hidden word. Tap once for first letter (-1%), twice for full word (-10% total).">____</button>`;
-                    }
-                    if (slot.taps === 1) {
-                      return `<button type="button" class="blank-slot tap1" data-action="tap-blank" data-word-idx="${w.index}" aria-label="First letter hint shown. Tap again for full word (-10% total, -9% more).">${escapeHtml(w.masked)}</button>`;
-                    }
-                    return `<button type="button" class="blank-slot tap2" data-action="tap-blank" data-word-idx="${w.index}" aria-label="Word revealed">${escapeHtml(w.raw)}</button>`;
-                  })
-                  .join("")}
-              </div>
-            </div>
-          `
-          )
-          .join("")}
-      </div>
-
-      ${
-        ui.stageChecked
-          ? renderSelfCheckPrompt({
-              gotItLabel: hasMoreTiers
-                ? `✨ I Got It! (${FADE_TIERS[ui.fadeTier + 1].label})`
-                : "✨ I Got It!"
-            })
-          : `
-        ${
-          !passing
-            ? `<div class="gentle-feedback">Your score dipped below ${threshold}%. Take a calm breath and retry this round, or ask a parent to jump ahead.</div>`
-            : `<div class="gentle-feedback ok">Great recall! Tap a blank once for its first letter (-1%), or twice for the whole word (-10% total).</div>`
-        }
-
-        <div class="action-row between">
-          <div class="controls-group">
-            <button type="button" class="btn" data-action="prev-stage">← Back</button>
-            <button type="button" class="btn" data-action="fade-retry">Retry ${escapeHtml(FADE_TIERS[ui.fadeTier].label)}</button>
-          </div>
-          <div class="controls-group">
-            <button type="button" class="btn btn-primary" data-action="stage-check">✓ Check Full Text</button>
-          </div>
-        </div>
-      `
-      }
-    `;
-  }
-
-  if (stage === "4") {
-    const chain = getBackwardChainStep(phrases, ui.chainStep);
-    const speechOk = isSpeechSupported();
-
-    return `
-      <div class="fade-status-bar">
-        <span style="font-weight:700;color:var(--accent-strong);">
-          Step ${chain.stepNumber} of ${chain.totalSteps} · Building from the end
-        </span>
-        <button type="button" class="btn btn-sm" data-action="chain-toggle-preview">
-          ${ui.chainShowPreview ? "Hide Earlier Lines" : "Peek Earlier Lines"}
-        </button>
-      </div>
-
-      <div class="passage-surface" aria-label="Backward chaining phrases">
-        ${
-          ui.chainShowPreview
-            ? chain.leadInPhrases
-                .map((p) => `<div class="phrase-line dimmed">${escapeHtml(p)}</div>`)
-                .join("")
-            : chain.leadInPhrases.length > 0
-            ? `<div class="phrase-line dimmed" style="font-size:0.95rem;font-family:var(--font-sans);">(${chain.leadInPhrases.length} earlier ${chain.leadInPhrases.length === 1 ? "phrase" : "phrases"} coming next…)</div>`
-            : ""
-        }
-        ${chain.activePhrases
-          .map((p) => `<div class="phrase-line chain-active">${escapeHtml(p)}</div>`)
-          .join("")}
-      </div>
-
-      <div class="action-row between">
-        <div class="controls-group">
-          <button type="button" class="btn" data-action="prev-stage">← Back</button>
-          <button type="button" class="btn" data-action="chain-read" ${speechOk ? "" : "disabled"}>🔊 Read Active</button>
-          ${
-            ui.chainStep > 1
-              ? `<button type="button" class="btn" data-action="chain-prev">Shorter</button>`
-              : ""
-          }
-        </div>
-        ${
-          ui.chainStep < chain.totalSteps
-            ? `<button type="button" class="btn btn-primary" data-action="chain-next">Add Previous Phrase →</button>`
-            : `<button type="button" class="btn btn-primary" data-action="next-stage">Continue →</button>`
-        }
-      </div>
-    `;
-  }
-
-  if (stage === "5") {
-    const data = ui.scrambleData || buildScrambleTiles(item);
-    ui.scrambleData = data;
-    const tileById = new Map(data.scrambledTiles.map((t) => [t.id, t]));
-    const bankTiles = data.scrambledTiles.filter((t) => !ui.placedTileIds.includes(t.id));
-
-    return `
-      <div class="chip chip-accent" style="margin-bottom:14px;">
+  return `
+    <div class="fade-status-bar">
+      <span class="chip chip-accent">
         ${
           data.mode === "words"
             ? `Word Tiles (${data.wordCount} words)`
-            : `Phrase Tiles (${data.expectedTiles.length} meaningful phrases)`
+            : `Phrase Tiles (${data.expectedTiles.length} phrases)`
         }
-      </div>
+      </span>
+      ${renderAccuracyPill(ui.tileScore, threshold)}
+    </div>
 
-      <p class="scramble-label">Your Passage</p>
-      <div class="tile-zone ${ui.scrambleComplete ? "complete" : ""}" aria-label="Placed tiles">
-        ${
-          ui.placedTileIds.length === 0
-            ? `<span style="color:var(--text-dim);align-self:center;">Tap the first tile below to begin building…</span>`
-            : ui.placedTileIds
-                .map((id) => {
-                  const tile = tileById.get(id);
-                  return `<button type="button" class="scramble-tile placed" data-action="unplace-tile" data-tile-id="${escapeHtml(id)}" title="Tap to return">${escapeHtml(tile?.text || "")}</button>`;
-                })
-                .join("")
-        }
-      </div>
+    <p class="scramble-label">Your Passage</p>
+    <div class="tile-zone ${ui.scrambleComplete && !failedAttempt ? "complete" : ""}" aria-label="Placed tiles">
+      ${
+        ui.placedTileIds.length === 0
+          ? `<span style="color:var(--text-dim);align-self:center;">Tap the first tile below to begin building…</span>`
+          : ui.placedTileIds
+              .map((id) => {
+                const tile = tileById.get(id);
+                return `<button type="button" class="scramble-tile placed" data-action="unplace-tile" data-tile-id="${escapeHtml(id)}" title="Tap to return">${escapeHtml(tile?.text || "")}</button>`;
+              })
+              .join("")
+      }
+    </div>
 
+    ${
+      !ui.scrambleComplete
+        ? `
       <p class="scramble-label">Tap Tiles in Order</p>
       <div class="tile-bank" aria-label="Available tiles">
         ${bankTiles
@@ -1230,60 +1236,337 @@ function renderStageContent(item, stage) {
           )
           .join("")}
       </div>
+    `
+        : ""
+    }
 
-      <div class="gentle-feedback ${ui.scrambleFeedbackOk ? "ok" : ""}" aria-live="polite">
-        ${escapeHtml(ui.scrambleFeedback)}
-      </div>
-
-      <div class="action-row between">
-        <div class="controls-group">
-          <button type="button" class="btn" data-action="prev-stage">← Back</button>
-          <button type="button" class="btn" data-action="reset-scramble">Shuffle Again</button>
+    ${
+      ui.tilePassed
+        ? renderAutoAdvanceBanner("tile", ui.tileScore)
+        : failedAttempt
+        ? `
+      <div class="stage-retry-banner" role="status">
+        <div>
+          <strong>Almost there! (${ui.tileScore}%)</strong>
+          <div style="font-size:0.9rem;color:var(--text-muted);">Score at least ${threshold}% to unlock Stage 4: First-Letter Builder.</div>
         </div>
-        <button type="button" class="btn btn-primary" data-action="next-stage">
-          ${ui.scrambleComplete ? "Continue to Full Recall →" : "Continue →"}
-        </button>
+        <button type="button" class="btn btn-primary" data-action="reset-scramble">Try Again</button>
       </div>
-    `;
-  }
+    `
+        : `<div class="gentle-feedback ${ui.scrambleFeedbackOk ? "ok" : ""}" aria-live="polite">${escapeHtml(ui.scrambleFeedback)}</div>`
+    }
 
-  // Stage 6: Full Recall (Honor System)
-  const isCatechism = item.track === "catechism";
-  const promptLabel = isCatechism ? "Question" : "Prayer";
-  const promptText = isCatechism ? item.prompt : item.title;
+    <div class="action-row between">
+      <button type="button" class="btn" data-action="prev-stage">← Back</button>
+      <button type="button" class="btn" data-action="reset-scramble">Shuffle Again</button>
+    </div>
+  `;
+}
+
+function renderFirstLetterStage(item) {
+  const session = ui.firstSession || createFirstLetterSession(item);
+  ui.firstSession = session;
+  const threshold = getPassThreshold();
+  const totalSlots = session.slotIndices.length;
+  const activeWordIdx = session.slotIndices[ui.firstSlotIdx];
+  const activeWord = activeWordIdx !== undefined ? session.words[activeWordIdx] : null;
+  const lines = Array.from({ length: session.lineCount }, (_, idx) =>
+    session.words.filter((w) => w.lineIndex === idx)
+  );
+  const failedAttempt = ui.firstComplete && ui.firstScore < threshold;
 
   return `
-    <div class="recall-box">
-      <div class="recall-prompt-label">${escapeHtml(promptLabel)}</div>
-      <div class="recall-prompt">${escapeHtml(promptText)}</div>
-
-      ${
-        !ui.recallRevealed
-          ? `
-        <div class="recall-hidden-hint">
-          Say the full answer aloud from memory. When you're ready, tap below to check.
-        </div>
-        <div style="margin-top:18px;">
-          <button type="button" class="btn btn-primary" data-action="recall-check">
-            Check Answer
+    <div class="fade-status-bar">
+      <div class="controls-group">
+        <div class="mode-toggle" role="group" aria-label="First-letter mode">
+          <button type="button" class="mode-toggle-btn ${ui.firstMode === "pick" ? "active" : ""}" data-action="first-mode" data-mode="pick">
+            Pick Word
+          </button>
+          <button type="button" class="mode-toggle-btn ${ui.firstMode === "type" ? "active" : ""}" data-action="first-mode" data-mode="type">
+            Type First Letter
           </button>
         </div>
-      `
-          : `
-        <div class="recall-answer">
-          ${phrases.map((p) => `<div style="margin:6px 0;">${escapeHtml(p)}</div>`).join("")}
-        </div>
-      `
-      }
+        <span class="chip">
+          Word ${Math.min(ui.firstSlotIdx + 1, totalSlots)} of ${totalSlots}
+        </span>
+      </div>
+      ${renderAccuracyPill(ui.firstScore, threshold)}
+    </div>
+
+    <div class="passage-surface" aria-label="First-letter word builder passage">
+      ${lines
+        .map(
+          (lineWords) => `
+          <div class="phrase-line">
+            <div class="word-row">
+              ${lineWords
+                .map((w) => {
+                  if (!w.hasLetters) {
+                    return `<span>${escapeHtml(w.raw)}</span>`;
+                  }
+                  const slotPos = session.slotIndices.indexOf(w.index);
+                  if (ui.firstComplete || slotPos < ui.firstSlotIdx) {
+                    return `<span class="first-word-slot locked">${escapeHtml(w.raw)}</span>`;
+                  }
+                  if (slotPos === ui.firstSlotIdx) {
+                    const typeCue = `${w.leading}${"_".repeat(Math.max(1, (w.core || "").length))}${w.trailing}`;
+                    return `<span class="first-word-slot active" aria-current="step">${escapeHtml(ui.firstMode === "type" ? typeCue : w.masked)}</span>`;
+                  }
+                  return `<span class="first-word-slot">${escapeHtml(w.masked)}</span>`;
+                })
+                .join("")}
+            </div>
+          </div>
+        `
+        )
+        .join("")}
     </div>
 
     ${
-      ui.recallOutcome
+      ui.firstPassed
+        ? renderAutoAdvanceBanner("first", ui.firstScore)
+        : failedAttempt
         ? `
-      <div class="echo-prompt-box" style="justify-content:center;text-align:center;">
+      <div class="stage-retry-banner" role="status">
         <div>
+          <strong>Keep practicing! (${ui.firstScore}%)</strong>
+          <div style="font-size:0.9rem;color:var(--text-muted);">Score at least ${threshold}% to unlock Stage 5: Word Fade.</div>
+        </div>
+        <button type="button" class="btn btn-primary" data-action="first-retry">Try Again</button>
+      </div>
+    `
+        : ui.firstMode === "pick" && activeWord
+        ? `
+      <p class="scramble-label">Choose the highlighted word:</p>
+      <div class="word-bank" aria-label="Word choices">
+        ${ui.firstChoices
+          .map(
+            (choice) => `
+            <button
+              type="button"
+              class="word-bank-chip ${ui.firstShakingId === choice.id ? "shake" : ""}"
+              data-action="first-pick"
+              data-choice-id="${escapeHtml(choice.id)}"
+            >
+              ${escapeHtml(choice.display)}
+            </button>
+          `
+          )
+          .join("")}
+      </div>
+      <div class="gentle-feedback ${ui.firstFeedbackOk ? "ok" : ""}" aria-live="polite">
+        ${escapeHtml(ui.firstFeedback)}
+      </div>
+    `
+        : activeWord
+        ? `
+      <div class="type-letter-bar">
+        <label for="first-letter-input" class="type-letter-label">
+          Type the first letter of the highlighted word:
+        </label>
+        <input
+          id="first-letter-input"
+          class="type-letter-input ${ui.firstShakingId === "type-input" ? "shake" : ""}"
+          type="text"
+          maxlength="1"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          aria-label="First letter"
+          placeholder="?"
+        />
+      </div>
+      <div class="gentle-feedback ${ui.firstFeedbackOk ? "ok" : ""}" aria-live="polite">
+        ${escapeHtml(ui.firstFeedback)}
+      </div>
+    `
+        : ""
+    }
+
+    <div class="action-row between">
+      <button type="button" class="btn" data-action="prev-stage">← Back</button>
+      <button type="button" class="btn" data-action="first-retry">Restart Builder</button>
+    </div>
+  `;
+}
+
+function renderWordFadeStage(item) {
+  const session = ui.fadeSession || createFadeSession(item);
+  ui.fadeSession = session;
+  const hiddenSet = getHiddenIndicesForTier(session, ui.fadeTier);
+  const threshold = getPassThreshold();
+  const isFinalRound = ui.fadeTier === FADE_TIERS.length - 1;
+  const lines = Array.from({ length: session.lineCount }, (_, idx) =>
+    session.words.filter((w) => w.lineIndex === idx)
+  );
+  const activeWord =
+    ui.wordActiveBlankIdx !== null ? session.words[ui.wordActiveBlankIdx] : null;
+  const activeHintLevel = activeWord ? Number(ui.wordHints[activeWord.index] || 0) : 0;
+  const failedFinalRound = ui.wordRoundComplete && isFinalRound && ui.wordScore < threshold;
+
+  return `
+    <div class="fade-status-bar">
+      <div class="tier-dots" aria-label="Fade rounds">
+        ${FADE_TIERS.map(
+          (tier, idx) => `
+            <span class="tier-dot ${idx < ui.fadeTier ? "done" : ""} ${idx === ui.fadeTier ? "active" : ""}">
+              ${escapeHtml(tier.label)}
+            </span>
+          `
+        ).join("")}
+      </div>
+      ${renderAccuracyPill(ui.wordScore, isFinalRound ? threshold : null)}
+    </div>
+
+    <div class="passage-surface" aria-label="Word fade passage">
+      ${lines
+        .map(
+          (lineWords) => `
+          <div class="phrase-line">
+            <div class="word-row">
+              ${lineWords
+                .map((w) => {
+                  if (!hiddenSet.has(w.index)) {
+                    return `<span class="fade-word-visible">${escapeHtml(w.raw)}</span>`;
+                  }
+                  if (ui.wordFilled[w.index]) {
+                    return `<span class="blank-slot filled">${escapeHtml(w.raw)}</span>`;
+                  }
+                  const isActive = ui.wordActiveBlankIdx === w.index;
+                  const hintLevel = Number(ui.wordHints[w.index] || 0);
+                  const slotLabel =
+                    hintLevel >= 1 ? w.masked : `${w.leading}____${w.trailing}`;
+                  return `
+                    <button
+                      type="button"
+                      class="blank-slot ${isActive ? "active-blank" : ""} ${hintLevel === 1 ? "tap1" : ""}"
+                      data-action="word-select-blank"
+                      data-word-idx="${w.index}"
+                      aria-label="${isActive ? "Active blank slot" : "Select blank slot"}${hintLevel === 1 ? `, hint ${escapeHtml(w.masked)}` : ""}"
+                    >
+                      ${escapeHtml(slotLabel)}
+                    </button>
+                  `;
+                })
+                .join("")}
+            </div>
+          </div>
+        `
+        )
+        .join("")}
+    </div>
+
+    ${
+      !ui.wordRoundComplete
+        ? `
+      <div class="hint-bar">
+        <span class="hint-bar-label">
+          ${activeWord ? "Tap a word from the bank to fill the highlighted blank." : "Select any blank slot above."}
+        </span>
+        ${
+          activeWord
+            ? `
+          <button type="button" class="btn btn-sm" data-action="word-hint">
+            ${
+              activeHintLevel === 0
+                ? "💡 Hint: First Letter (-1%)"
+                : "💡 Hint: Fill Word (-10%)"
+            }
+          </button>
+        `
+            : ""
+        }
+      </div>
+
+      <p class="scramble-label">Scrambled Word Bank (${ui.wordBank.filter((c) => !c.used).length} left)</p>
+      <div class="word-bank" aria-label="Scrambled faded words">
+        ${ui.wordBank
+          .map(
+            (chip) => `
+            <button
+              type="button"
+              class="word-bank-chip ${chip.used ? "used" : ""} ${ui.wordShakingBankId === chip.id ? "shake" : ""}"
+              data-action="word-pick-bank"
+              data-bank-id="${escapeHtml(chip.id)}"
+              ${chip.used ? "disabled aria-hidden=\"true\"" : ""}
+            >
+              ${escapeHtml(chip.display)}
+            </button>
+          `
+          )
+          .join("")}
+      </div>
+
+      <div class="gentle-feedback ${ui.wordFeedbackOk ? "ok" : ""}" aria-live="polite">
+        ${escapeHtml(ui.wordFeedback)}
+      </div>
+    `
+        : ui.wordStagePassed
+        ? renderAutoAdvanceBanner("word", ui.wordScore)
+        : failedFinalRound
+        ? `
+      <div class="stage-retry-banner" role="status">
+        <div>
+          <strong>So close! (${ui.wordScore}% on 75% Fade)</strong>
+          <div style="font-size:0.9rem;color:var(--text-muted);">Score at least ${threshold}% on the 75% fade round to unlock Stage 6: Full Recall.</div>
+        </div>
+        <button type="button" class="btn btn-primary" data-action="word-retry-round">Retry 75% Fade</button>
+      </div>
+    `
+        : `
+      <div class="stage-pass-banner" role="status">
+        <div class="stage-pass-copy">
+          <strong>${escapeHtml(FADE_TIERS[ui.fadeTier].label)} Complete! (${ui.wordScore}%)</strong>
+          <span>Ready for a bigger challenge?</span>
+        </div>
+        <button type="button" class="btn btn-primary" data-action="word-next-round">
+          Continue to ${escapeHtml(FADE_TIERS[ui.fadeTier + 1].label)} →
+        </button>
+      </div>
+    `
+    }
+
+    <div class="action-row between">
+      <button type="button" class="btn" data-action="prev-stage">← Back</button>
+      <button type="button" class="btn" data-action="word-retry-round">Retry ${escapeHtml(FADE_TIERS[ui.fadeTier].label)}</button>
+    </div>
+  `;
+}
+
+function renderFullRecallStage(item, phrases) {
+  const isCatechism = item.track === "catechism";
+  const promptLabel = isCatechism ? "Question" : "Prayer";
+  const promptText = isCatechism ? item.prompt : item.title;
+  const threshold = getPassThreshold();
+
+  const modeBar = `
+    <div class="fade-status-bar">
+      <div class="mode-toggle" role="group" aria-label="Full recall mode">
+        <button type="button" class="mode-toggle-btn ${ui.fullMode === "solo" ? "active" : ""}" data-action="full-mode" data-mode="solo">
+          🎯 Solo Build
+        </button>
+        <button type="button" class="mode-toggle-btn ${ui.fullMode === "parent" ? "active" : ""}" data-action="full-mode" data-mode="parent">
+          🛡️ Parent Gate
+        </button>
+      </div>
+      ${ui.fullMode === "solo" ? renderAccuracyPill(ui.fullScore, threshold) : `<span class="chip chip-accent">Oral Check</span>`}
+    </div>
+  `;
+
+  if (ui.recallOutcome) {
+    return `
+      ${modeBar}
+      <div class="recall-box">
+        <div class="recall-prompt-label">${escapeHtml(promptLabel)}</div>
+        <div class="recall-prompt">${escapeHtml(promptText)}</div>
+        <div class="recall-answer">
+          ${phrases.map((p) => `<div style="margin:6px 0;">${escapeHtml(p)}</div>`).join("")}
+        </div>
+      </div>
+      <div class="stage-pass-banner" role="status" style="justify-content:center;text-align:center;">
+        <div class="stage-pass-copy">
           <strong>${escapeHtml(ui.recallOutcome.title)}</strong>
-          <div style="font-size:0.9rem;color:var(--text-muted);">${escapeHtml(ui.recallOutcome.message)}</div>
+          <span>${escapeHtml(ui.recallOutcome.message)}</span>
         </div>
         <div class="controls-group">
           ${
@@ -1293,38 +1576,164 @@ function renderStageContent(item, stage) {
           }
         </div>
       </div>
-    `
-        : ui.recallRevealed
+    `;
+  }
+
+  if (ui.fullMode === "parent") {
+    return `
+      ${modeBar}
+      <div class="recall-box">
+        <div class="recall-prompt-label">${escapeHtml(promptLabel)}</div>
+        <div class="recall-prompt">${escapeHtml(promptText)}</div>
+
+        ${
+          !ui.recallRevealed
+            ? `
+          <div class="recall-hidden-hint">
+            Have the child recite the full answer aloud while you listen. When finished, reveal to check.
+          </div>
+          <div style="margin-top:18px;">
+            <button type="button" class="btn btn-primary" data-action="recall-check">
+              Check Answer
+            </button>
+          </div>
+        `
+            : `
+          <div class="recall-answer">
+            ${phrases.map((p) => `<div style="margin:6px 0;">${escapeHtml(p)}</div>`).join("")}
+          </div>
+        `
+        }
+      </div>
+
+      ${
+        ui.recallRevealed
+          ? `
+        <div class="parent-gate-actions">
+          <button
+            type="button"
+            id="parent-hold-btn"
+            class="btn hold-verify-btn"
+            aria-label="Parent: Hold for 2 seconds to verify and light lantern"
+          >
+            <span class="hold-verify-fill" aria-hidden="true"></span>
+            <span class="hold-verify-label">Parent: Verify &amp; Light Lantern (Hold 2s)</span>
+          </button>
+          <p id="parent-hold-hint" class="parent-hold-hint" aria-live="polite">
+            ${escapeHtml(ui.parentHoldHint || "Press and hold for 2 seconds to confirm oral mastery.")}
+          </p>
+          <div class="action-row center" style="gap:10px;margin-top:6px;">
+            <button type="button" class="btn btn-soft-danger" data-action="recall-practice-review">
+              Need More Practice (Keep in Review)
+            </button>
+            <button type="button" class="btn" data-action="recall-drop-word">
+              Practice Stage 5 (Word Fade) Again
+            </button>
+          </div>
+        </div>
+      `
+          : `
+        <div class="action-row between">
+          <button type="button" class="btn" data-action="prev-stage">← Back</button>
+          <button type="button" class="btn btn-ghost" data-action="recall-check">Reveal Answer</button>
+        </div>
+      `
+      }
+    `;
+  }
+
+  // Solo Mode (Default): Blind Phrase-by-Phrase Build
+  const lockedPhrases = phrases.slice(0, ui.fullBuildIdx);
+  return `
+    ${modeBar}
+    <div class="recall-box">
+      <div class="recall-prompt-label">${escapeHtml(promptLabel)}</div>
+      <div class="recall-prompt">${escapeHtml(promptText)}</div>
+
+      <div class="full-build-area">
+        ${lockedPhrases
+          .map((p) => `<div class="phrase-line phrase-locked">${escapeHtml(p)}</div>`)
+          .join("")}
+        ${
+          !ui.fullComplete
+            ? `<div class="phrase-blank-slot">Phrase ${ui.fullBuildIdx + 1} of ${phrases.length}</div>`
+            : ""
+        }
+      </div>
+    </div>
+
+    ${
+      ui.fullFailed
         ? `
-      <div class="action-row center" style="gap:12px;">
-        <button type="button" class="btn btn-success" data-action="recall-mastered">
-          ✨ I Remembered It!
-        </button>
-        <button type="button" class="btn btn-soft-danger" data-action="recall-practice-review">
-          Need More Practice (Keep in Review)
-        </button>
-        <button type="button" class="btn" data-action="recall-drop-stage3">
-          Practice Stage 3 Again
-        </button>
+      <div class="stage-retry-banner" role="status">
+        <div>
+          <strong>Nice effort! (${ui.fullScore}%)</strong>
+          <div style="font-size:0.9rem;color:var(--text-muted);">Score at least ${threshold}% to earn mastery and light your lantern.</div>
+        </div>
+        <div class="controls-group">
+          <button type="button" class="btn btn-primary" data-action="full-retry">Try Again</button>
+          <button type="button" class="btn" data-action="recall-drop-word">Practice Word Fade</button>
+        </div>
       </div>
     `
         : `
+      <p class="scramble-label">Choose phrase ${ui.fullBuildIdx + 1} of ${phrases.length}:</p>
+      <div class="choice-stack" aria-label="Full recall phrase choices">
+        ${ui.fullChoices
+          .map(
+            (choice) => `
+            <button
+              type="button"
+              class="phrase-choice-btn ${ui.fullShakingId === choice.id ? "shake" : ""}"
+              data-action="full-pick"
+              data-choice-id="${escapeHtml(choice.id)}"
+            >
+              ${escapeHtml(choice.text)}
+            </button>
+          `
+          )
+          .join("")}
+      </div>
+      <div class="gentle-feedback ${ui.fullFeedbackOk ? "ok" : ""}" aria-live="polite">
+        ${escapeHtml(ui.fullFeedback)}
+      </div>
       <div class="action-row between">
         <button type="button" class="btn" data-action="prev-stage">← Back</button>
-        <button type="button" class="btn btn-ghost" data-action="recall-check">Reveal Answer</button>
+        <button type="button" class="btn" data-action="full-retry">Restart Build</button>
       </div>
     `
     }
   `;
 }
 
+function renderStageContent(item, stage) {
+  const phrases = getItemPhrases(item);
+  switch (stage) {
+    case "read":
+      return renderReadStage(item, phrases);
+    case "backward":
+      return renderBackwardStage(item, phrases);
+    case "tile":
+      return renderTileStage(item);
+    case "first":
+      return renderFirstLetterStage(item);
+    case "word":
+      return renderWordFadeStage(item);
+    case "full":
+    default:
+      return renderFullRecallStage(item, phrases);
+  }
+}
+
 function renderPracticeView() {
   const item = ui.activeItem;
   if (!item) return "";
 
+  const progress = getItemProgress(item.id);
+  const parentOverride = getParentOverride();
   const stages = getStagesForItem(item);
-  const currentIdx = stages.indexOf(ui.activeStage);
   const meta = getStageMeta(item, ui.activeStage);
+  const nextStage = getNextStage(item, ui.activeStage);
   const trackLabel =
     item.track === "catechism"
       ? `Baltimore Catechism I · Lesson ${String(item.lesson).padStart(2, "0")} · ${item.title}`
@@ -1333,16 +1742,38 @@ function renderPracticeView() {
   return `
     <div class="back-row">
       <button type="button" class="btn btn-sm" data-action="exit-practice">← Back</button>
-      <div class="jump-select-wrap">
-        <label for="jump-stage-select">Jump Ahead:</label>
-        <select id="jump-stage-select" class="select-control" data-action="jump-stage">
-          ${stages
-            .map((s) => {
-              const sm = getStageMeta(item, s);
-              return `<option value="${s}" ${s === ui.activeStage ? "selected" : ""}>Stage ${sm.shortLabel}: ${escapeHtml(sm.title)}</option>`;
-            })
-            .join("")}
-        </select>
+      <div class="parent-controls">
+        ${
+          parentOverride
+            ? `
+          <div class="jump-select-wrap">
+            <label for="jump-stage-select">Jump:</label>
+            <select id="jump-stage-select" class="select-control" data-action="jump-stage">
+              ${stages
+                .map((s) => {
+                  const sm = getStageMeta(item, s);
+                  return `<option value="${s}" ${s === ui.activeStage ? "selected" : ""}>${sm.index}. ${escapeHtml(sm.shortLabel)}</option>`;
+                })
+                .join("")}
+            </select>
+          </div>
+          ${
+            nextStage
+              ? `<button type="button" class="btn btn-sm" data-action="parent-skip-stage">Skip Stage →</button>`
+              : ""
+          }
+        `
+            : ""
+        }
+        <button
+          type="button"
+          class="btn btn-sm parent-toggle-btn ${parentOverride ? "active" : ""}"
+          data-action="toggle-parent-override"
+          aria-pressed="${parentOverride}"
+          title="Toggle Parent Override to unlock all stages"
+        >
+          ${parentOverride ? "🔓 Parent Override ON" : "🔒 Parent"}
+        </button>
       </div>
     </div>
 
@@ -1359,17 +1790,44 @@ function renderPracticeView() {
             ${escapeHtml(item.track === "catechism" ? item.prompt : item.title)}
           </h1>
         </div>
+        ${renderGlowMeter(ui.activeStage, progress.mastered)}
       </div>
 
       <div class="stepper-bar" role="tablist" aria-label="Mastery ladder stages">
         ${stages
-          .map((s, idx) => {
+          .map((s) => {
             const sm = getStageMeta(item, s);
-            const cls = idx < currentIdx ? "done" : s === ui.activeStage ? "active" : "";
+            const unlocked = isStageUnlocked(progress, s, parentOverride);
+            const bestScore = progress.scores?.[s];
+            const hasScore = typeof bestScore === "number";
+            const isActive = s === ui.activeStage;
+            const cls = [
+              "step-pill",
+              isActive ? "active" : "",
+              hasScore && !isActive ? "done" : "",
+              !unlocked ? "locked" : ""
+            ]
+              .filter(Boolean)
+              .join(" ");
+
+            const badge = !unlocked
+              ? `<span class="step-lock" aria-hidden="true">🔒</span>`
+              : hasScore
+              ? `<span class="step-badge">${s === "read" ? "✓" : `${bestScore}%`}</span>`
+              : "";
+
             return `
-              <button type="button" class="step-pill ${cls}" role="tab" aria-selected="${s === ui.activeStage}" data-action="jump-stage-btn" data-stage="${s}">
-                <span class="step-num">${escapeHtml(sm.shortLabel)}</span>
-                <span>${escapeHtml(sm.title.split(" ")[0])}</span>
+              <button
+                type="button"
+                class="${cls}"
+                role="tab"
+                aria-selected="${isActive}"
+                aria-disabled="${!unlocked}"
+                data-action="jump-stage-btn"
+                data-stage="${s}"
+              >
+                <span class="step-num">${sm.index}. ${escapeHtml(sm.shortLabel)}</span>
+                ${badge}
               </button>
             `;
           })
@@ -1377,7 +1835,7 @@ function renderPracticeView() {
       </div>
 
       <div class="stage-intro">
-        <h2 class="stage-title">Stage ${escapeHtml(meta.shortLabel)}: ${escapeHtml(meta.title)}</h2>
+        <h2 class="stage-title">Stage ${meta.index}: ${escapeHtml(meta.title)}</h2>
         <p class="stage-subtitle">${escapeHtml(meta.subtitle)}</p>
       </div>
 
@@ -1502,6 +1960,7 @@ function renderModal() {
     const audio = getAudioSettings();
     const voices = getAvailableVoices();
     const threshold = getPassThreshold();
+    const parentOverride = getParentOverride();
     const speechOk = isSpeechSupported();
 
     modalRoot.innerHTML = `
@@ -1510,7 +1969,7 @@ function renderModal() {
           <div class="modal-header">
             <div>
               <h2 id="settings-modal-title" class="modal-title">Reading &amp; Practice Settings</h2>
-              <p class="modal-subtitle">Voice and calm pace are saved across sessions.</p>
+              <p class="modal-subtitle">Voice, calm pace, passing threshold, and parent override.</p>
             </div>
             <button type="button" class="btn btn-sm btn-ghost" data-action="close-modal" aria-label="Close">✕</button>
           </div>
@@ -1543,10 +2002,20 @@ function renderModal() {
 
           <div class="field-group">
             <label for="threshold-range" class="field-label">
-              <span>Stage 3 Passing Score</span>
+              <span>Passing Accuracy Threshold</span>
               <span id="threshold-value">${threshold}%</span>
             </label>
             <input id="threshold-range" class="range-input" type="range" min="50" max="100" step="5" value="${threshold}" />
+          </div>
+
+          <div class="field-group">
+            <label class="toggle-row" for="parent-override-checkbox">
+              <span>
+                <strong>Parent Override</strong>
+                <span class="toggle-sub">Unlock all stages and show Jump / Skip controls.</span>
+              </span>
+              <input id="parent-override-checkbox" type="checkbox" ${parentOverride ? "checked" : ""} />
+            </label>
           </div>
 
           <div class="action-row between">
@@ -1586,6 +2055,133 @@ function render() {
 
   appEl.innerHTML = `${renderHeader()}${bodyHtml}`;
   renderModal();
+
+  if (
+    ui.view === "practice" &&
+    ui.activeStage === "first" &&
+    ui.firstMode === "type" &&
+    !ui.firstComplete
+  ) {
+    const input = document.getElementById("first-letter-input");
+    if (input) input.focus();
+  }
+}
+
+/* =========================================================================
+   Stage Advancement Helpers
+   ========================================================================= */
+
+function advanceReadPhrase() {
+  const item = ui.activeItem;
+  if (!item) return;
+  const phrases = getItemPhrases(item);
+  if (ui.readCompletedCount >= phrases.length) return;
+
+  stopSpeech();
+  ui.readCompletedCount += 1;
+  ui.readHint = "";
+
+  if (ui.readCompletedCount >= phrases.length) {
+    ui.readPassed = true;
+    ui.echoActive = false;
+    recordStagePass(item.id, "read", 100);
+    playGentleChime();
+    render();
+    return;
+  }
+
+  render();
+  if (ui.echoActive && phrases[ui.readCompletedCount]) {
+    speakText(phrases[ui.readCompletedCount]);
+  }
+}
+
+function advanceFirstLetterSlot() {
+  const session = ui.firstSession;
+  if (!session) return;
+  ui.firstSlotIdx += 1;
+  ui.firstShakingId = null;
+
+  if (ui.firstSlotIdx >= session.slotIndices.length) {
+    ui.firstComplete = true;
+    const threshold = getPassThreshold();
+    if (ui.firstScore >= threshold) {
+      ui.firstPassed = true;
+      recordStagePass(ui.activeItem.id, "first", ui.firstScore);
+      playGentleChime();
+    } else {
+      ui.firstPassed = false;
+    }
+    render();
+    return;
+  }
+
+  const nextWordIdx = session.slotIndices[ui.firstSlotIdx];
+  ui.firstChoices = buildFirstLetterChoices(
+    session,
+    nextWordIdx,
+    getContextItemsFor(ui.activeItem)
+  );
+  ui.firstFeedback = "Locked in! Keep going.";
+  ui.firstFeedbackOk = true;
+  render();
+}
+
+function checkWordRoundCompletion() {
+  const nextIdx = findNextUnfilledBlankIndex();
+  ui.wordActiveBlankIdx = nextIdx;
+  if (nextIdx !== null) return;
+
+  ui.wordRoundComplete = true;
+  const isFinalRound = ui.fadeTier === FADE_TIERS.length - 1;
+  const threshold = getPassThreshold();
+
+  if (isFinalRound && ui.wordScore >= threshold) {
+    ui.wordStagePassed = true;
+    recordStagePass(ui.activeItem.id, "word", ui.wordScore);
+    playGentleChime();
+  } else if (!isFinalRound) {
+    playGentleChime();
+  }
+}
+
+function markBankChipUsedForWord(wordIndex, normalized) {
+  let matched = ui.wordBank.find((c) => !c.used && c.wordIndex === wordIndex);
+  if (!matched && normalized) {
+    matched = ui.wordBank.find((c) => !c.used && c.normalized === normalized);
+  }
+  if (matched) matched.used = true;
+}
+
+function startParentHold() {
+  if (ui.parentHoldActive || ui.recallOutcome) return;
+  const btnEl = document.getElementById("parent-hold-btn");
+  const fillEl = btnEl?.querySelector(".hold-verify-fill");
+  if (!btnEl || !fillEl) return;
+
+  ui.parentHoldActive = true;
+  ui.parentHoldStart = performance.now();
+  ui.parentHoldHint = "Keep holding…";
+  const hintEl = document.getElementById("parent-hold-hint");
+  if (hintEl) hintEl.textContent = ui.parentHoldHint;
+  btnEl.classList.add("holding");
+
+  const tick = (now) => {
+    if (!ui.parentHoldActive) return;
+    const elapsed = now - ui.parentHoldStart;
+    const pct = Math.min(100, (elapsed / PARENT_HOLD_MS) * 100);
+    fillEl.style.width = `${pct}%`;
+
+    if (elapsed >= PARENT_HOLD_MS) {
+      ui.parentHoldActive = false;
+      ui.parentHoldRaf = null;
+      completeFullRecallMastery(ui.activeItem, 100);
+      return;
+    }
+    ui.parentHoldRaf = requestAnimationFrame(tick);
+  };
+
+  ui.parentHoldRaf = requestAnimationFrame(tick);
 }
 
 /* =========================================================================
@@ -1596,7 +2192,7 @@ function handleAction(action, el) {
   switch (action) {
     case "go-home":
       stopSpeech();
-      clearAnchorTimers();
+      cancelParentHold(false);
       ui.view = "list";
       ui.tab = "prayers";
       render();
@@ -1604,6 +2200,7 @@ function handleAction(action, el) {
 
     case "switch-tab":
       stopSpeech();
+      cancelParentHold(false);
       ui.view = "list";
       ui.tab = el.dataset.tab || "prayers";
       render();
@@ -1614,6 +2211,20 @@ function handleAction(action, el) {
       setTheme(next);
       applyTheme(next);
       render();
+      break;
+    }
+
+    case "toggle-parent-override": {
+      const next = !getParentOverride();
+      setParentOverride(next);
+      showToast(next ? "Parent Override enabled — all stages unlocked" : "Parent Override off — pass-to-unlock active");
+      render();
+      break;
+    }
+
+    case "parent-skip-stage": {
+      const next = getNextStage(ui.activeItem, ui.activeStage);
+      if (next) changeStage(next, { bypassLock: true });
       break;
     }
 
@@ -1642,7 +2253,7 @@ function handleAction(action, el) {
       const id = el.dataset.itemId;
       resolveItemById(id)
         .then((item) => {
-          if (item) openPractice(item, "6", { reviewMode: false });
+          if (item) openPractice(item, "full", { reviewMode: false });
           else showToast("Item not found.");
         })
         .catch((err) => showToast(err?.message || "Could not load item."));
@@ -1719,201 +2330,101 @@ function handleAction(action, el) {
       ui.isReadingAll = false;
       ui.speakingPhraseIdx = -1;
       ui.echoActive = !ui.echoActive;
-      ui.echoIndex = 0;
       render();
       if (ui.echoActive) {
         const phrases = getItemPhrases(ui.activeItem);
-        if (phrases[0]) speakText(phrases[0]);
+        const activeIdx = Math.min(ui.readCompletedCount, phrases.length - 1);
+        if (phrases[activeIdx]) speakText(phrases[activeIdx]);
       }
       break;
     }
 
-    case "echo-repeat": {
+    case "read-phrase-hear": {
+      const idx = Number(el.dataset.phraseIdx);
       const phrases = getItemPhrases(ui.activeItem);
-      if (phrases[ui.echoIndex]) speakText(phrases[ui.echoIndex]);
+      if (phrases[idx]) speakText(phrases[idx]);
       break;
     }
 
-    case "echo-next": {
+    case "read-phrase-tap": {
+      const idx = Number(el.dataset.phraseIdx);
       const phrases = getItemPhrases(ui.activeItem);
-      if (ui.echoIndex + 1 < phrases.length) {
-        ui.echoIndex += 1;
-        render();
-        speakText(phrases[ui.echoIndex]);
+      if (idx < ui.readCompletedCount) {
+        if (phrases[idx]) speakText(phrases[idx]);
+      } else if (idx === ui.readCompletedCount) {
+        advanceReadPhrase();
       } else {
-        stopSpeech();
-        ui.echoActive = false;
-        ui.echoIndex = 0;
-        showToast("Echo complete! Ready for the next stage.");
+        ui.readHint = "Please read the highlighted phrase first!";
         render();
       }
       break;
     }
 
-    /* ----- Stage 1.5: Anchor Icons ----- */
-    case "tap-anchor": {
-      const key = el.dataset.anchorKey;
-      if (!key) break;
-      const prevTimer = anchorTimers.get(key);
-      if (prevTimer) {
-        clearTimeout(prevTimer);
-        anchorTimers.delete(key);
-      }
-      if (ui.revealedAnchors[key]) {
-        delete ui.revealedAnchors[key];
-      } else {
-        ui.revealedAnchors[key] = true;
-        const timer = setTimeout(() => {
-          delete ui.revealedAnchors[key];
-          anchorTimers.delete(key);
-          if (ui.view === "practice" && ui.activeStage === "1.5") render();
-        }, 2600);
-        anchorTimers.set(key, timer);
-      }
-      render();
-      break;
-    }
-
-    /* ----- Stage 2: First Letters ----- */
-    case "peek-word": {
-      const key = el.dataset.wordKey;
-      if (!key) break;
-      if (ui.peekedWords[key]) delete ui.peekedWords[key];
-      else ui.peekedWords[key] = true;
-      render();
-      break;
-    }
-
-    case "reset-peeks":
-      ui.peekedWords = {};
-      render();
+    case "read-phrase-said":
+      advanceReadPhrase();
       break;
 
-    case "toggle-icon-cues":
-      ui.showIconCues = !ui.showIconCues;
-      render();
-      break;
-
-    /* ----- Shared Check Full Text Prompt (Stages 1.5, 2, 3) ----- */
-    case "stage-check":
-      clearAnchorTimers();
-      ui.stageChecked = true;
-      render();
-      break;
-
-    case "stage-got-it":
-      ui.stageChecked = false;
-      if (ui.activeStage === "3" && ui.fadeTier + 1 < FADE_TIERS.length) {
-        ui.fadeTier += 1;
-        ui.fadeSlots = {};
-        ui.fadeScore = 100;
-        render();
-      } else {
-        const next = getNextStage(ui.activeItem, ui.activeStage);
-        if (next) changeStage(next);
-      }
-      break;
-
-    /* ----- Progressive Icons Stage (Prayer Stage 2 & Catechism Stage 1.5) ----- */
-    case "icon-next-step":
-      ui.iconStep = Math.min(2, ui.iconStep + 1);
-      ui.iconSlots = {};
-      ui.iconScore = 100;
-      ui.stageChecked = false;
-      render();
-      break;
-
-    case "icon-prev-step":
-      ui.iconStep = Math.max(0, ui.iconStep - 1);
-      ui.stageChecked = false;
-      render();
-      break;
-
-    case "icon-retry":
-      ui.iconSlots = {};
-      ui.iconScore = 100;
-      ui.stageChecked = false;
-      render();
-      break;
-
-    case "tap-icon-slot": {
-      const key = el.dataset.iconKey;
-      if (!key) break;
-      const currentSlot = ui.iconSlots[key] || { taps: 0 };
-      const res = applyBlankTap(currentSlot, ui.iconScore);
-      ui.iconSlots[key] = { taps: res.taps };
-      ui.iconScore = res.score;
-      render();
-      break;
-    }
-
-    case "stage-try-again":
-      clearAnchorTimers();
-      ui.stageChecked = false;
-      ui.revealedAnchors = {};
-      ui.peekedWords = {};
-      ui.iconSlots = {};
-      ui.iconScore = 100;
-      if (ui.activeStage === "3") {
-        ui.fadeSlots = {};
-        ui.fadeScore = 100;
-      }
-      render();
-      break;
-
-    /* ----- Stage 3: Word Fade ----- */
-    case "tap-blank": {
-      const idx = Number(el.dataset.wordIdx);
-      const currentSlot = ui.fadeSlots[idx] || { taps: 0 };
-      const res = applyBlankTap(currentSlot, ui.fadeScore);
-      ui.fadeSlots[idx] = { taps: res.taps };
-      ui.fadeScore = res.score;
-      render();
-      break;
-    }
-
-    case "fade-retry":
-      ui.stageChecked = false;
-      ui.fadeSlots = {};
-      ui.fadeScore = 100;
-      render();
-      break;
-
-    case "fade-next-tier":
-      if (ui.fadeTier + 1 < FADE_TIERS.length) {
-        ui.stageChecked = false;
-        ui.fadeTier += 1;
-        ui.fadeSlots = {};
-        ui.fadeScore = 100;
-        render();
-      }
-      break;
-
-    /* ----- Stage 3B: Backward Chain ----- */
-    case "chain-toggle-preview":
-      ui.chainShowPreview = !ui.chainShowPreview;
-      render();
-      break;
-
+    /* ----- Stage 2: Backward Chaining ----- */
     case "chain-read": {
-      const chain = getBackwardChainStep(getItemPhrases(ui.activeItem), ui.chainStep);
-      speakText(chain.activePhrases.join(" "));
+      const phrases = getItemPhrases(ui.activeItem);
+      const chain = getBackwardChainStep(phrases, ui.chainStep);
+      const textToSpeak = ui.backwardComplete
+        ? phrases.join(" ")
+        : chain.lockedSuffixPhrases.join(" ");
+      if (textToSpeak) speakText(textToSpeak);
       break;
     }
 
-    case "chain-prev":
-      ui.chainStep = Math.max(1, ui.chainStep - 1);
-      render();
-      break;
+    case "backward-pick": {
+      if (ui.backwardComplete) break;
+      const choiceId = el.dataset.choiceId;
+      const choice = ui.backwardChoices.find((c) => c.id === choiceId);
+      if (!choice) break;
 
-    case "chain-next": {
-      const total = getItemPhrases(ui.activeItem).length;
-      ui.chainStep = Math.min(total, ui.chainStep + 1);
-      render();
+      const phrases = getItemPhrases(ui.activeItem);
+      if (choice.isCorrect) {
+        ui.backwardShakingId = null;
+        if (ui.chainStep >= phrases.length) {
+          ui.backwardComplete = true;
+          ui.backwardFeedback = "Full chain locked in!";
+          ui.backwardFeedbackOk = true;
+          recordStagePass(ui.activeItem.id, "backward", ui.backwardScore);
+          playGentleChime();
+          render();
+        } else {
+          ui.chainStep += 1;
+          const nextStep = getBackwardChainStep(phrases, ui.chainStep);
+          ui.backwardChoices = buildBackwardStepChoices(
+            ui.activeItem,
+            nextStep.targetIndex,
+            getContextItemsFor(ui.activeItem)
+          );
+          ui.backwardFeedback = "Great! Now choose the phrase right before it.";
+          ui.backwardFeedbackOk = true;
+          render();
+        }
+      } else {
+        ui.backwardScore = Math.max(0, ui.backwardScore - 10);
+        ui.backwardShakingId = choiceId;
+        ui.backwardFeedback = "Not quite — listen for what comes before the ending (-10%).";
+        ui.backwardFeedbackOk = false;
+        render();
+        setTimeout(() => {
+          if (ui.backwardShakingId === choiceId) {
+            ui.backwardShakingId = null;
+            if (ui.view === "practice" && ui.activeStage === "backward") render();
+          }
+        }, 420);
+      }
       break;
     }
 
-    /* ----- Stage 4: Tile Scramble ----- */
+    case "backward-restart":
+      initStageState(ui.activeItem, "backward");
+      render();
+      break;
+
+    /* ----- Stage 3: Tile Scramble ----- */
     case "place-tile": {
       if (ui.scrambleComplete) break;
       const tileId = el.dataset.tileId;
@@ -1927,22 +2438,33 @@ function handleAction(action, el) {
         ui.shakingTileId = null;
         if (ui.placedTileIds.length === data.expectedTiles.length) {
           ui.scrambleComplete = true;
-          ui.scrambleFeedback = "Wonderful! Every tile is in its right place.";
-          ui.scrambleFeedbackOk = true;
+          const threshold = getPassThreshold();
+          if (ui.tileScore >= threshold) {
+            ui.tilePassed = true;
+            ui.scrambleFeedback = "Wonderful! Every tile is in its right place.";
+            ui.scrambleFeedbackOk = true;
+            recordStagePass(ui.activeItem.id, "tile", ui.tileScore);
+            playGentleChime();
+          } else {
+            ui.tilePassed = false;
+            ui.scrambleFeedback = "";
+            ui.scrambleFeedbackOk = false;
+          }
         } else {
           ui.scrambleFeedback = "Nice! Keep going.";
           ui.scrambleFeedbackOk = true;
         }
         render();
       } else {
+        ui.tileScore = Math.max(0, ui.tileScore - 5);
         ui.shakingTileId = tileId;
-        ui.scrambleFeedback = "Not quite yet — try listening for what comes next!";
+        ui.scrambleFeedback = "Not quite yet — try what comes next (-5%).";
         ui.scrambleFeedbackOk = false;
         render();
         setTimeout(() => {
           if (ui.shakingTileId === tileId) {
             ui.shakingTileId = null;
-            if (ui.view === "practice" && ui.activeStage === "5") render();
+            if (ui.view === "practice" && ui.activeStage === "tile") render();
           }
         }, 420);
       }
@@ -1950,6 +2472,7 @@ function handleAction(action, el) {
     }
 
     case "unplace-tile": {
+      if (ui.tilePassed) break;
       const tileId = el.dataset.tileId;
       const idx = ui.placedTileIds.indexOf(tileId);
       if (idx !== -1) {
@@ -1965,42 +2488,206 @@ function handleAction(action, el) {
     case "reset-scramble":
       ui.scrambleData = buildScrambleTiles(ui.activeItem);
       ui.placedTileIds = [];
+      ui.tileScore = 100;
       ui.scrambleFeedback = "";
       ui.scrambleFeedbackOk = false;
       ui.shakingTileId = null;
       ui.scrambleComplete = false;
+      ui.tilePassed = false;
       render();
       break;
 
-    /* ----- Stage 5: Full Recall ----- */
+    /* ----- Stage 4: First-Letter Word Builder ----- */
+    case "first-mode": {
+      const nextMode = el.dataset.mode === "type" ? "type" : "pick";
+      ui.firstMode = nextMode;
+      ui.firstFeedback = "";
+      ui.firstFeedbackOk = false;
+      render();
+      break;
+    }
+
+    case "first-pick": {
+      if (ui.firstComplete) break;
+      const choiceId = el.dataset.choiceId;
+      const choice = ui.firstChoices.find((c) => c.id === choiceId);
+      if (!choice) break;
+
+      if (choice.isCorrect) {
+        advanceFirstLetterSlot();
+      } else {
+        ui.firstScore = Math.max(0, ui.firstScore - 10);
+        ui.firstShakingId = choiceId;
+        ui.firstFeedback = "Try another word (-10%).";
+        ui.firstFeedbackOk = false;
+        render();
+        setTimeout(() => {
+          if (ui.firstShakingId === choiceId) {
+            ui.firstShakingId = null;
+            if (ui.view === "practice" && ui.activeStage === "first") render();
+          }
+        }, 420);
+      }
+      break;
+    }
+
+    case "first-retry":
+      initStageState(ui.activeItem, "first");
+      render();
+      break;
+
+    /* ----- Stage 5: Word Fade ----- */
+    case "word-select-blank": {
+      const idx = Number(el.dataset.wordIdx);
+      if (ui.wordFilled[idx]) break;
+      ui.wordActiveBlankIdx = idx;
+      ui.wordFeedback = "";
+      render();
+      break;
+    }
+
+    case "word-hint": {
+      if (ui.wordRoundComplete || ui.wordActiveBlankIdx === null) break;
+      const activeIdx = ui.wordActiveBlankIdx;
+      const activeWord = ui.fadeSession?.words?.[activeIdx];
+      if (!activeWord || ui.wordFilled[activeIdx]) break;
+
+      const currentLevel = Number(ui.wordHints[activeIdx] || 0);
+      const res = applyWordHint(currentLevel, ui.wordScore);
+      ui.wordHints[activeIdx] = res.hintLevel;
+      ui.wordScore = res.score;
+
+      if (res.autoFilled) {
+        ui.wordFilled[activeIdx] = true;
+        markBankChipUsedForWord(activeIdx, activeWord.normalized);
+        ui.wordFeedback = `Filled "${activeWord.core || activeWord.raw}" (-10%).`;
+        ui.wordFeedbackOk = false;
+        checkWordRoundCompletion();
+      } else {
+        ui.wordFeedback = `First letter revealed: ${activeWord.masked} (-1%).`;
+        ui.wordFeedbackOk = false;
+      }
+      render();
+      break;
+    }
+
+    case "word-pick-bank": {
+      if (ui.wordRoundComplete) break;
+      const bankId = el.dataset.bankId;
+      const chip = ui.wordBank.find((c) => c.id === bankId && !c.used);
+      if (!chip) break;
+
+      if (ui.wordActiveBlankIdx === null) {
+        ui.wordActiveBlankIdx = findNextUnfilledBlankIndex();
+      }
+      const activeWord = ui.fadeSession?.words?.[ui.wordActiveBlankIdx];
+      if (!activeWord) break;
+
+      if (chip.normalized === activeWord.normalized) {
+        chip.used = true;
+        ui.wordFilled[activeWord.index] = true;
+        ui.wordShakingBankId = null;
+        ui.wordFeedback = "Nice match!";
+        ui.wordFeedbackOk = true;
+        checkWordRoundCompletion();
+        render();
+      } else {
+        ui.wordScore = Math.max(0, ui.wordScore - 5);
+        ui.wordShakingBankId = bankId;
+        ui.wordFeedback = "Not that blank — try another word (-5%).";
+        ui.wordFeedbackOk = false;
+        render();
+        setTimeout(() => {
+          if (ui.wordShakingBankId === bankId) {
+            ui.wordShakingBankId = null;
+            if (ui.view === "practice" && ui.activeStage === "word") render();
+          }
+        }, 420);
+      }
+      break;
+    }
+
+    case "word-retry-round":
+      setupWordFadeRound(ui.activeItem, ui.fadeTier);
+      render();
+      break;
+
+    case "word-next-round":
+      if (ui.fadeTier + 1 < FADE_TIERS.length) {
+        setupWordFadeRound(ui.activeItem, ui.fadeTier + 1);
+        render();
+      }
+      break;
+
+    /* ----- Stage 6: Full Recall ----- */
+    case "full-mode": {
+      cancelParentHold(false);
+      ui.fullMode = el.dataset.mode === "parent" ? "parent" : "solo";
+      ui.recallRevealed = false;
+      ui.parentHoldHint = "";
+      ui.fullFeedback = "";
+      ui.fullFeedbackOk = false;
+      render();
+      break;
+    }
+
+    case "full-pick": {
+      if (ui.fullComplete || ui.fullFailed) break;
+      const choiceId = el.dataset.choiceId;
+      const choice = ui.fullChoices.find((c) => c.id === choiceId);
+      if (!choice) break;
+
+      const phrases = getItemPhrases(ui.activeItem);
+      if (choice.isCorrect) {
+        ui.fullShakingId = null;
+        ui.fullBuildIdx += 1;
+        if (ui.fullBuildIdx >= phrases.length) {
+          const threshold = getPassThreshold();
+          if (ui.fullScore >= threshold) {
+            completeFullRecallMastery(ui.activeItem, ui.fullScore);
+          } else {
+            ui.fullComplete = true;
+            ui.fullFailed = true;
+            render();
+          }
+        } else {
+          ui.fullChoices = buildFullRecallChoices(
+            ui.activeItem,
+            ui.fullBuildIdx,
+            getContextItemsFor(ui.activeItem)
+          );
+          ui.fullFeedback = "Right! Choose the next phrase.";
+          ui.fullFeedbackOk = true;
+          render();
+        }
+      } else {
+        ui.fullScore = Math.max(0, ui.fullScore - 10);
+        ui.fullShakingId = choiceId;
+        ui.fullFeedback = "Not quite — try remembering what comes next (-10%).";
+        ui.fullFeedbackOk = false;
+        render();
+        setTimeout(() => {
+          if (ui.fullShakingId === choiceId) {
+            ui.fullShakingId = null;
+            if (ui.view === "practice" && ui.activeStage === "full") render();
+          }
+        }, 420);
+      }
+      break;
+    }
+
+    case "full-retry":
+      initStageState(ui.activeItem, "full");
+      render();
+      break;
+
     case "recall-check":
       ui.recallRevealed = true;
       render();
       break;
 
-    case "recall-mastered": {
-      const result = recordMasterySuccess(ui.activeItem.id);
-      const hasLantern = Boolean(getLanternForItem(ui.activeItem.id));
-      if (result.isFirstMastery || !hasLantern) {
-        ui.lanternPickerItem = ui.activeItem;
-        ui.modal = "lantern-picker";
-        ui.recallOutcome = {
-          title: "Mastered!",
-          message: `Added to Leitner Box ${result.leitnerBox} · next review in ${result.nextIntervalDays} day.`
-        };
-        render();
-      } else {
-        ui.recallOutcome = {
-          title: `Bright and steady! (Box ${result.leitnerBox})`,
-          message: `Next review in ${result.nextIntervalDays} ${result.nextIntervalDays === 1 ? "day" : "days"}.`
-        };
-        showToast(`Moved to Box ${result.leitnerBox}`);
-        render();
-      }
-      break;
-    }
-
     case "recall-practice-review":
+      cancelParentHold(false);
       recordNeedsPractice(ui.activeItem.id, false);
       ui.recallOutcome = {
         title: "Saved for Today's Review",
@@ -2010,10 +2697,11 @@ function handleAction(action, el) {
       render();
       break;
 
-    case "recall-drop-stage3":
+    case "recall-drop-word":
+      cancelParentHold(false);
       recordNeedsPractice(ui.activeItem.id, true);
-      showToast("Let's refresh with Stage 3 Word Fade.");
-      changeStage("3");
+      showToast("Let's refresh with Stage 5: Word Fade.");
+      changeStage("word", { bypassLock: true });
       break;
 
     case "next-review":
@@ -2075,12 +2763,84 @@ appEl.addEventListener("click", (evt) => {
 appEl.addEventListener("change", (evt) => {
   const el = evt.target;
   if (el.dataset.action === "jump-stage") {
-    changeStage(el.value);
+    changeStage(el.value, { bypassLock: getParentOverride() });
   } else if (el.dataset.action === "select-voice") {
     const uri = el.value;
     setVoice(uri);
     setAudioSettings({ voiceURI: uri });
     showToast("Voice updated");
+  }
+});
+
+appEl.addEventListener("input", (evt) => {
+  if (evt.target.id !== "first-letter-input") return;
+  if (ui.firstComplete || ui.firstMode !== "type") return;
+  const val = String(evt.target.value || "").trim();
+  if (!val) return;
+  const typedChar = val.charAt(0).toLowerCase();
+  evt.target.value = "";
+
+  const activeWordIdx = ui.firstSession?.slotIndices?.[ui.firstSlotIdx];
+  const activeWord = ui.firstSession?.words?.[activeWordIdx];
+  if (!activeWord) return;
+
+  if (typedChar === activeWord.firstLetter) {
+    advanceFirstLetterSlot();
+  } else {
+    ui.firstScore = Math.max(0, ui.firstScore - 10);
+    ui.firstShakingId = "type-input";
+    ui.firstFeedback = `Not "${typedChar.toUpperCase()}" — try again (-10%).`;
+    ui.firstFeedbackOk = false;
+    render();
+    setTimeout(() => {
+      if (ui.firstShakingId === "type-input") {
+        ui.firstShakingId = null;
+        if (ui.view === "practice" && ui.activeStage === "first" && ui.firstMode === "type") {
+          const input = document.getElementById("first-letter-input");
+          if (input) input.classList.remove("shake");
+        }
+      }
+    }, 420);
+  }
+});
+
+// Parent Gate 2-second hold pointer & keyboard events
+appEl.addEventListener("pointerdown", (evt) => {
+  const btn = evt.target.closest("#parent-hold-btn");
+  if (!btn) return;
+  evt.preventDefault();
+  startParentHold();
+});
+
+appEl.addEventListener("pointerup", () => {
+  if (ui.parentHoldActive) cancelParentHold(true);
+});
+
+appEl.addEventListener("pointercancel", () => {
+  if (ui.parentHoldActive) cancelParentHold(true);
+});
+
+appEl.addEventListener("pointerout", (evt) => {
+  if (!ui.parentHoldActive) return;
+  const btn = evt.target.closest("#parent-hold-btn");
+  if (btn && !btn.contains(evt.relatedTarget)) {
+    cancelParentHold(true);
+  }
+});
+
+appEl.addEventListener("keydown", (evt) => {
+  const btn = evt.target.closest("#parent-hold-btn");
+  if (!btn || evt.repeat) return;
+  if (evt.key === " " || evt.key === "Enter") {
+    evt.preventDefault();
+    startParentHold();
+  }
+});
+
+appEl.addEventListener("keyup", (evt) => {
+  if (!ui.parentHoldActive) return;
+  if (evt.key === " " || evt.key === "Enter") {
+    cancelParentHold(true);
   }
 });
 
@@ -2118,6 +2878,9 @@ modalRoot.addEventListener("change", (evt) => {
     const uri = evt.target.value;
     setVoice(uri);
     setAudioSettings({ voiceURI: uri });
+  } else if (evt.target.id === "parent-override-checkbox") {
+    setParentOverride(evt.target.checked);
+    render();
   }
 });
 
@@ -2148,7 +2911,7 @@ function init() {
   onVoicesChanged(() => {
     if (ui.modal === "settings") {
       renderModal();
-    } else if (ui.view === "practice" && ui.activeStage === "1") {
+    } else if (ui.view === "practice" && ui.activeStage === "read") {
       render();
     }
   });
@@ -2156,7 +2919,7 @@ function init() {
   render();
 }
 
-// Keep reference used for debugging/inspection if helpful.
 window.__LANTERN_BOX_DAYS__ = BOX_INTERVAL_DAYS;
+window.__LANTERN_STAGE_ORDER__ = STAGE_ORDER;
 
 init();

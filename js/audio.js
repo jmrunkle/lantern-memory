@@ -208,3 +208,42 @@ export function speakPhrasesSequence(
   speakNext();
   return true;
 }
+
+/* ---------- Gentle Celebration Chime (Web Audio API) ---------- */
+
+let sharedAudioCtx = null;
+
+export function playGentleChime() {
+  try {
+    const AudioCtx =
+      typeof window !== "undefined" &&
+      (window.AudioContext || window.webkitAudioContext);
+    if (!AudioCtx) return false;
+    if (!sharedAudioCtx) {
+      sharedAudioCtx = new AudioCtx();
+    }
+    if (sharedAudioCtx.state === "suspended") {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+
+    const now = sharedAudioCtx.currentTime;
+    const notes = [523.25, 659.25, 783.99]; // C5, E5, G5 warm lantern chord
+    notes.forEach((freq, idx) => {
+      const start = now + idx * 0.075;
+      const osc = sharedAudioCtx.createOscillator();
+      const gain = sharedAudioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(0.07, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
+      osc.connect(gain);
+      gain.connect(sharedAudioCtx.destination);
+      osc.start(start);
+      osc.stop(start + 0.48);
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
