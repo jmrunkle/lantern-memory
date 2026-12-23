@@ -1375,10 +1375,67 @@ function renderFirstLetterStage(item) {
   const totalSlots = session.slotIndices.length;
   const activeWordIdx = session.slotIndices[ui.firstSlotIdx];
   const activeWord = activeWordIdx !== undefined ? session.words[activeWordIdx] : null;
+  const activeLineIndex = !ui.firstComplete && activeWord ? activeWord.lineIndex : -1;
   const lines = Array.from({ length: session.lineCount }, (_, idx) =>
     session.words.filter((w) => w.lineIndex === idx)
   );
   const failedAttempt = ui.firstComplete && ui.firstScore < threshold;
+
+  let inlineTrayHtml = "";
+  if (activeLineIndex !== -1 && activeWord) {
+    if (ui.firstMode === "pick") {
+      inlineTrayHtml = `
+        <div class="inline-tray-header">
+          <span class="scramble-label" style="margin:0;">Choose the highlighted word:</span>
+        </div>
+        <div class="word-bank" aria-label="Word choices">
+          ${ui.firstChoices
+            .map(
+              (choice) => `
+              <button
+                type="button"
+                class="word-bank-chip ${ui.firstShakingId === choice.id ? "shake" : ""}"
+                data-action="first-pick"
+                data-choice-id="${escapeHtml(choice.id)}"
+              >
+                ${escapeHtml(choice.display)}
+              </button>
+            `
+            )
+            .join("")}
+        </div>
+        ${
+          ui.firstFeedback
+            ? `<div class="gentle-feedback ${ui.firstFeedbackOk ? "ok" : ""}" aria-live="polite">${escapeHtml(ui.firstFeedback)}</div>`
+            : ""
+        }
+      `;
+    } else {
+      inlineTrayHtml = `
+        <div class="type-letter-bar">
+          <label for="first-letter-input" class="type-letter-label">
+            Type the first letter of the highlighted word:
+          </label>
+          <input
+            id="first-letter-input"
+            class="type-letter-input ${ui.firstShakingId === "type-input" ? "shake" : ""}"
+            type="text"
+            maxlength="1"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            aria-label="First letter"
+            placeholder="?"
+          />
+        </div>
+        ${
+          ui.firstFeedback
+            ? `<div class="gentle-feedback ${ui.firstFeedbackOk ? "ok" : ""}" aria-live="polite">${escapeHtml(ui.firstFeedback)}</div>`
+            : ""
+        }
+      `;
+    }
+  }
 
   return `
     <div class="fade-status-bar">
@@ -1400,9 +1457,10 @@ function renderFirstLetterStage(item) {
 
     <div class="passage-surface" aria-label="First-letter word builder passage">
       ${lines
-        .map(
-          (lineWords) => `
-          <div class="phrase-line">
+        .map((lineWords, lineIdx) => {
+          const isActiveLine = Boolean(inlineTrayHtml) && lineIdx === activeLineIndex;
+          return `
+          <div class="phrase-line ${isActiveLine ? "active-line" : ""}">
             <div class="word-row">
               ${lineWords
                 .map((w) => {
@@ -1421,9 +1479,10 @@ function renderFirstLetterStage(item) {
                 })
                 .join("")}
             </div>
+            ${isActiveLine ? `<div class="inline-bank-tray">${inlineTrayHtml}</div>` : ""}
           </div>
-        `
-        )
+        `;
+        })
         .join("")}
     </div>
 
@@ -1438,51 +1497,6 @@ function renderFirstLetterStage(item) {
           <div style="font-size:0.9rem;color:var(--text-muted);">Score at least ${threshold}% to unlock Stage 5: Word Fade.</div>
         </div>
         <button type="button" class="btn btn-primary" data-action="first-retry">Try Again</button>
-      </div>
-    `
-        : ui.firstMode === "pick" && activeWord
-        ? `
-      <p class="scramble-label">Choose the highlighted word:</p>
-      <div class="word-bank" aria-label="Word choices">
-        ${ui.firstChoices
-          .map(
-            (choice) => `
-            <button
-              type="button"
-              class="word-bank-chip ${ui.firstShakingId === choice.id ? "shake" : ""}"
-              data-action="first-pick"
-              data-choice-id="${escapeHtml(choice.id)}"
-            >
-              ${escapeHtml(choice.display)}
-            </button>
-          `
-          )
-          .join("")}
-      </div>
-      <div class="gentle-feedback ${ui.firstFeedbackOk ? "ok" : ""}" aria-live="polite">
-        ${escapeHtml(ui.firstFeedback)}
-      </div>
-    `
-        : activeWord
-        ? `
-      <div class="type-letter-bar">
-        <label for="first-letter-input" class="type-letter-label">
-          Type the first letter of the highlighted word:
-        </label>
-        <input
-          id="first-letter-input"
-          class="type-letter-input ${ui.firstShakingId === "type-input" ? "shake" : ""}"
-          type="text"
-          maxlength="1"
-          autocomplete="off"
-          autocapitalize="none"
-          spellcheck="false"
-          aria-label="First letter"
-          placeholder="?"
-        />
-      </div>
-      <div class="gentle-feedback ${ui.firstFeedbackOk ? "ok" : ""}" aria-live="polite">
-        ${escapeHtml(ui.firstFeedback)}
       </div>
     `
         : ""
@@ -1502,17 +1516,33 @@ function renderWordQuizPassage({
   activeBlankIdx,
   hintsMap = null,
   selectAction,
-  ariaLabel
+  ariaLabel,
+  inlineTrayHtml = ""
 }) {
   const lines = Array.from({ length: session.lineCount }, (_, idx) =>
     session.words.filter((w) => w.lineIndex === idx)
   );
+  let activeLineIndex =
+    activeBlankIdx !== null && session.words[activeBlankIdx]
+      ? session.words[activeBlankIdx].lineIndex
+      : -1;
+  if (inlineTrayHtml && activeLineIndex === -1) {
+    const firstUnfilled = [...hiddenSet]
+      .sort((a, b) => a - b)
+      .find((idx) => !filledMap[idx]);
+    activeLineIndex =
+      firstUnfilled !== undefined && session.words[firstUnfilled]
+        ? session.words[firstUnfilled].lineIndex
+        : 0;
+  }
+
   return `
     <div class="passage-surface" aria-label="${escapeHtml(ariaLabel)}">
       ${lines
-        .map(
-          (lineWords) => `
-          <div class="phrase-line">
+        .map((lineWords, lineIdx) => {
+          const isActiveLine = Boolean(inlineTrayHtml) && lineIdx === activeLineIndex;
+          return `
+          <div class="phrase-line ${isActiveLine ? "active-line" : ""}">
             <div class="word-row">
               ${lineWords
                 .map((w) => {
@@ -1540,9 +1570,10 @@ function renderWordQuizPassage({
                 })
                 .join("")}
             </div>
+            ${isActiveLine ? `<div class="inline-bank-tray">${inlineTrayHtml}</div>` : ""}
           </div>
-        `
-        )
+        `;
+        })
         .join("")}
     </div>
   `;
@@ -1552,7 +1583,8 @@ function renderRollingWordBank({
   bankState,
   shakingBankId,
   pickAction,
-  ariaLabel
+  ariaLabel,
+  headerRightHtml = ""
 }) {
   const visible = bankState?.visible || [];
   const queued = bankState?.queue?.length || 0;
@@ -1563,7 +1595,10 @@ function renderRollingWordBank({
       : `Word Bank (${totalRemaining} left)`;
 
   return `
-    <p class="scramble-label word-bank-meta">${escapeHtml(metaText)}</p>
+    <div class="inline-tray-header">
+      <span class="scramble-label word-bank-meta" style="margin:0;">${escapeHtml(metaText)}</span>
+      ${headerRightHtml}
+    </div>
     <div class="word-bank" aria-label="${escapeHtml(ariaLabel)}">
       ${visible
         .map(
@@ -1594,6 +1629,33 @@ function renderWordFadeStage(item) {
   const activeHintLevel = activeWord ? Number(ui.wordHints[activeWord.index] || 0) : 0;
   const failedFinalRound = ui.wordRoundComplete && isFinalRound && ui.wordScore < threshold;
 
+  const hintBtnHtml = activeWord
+    ? `<button type="button" class="btn btn-sm" data-action="word-hint">
+        ${
+          activeHintLevel === 0
+            ? "💡 Hint: First Letter (-1%)"
+            : "💡 Hint: Fill Word (-10%)"
+        }
+      </button>`
+    : "";
+
+  const inlineTrayHtml = !ui.wordRoundComplete
+    ? `
+      ${renderRollingWordBank({
+        bankState: ui.wordBankState,
+        shakingBankId: ui.wordShakingBankId,
+        pickAction: "word-pick-bank",
+        ariaLabel: "Rolling word fade bank",
+        headerRightHtml: hintBtnHtml
+      })}
+      ${
+        ui.wordFeedback
+          ? `<div class="gentle-feedback ${ui.wordFeedbackOk ? "ok" : ""}" aria-live="polite">${escapeHtml(ui.wordFeedback)}</div>`
+          : ""
+      }
+    `
+    : "";
+
   return `
     <div class="fade-status-bar">
       <div class="tier-dots" aria-label="Fade rounds">
@@ -1615,65 +1677,36 @@ function renderWordFadeStage(item) {
       activeBlankIdx: ui.wordActiveBlankIdx,
       hintsMap: ui.wordHints,
       selectAction: "word-select-blank",
-      ariaLabel: "Word fade passage"
+      ariaLabel: "Word fade passage",
+      inlineTrayHtml
     })}
 
     ${
-      !ui.wordRoundComplete
-        ? `
-      <div class="hint-bar">
-        <span class="hint-bar-label">
-          ${activeWord ? "Tap a word from the bank to fill the highlighted blank." : "Select any blank slot above."}
-        </span>
-        ${
-          activeWord
-            ? `
-          <button type="button" class="btn btn-sm" data-action="word-hint">
-            ${
-              activeHintLevel === 0
-                ? "💡 Hint: First Letter (-1%)"
-                : "💡 Hint: Fill Word (-10%)"
-            }
+      ui.wordRoundComplete
+        ? ui.wordStagePassed
+          ? renderAutoAdvanceBanner("word", ui.wordScore)
+          : failedFinalRound
+          ? `
+        <div class="stage-retry-banner" role="status">
+          <div>
+            <strong>So close! (${ui.wordScore}% on 75% Fade)</strong>
+            <div style="font-size:0.9rem;color:var(--text-muted);">Score at least ${threshold}% on the 75% fade round to unlock Stage 6: Full Recall.</div>
+          </div>
+          <button type="button" class="btn btn-primary" data-action="word-retry-round">Retry 75% Fade</button>
+        </div>
+      `
+          : `
+        <div class="stage-pass-banner" role="status">
+          <div class="stage-pass-copy">
+            <strong>${escapeHtml(FADE_TIERS[ui.fadeTier].label)} Complete! (${ui.wordScore}%)</strong>
+            <span>Ready for a bigger challenge?</span>
+          </div>
+          <button type="button" class="btn btn-primary" data-action="word-next-round">
+            Continue to ${escapeHtml(FADE_TIERS[ui.fadeTier + 1].label)} →
           </button>
-        `
-            : ""
-        }
-      </div>
-
-      ${renderRollingWordBank({
-        bankState: ui.wordBankState,
-        shakingBankId: ui.wordShakingBankId,
-        pickAction: "word-pick-bank",
-        ariaLabel: "Rolling word fade bank"
-      })}
-
-      <div class="gentle-feedback ${ui.wordFeedbackOk ? "ok" : ""}" aria-live="polite">
-        ${escapeHtml(ui.wordFeedback)}
-      </div>
-    `
-        : ui.wordStagePassed
-        ? renderAutoAdvanceBanner("word", ui.wordScore)
-        : failedFinalRound
-        ? `
-      <div class="stage-retry-banner" role="status">
-        <div>
-          <strong>So close! (${ui.wordScore}% on 75% Fade)</strong>
-          <div style="font-size:0.9rem;color:var(--text-muted);">Score at least ${threshold}% on the 75% fade round to unlock Stage 6: Full Recall.</div>
         </div>
-        <button type="button" class="btn btn-primary" data-action="word-retry-round">Retry 75% Fade</button>
-      </div>
-    `
-        : `
-      <div class="stage-pass-banner" role="status">
-        <div class="stage-pass-copy">
-          <strong>${escapeHtml(FADE_TIERS[ui.fadeTier].label)} Complete! (${ui.wordScore}%)</strong>
-          <span>Ready for a bigger challenge?</span>
-        </div>
-        <button type="button" class="btn btn-primary" data-action="word-next-round">
-          Continue to ${escapeHtml(FADE_TIERS[ui.fadeTier + 1].label)} →
-        </button>
-      </div>
-    `
+      `
+        : ""
     }
 
     <div class="action-row between">
@@ -1797,6 +1830,23 @@ function renderFullRecallStage(item, phrases) {
     setupFullRecallSolo(item);
   }
 
+  const inlineTrayHtml =
+    !ui.fullComplete && !ui.fullFailed
+      ? `
+        ${renderRollingWordBank({
+          bankState: ui.fullBankState,
+          shakingBankId: ui.fullShakingBankId,
+          pickAction: "full-pick-bank",
+          ariaLabel: "Full recall rolling word bank"
+        })}
+        ${
+          ui.fullFeedback
+            ? `<div class="gentle-feedback ${ui.fullFeedbackOk ? "ok" : ""}" aria-live="polite">${escapeHtml(ui.fullFeedback)}</div>`
+            : ""
+        }
+      `
+      : "";
+
   return `
     ${modeBar}
     <div class="recall-box recall-box-compact">
@@ -1811,7 +1861,8 @@ function renderFullRecallStage(item, phrases) {
       activeBlankIdx: ui.fullActiveBlankIdx,
       hintsMap: null,
       selectAction: "full-select-blank",
-      ariaLabel: "Full recall word blanks"
+      ariaLabel: "Full recall word blanks",
+      inlineTrayHtml
     })}
 
     ${
@@ -1829,15 +1880,6 @@ function renderFullRecallStage(item, phrases) {
       </div>
     `
         : `
-      ${renderRollingWordBank({
-        bankState: ui.fullBankState,
-        shakingBankId: ui.fullShakingBankId,
-        pickAction: "full-pick-bank",
-        ariaLabel: "Full recall rolling word bank"
-      })}
-      <div class="gentle-feedback ${ui.fullFeedbackOk ? "ok" : ""}" aria-live="polite">
-        ${escapeHtml(ui.fullFeedback)}
-      </div>
       <div class="action-row between">
         <button type="button" class="btn" data-action="prev-stage">← Back</button>
         <button type="button" class="btn" data-action="full-retry">Restart Build</button>

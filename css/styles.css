@@ -2236,6 +2236,46 @@ a {
   color: var(--text-muted);
 }
 
+/* Stage 4–6: Inline Word Bank Tray directly under active line */
+.phrase-line.active-line {
+  background: var(--surface-soft);
+  border-color: var(--border);
+}
+
+.inline-bank-tray {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.inline-tray-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.inline-bank-tray .word-bank {
+  margin-bottom: 0;
+}
+
+.inline-bank-tray .type-letter-bar {
+  margin-bottom: 0;
+}
+
+.inline-bank-tray .gentle-feedback {
+  margin: 8px 0 0;
+  min-height: 0;
+}
+
 /* Stage 6: Full Build & Parent Hold-to-Verify */
 .recall-box-compact {
   padding: 18px 20px;
