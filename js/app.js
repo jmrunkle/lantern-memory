@@ -55,6 +55,7 @@ import {
   STAGE_ORDER,
   STAGE_META,
   FADE_TIERS,
+  MAX_WORD_BANK_SIZE,
   getStageMeta,
   getStagesForItem,
   getNextStage,
@@ -66,12 +67,14 @@ import {
   buildFirstLetterChoices,
   createFadeSession,
   getHiddenIndicesForTier,
-  buildWordBankForTier,
+  createRollingWordBank,
+  ensureBlankInVisibleBank,
+  consumeBankChip,
+  consumeBankChipForWord,
   applyWordHint,
   getBackwardChainStep,
   buildScrambleTiles,
-  normalizeTileText,
-  buildFullRecallChoices
+  normalizeTileText
 } from "./engine.js";
 
 /* =========================================================================
@@ -294,13 +297,13 @@ const ui = {
   firstComplete: false,
   firstPassed: false,
 
-  // Stage 5: Word Fade (Scrambled Blank-Word Quiz)
+  // Stage 5: Word Fade (Rolling Max-7 Word Bank Quiz)
   fadeSession: null,
   fadeTier: 0,
   wordScore: 100,
   wordFilled: {}, // wordIndex -> true
   wordHints: {},  // wordIndex -> 0 | 1 | 2
-  wordBank: [],
+  wordBankState: null, // { visible, queue, maxVisible }
   wordActiveBlankIdx: null,
   wordShakingBankId: null,
   wordFeedback: "",
@@ -308,12 +311,15 @@ const ui = {
   wordRoundComplete: false,
   wordStagePassed: false,
 
-  // Stage 6: Full Recall
+  // Stage 6: Full Recall (Solo Rolling Max-7 Word Bank + Parent Gate)
   fullMode: "solo", // "solo" | "parent"
-  fullBuildIdx: 0,
-  fullChoices: [],
+  fullSession: null,
+  fullHiddenSet: new Set(),
+  fullFilled: {},
+  fullBankState: null,
+  fullActiveBlankIdx: null,
+  fullShakingBankId: null,
   fullScore: 100,
-  fullShakingId: null,
   fullFeedback: "",
   fullFeedbackOk: false,
   fullComplete: false,
@@ -413,14 +419,19 @@ function cancelParentHold(showHint = false) {
   }
 }
 
+function findNextUnfilledBlank(hiddenSet, filledMap) {
+  if (!hiddenSet) return null;
+  const ordered = [...hiddenSet].sort((a, b) => a - b);
+  for (const idx of ordered) {
+    if (!filledMap[idx]) return idx;
+  }
+  return null;
+}
+
 function findNextUnfilledBlankIndex() {
   if (!ui.fadeSession) return null;
   const hiddenSet = getHiddenIndicesForTier(ui.fadeSession, ui.fadeTier);
-  const ordered = [...hiddenSet].sort((a, b) => a - b);
-  for (const idx of ordered) {
-    if (!ui.wordFilled[idx]) return idx;
-  }
-  return null;
+  return findNextUnfilledBlank(hiddenSet, ui.wordFilled);
 }
 
 function setupWordFadeRound(item, tierIndex) {
@@ -432,13 +443,33 @@ function setupWordFadeRound(item, tierIndex) {
   ui.wordScore = 100;
   ui.wordFilled = {};
   ui.wordHints = {};
-  ui.wordBank = buildWordBankForTier(ui.fadeSession, hiddenSet);
+  ui.wordBankState = createRollingWordBank(ui.fadeSession, hiddenSet, MAX_WORD_BANK_SIZE);
   ui.wordActiveBlankIdx = findNextUnfilledBlankIndex();
+  if (ui.wordActiveBlankIdx !== null) {
+    ensureBlankInVisibleBank(ui.wordBankState, ui.wordActiveBlankIdx);
+  }
   ui.wordShakingBankId = null;
   ui.wordFeedback = "";
   ui.wordFeedbackOk = false;
-  ui.wordRoundComplete = false;
+  ui.wordRoundComplete = ui.wordActiveBlankIdx === null;
   ui.wordStagePassed = false;
+}
+
+function setupFullRecallSolo(item) {
+  ui.fullSession = createFadeSession(item);
+  ui.fullHiddenSet = new Set(ui.fullSession.selectableIndices);
+  ui.fullFilled = {};
+  ui.fullBankState = createRollingWordBank(ui.fullSession, ui.fullHiddenSet, MAX_WORD_BANK_SIZE);
+  ui.fullActiveBlankIdx = findNextUnfilledBlank(ui.fullHiddenSet, ui.fullFilled);
+  if (ui.fullActiveBlankIdx !== null) {
+    ensureBlankInVisibleBank(ui.fullBankState, ui.fullActiveBlankIdx);
+  }
+  ui.fullShakingBankId = null;
+  ui.fullScore = 100;
+  ui.fullFeedback = "";
+  ui.fullFeedbackOk = false;
+  ui.fullComplete = ui.fullActiveBlankIdx === null;
+  ui.fullFailed = false;
 }
 
 function initStageState(item, stage) {
@@ -493,16 +524,9 @@ function initStageState(item, stage) {
     setupWordFadeRound(item, 0);
   } else if (stage === "full") {
     ui.fullMode = "solo";
-    ui.fullBuildIdx = 0;
-    ui.fullScore = 100;
-    ui.fullShakingId = null;
-    ui.fullFeedback = "";
-    ui.fullFeedbackOk = false;
-    ui.fullComplete = false;
-    ui.fullFailed = false;
+    setupFullRecallSolo(item);
     ui.recallRevealed = false;
     ui.recallOutcome = null;
-    ui.fullChoices = buildFullRecallChoices(item, 0, contextItems);
   }
 }
 
@@ -1471,15 +1495,100 @@ function renderFirstLetterStage(item) {
   `;
 }
 
+function renderWordQuizPassage({
+  session,
+  hiddenSet,
+  filledMap,
+  activeBlankIdx,
+  hintsMap = null,
+  selectAction,
+  ariaLabel
+}) {
+  const lines = Array.from({ length: session.lineCount }, (_, idx) =>
+    session.words.filter((w) => w.lineIndex === idx)
+  );
+  return `
+    <div class="passage-surface" aria-label="${escapeHtml(ariaLabel)}">
+      ${lines
+        .map(
+          (lineWords) => `
+          <div class="phrase-line">
+            <div class="word-row">
+              ${lineWords
+                .map((w) => {
+                  if (!hiddenSet.has(w.index)) {
+                    return `<span class="fade-word-visible">${escapeHtml(w.raw)}</span>`;
+                  }
+                  if (filledMap[w.index]) {
+                    return `<span class="blank-slot filled">${escapeHtml(w.raw)}</span>`;
+                  }
+                  const isActive = activeBlankIdx === w.index;
+                  const hintLevel = hintsMap ? Number(hintsMap[w.index] || 0) : 0;
+                  const slotLabel =
+                    hintLevel >= 1 ? w.masked : `${w.leading}____${w.trailing}`;
+                  return `
+                    <button
+                      type="button"
+                      class="blank-slot ${isActive ? "active-blank" : ""} ${hintLevel === 1 ? "tap1" : ""}"
+                      data-action="${escapeHtml(selectAction)}"
+                      data-word-idx="${w.index}"
+                      aria-label="${isActive ? "Active blank slot" : "Select blank slot"}${hintLevel === 1 ? `, hint ${escapeHtml(w.masked)}` : ""}"
+                    >
+                      ${escapeHtml(slotLabel)}
+                    </button>
+                  `;
+                })
+                .join("")}
+            </div>
+          </div>
+        `
+        )
+        .join("")}
+    </div>
+  `;
+}
+
+function renderRollingWordBank({
+  bankState,
+  shakingBankId,
+  pickAction,
+  ariaLabel
+}) {
+  const visible = bankState?.visible || [];
+  const queued = bankState?.queue?.length || 0;
+  const totalRemaining = visible.length + queued;
+  const metaText =
+    queued > 0
+      ? `Word Bank (${visible.length} shown · ${totalRemaining} left)`
+      : `Word Bank (${totalRemaining} left)`;
+
+  return `
+    <p class="scramble-label word-bank-meta">${escapeHtml(metaText)}</p>
+    <div class="word-bank" aria-label="${escapeHtml(ariaLabel)}">
+      ${visible
+        .map(
+          (chip) => `
+          <button
+            type="button"
+            class="word-bank-chip ${shakingBankId === chip.id ? "shake" : ""}"
+            data-action="${escapeHtml(pickAction)}"
+            data-bank-id="${escapeHtml(chip.id)}"
+          >
+            ${escapeHtml(chip.display)}
+          </button>
+        `
+        )
+        .join("")}
+    </div>
+  `;
+}
+
 function renderWordFadeStage(item) {
   const session = ui.fadeSession || createFadeSession(item);
   ui.fadeSession = session;
   const hiddenSet = getHiddenIndicesForTier(session, ui.fadeTier);
   const threshold = getPassThreshold();
   const isFinalRound = ui.fadeTier === FADE_TIERS.length - 1;
-  const lines = Array.from({ length: session.lineCount }, (_, idx) =>
-    session.words.filter((w) => w.lineIndex === idx)
-  );
   const activeWord =
     ui.wordActiveBlankIdx !== null ? session.words[ui.wordActiveBlankIdx] : null;
   const activeHintLevel = activeWord ? Number(ui.wordHints[activeWord.index] || 0) : 0;
@@ -1499,43 +1608,15 @@ function renderWordFadeStage(item) {
       ${renderAccuracyPill(ui.wordScore, isFinalRound ? threshold : null)}
     </div>
 
-    <div class="passage-surface" aria-label="Word fade passage">
-      ${lines
-        .map(
-          (lineWords) => `
-          <div class="phrase-line">
-            <div class="word-row">
-              ${lineWords
-                .map((w) => {
-                  if (!hiddenSet.has(w.index)) {
-                    return `<span class="fade-word-visible">${escapeHtml(w.raw)}</span>`;
-                  }
-                  if (ui.wordFilled[w.index]) {
-                    return `<span class="blank-slot filled">${escapeHtml(w.raw)}</span>`;
-                  }
-                  const isActive = ui.wordActiveBlankIdx === w.index;
-                  const hintLevel = Number(ui.wordHints[w.index] || 0);
-                  const slotLabel =
-                    hintLevel >= 1 ? w.masked : `${w.leading}____${w.trailing}`;
-                  return `
-                    <button
-                      type="button"
-                      class="blank-slot ${isActive ? "active-blank" : ""} ${hintLevel === 1 ? "tap1" : ""}"
-                      data-action="word-select-blank"
-                      data-word-idx="${w.index}"
-                      aria-label="${isActive ? "Active blank slot" : "Select blank slot"}${hintLevel === 1 ? `, hint ${escapeHtml(w.masked)}` : ""}"
-                    >
-                      ${escapeHtml(slotLabel)}
-                    </button>
-                  `;
-                })
-                .join("")}
-            </div>
-          </div>
-        `
-        )
-        .join("")}
-    </div>
+    ${renderWordQuizPassage({
+      session,
+      hiddenSet,
+      filledMap: ui.wordFilled,
+      activeBlankIdx: ui.wordActiveBlankIdx,
+      hintsMap: ui.wordHints,
+      selectAction: "word-select-blank",
+      ariaLabel: "Word fade passage"
+    })}
 
     ${
       !ui.wordRoundComplete
@@ -1559,24 +1640,12 @@ function renderWordFadeStage(item) {
         }
       </div>
 
-      <p class="scramble-label">Scrambled Word Bank (${ui.wordBank.filter((c) => !c.used).length} left)</p>
-      <div class="word-bank" aria-label="Scrambled faded words">
-        ${ui.wordBank
-          .map(
-            (chip) => `
-            <button
-              type="button"
-              class="word-bank-chip ${chip.used ? "used" : ""} ${ui.wordShakingBankId === chip.id ? "shake" : ""}"
-              data-action="word-pick-bank"
-              data-bank-id="${escapeHtml(chip.id)}"
-              ${chip.used ? "disabled aria-hidden=\"true\"" : ""}
-            >
-              ${escapeHtml(chip.display)}
-            </button>
-          `
-          )
-          .join("")}
-      </div>
+      ${renderRollingWordBank({
+        bankState: ui.wordBankState,
+        shakingBankId: ui.wordShakingBankId,
+        pickAction: "word-pick-bank",
+        ariaLabel: "Rolling word fade bank"
+      })}
 
       <div class="gentle-feedback ${ui.wordFeedbackOk ? "ok" : ""}" aria-live="polite">
         ${escapeHtml(ui.wordFeedback)}
@@ -1723,25 +1792,27 @@ function renderFullRecallStage(item, phrases) {
     `;
   }
 
-  // Solo Mode (Default): Blind Phrase-by-Phrase Build
-  const lockedPhrases = phrases.slice(0, ui.fullBuildIdx);
+  // Solo Mode (Default): Unified Rolling Max-7 Word Bank (100% faded)
+  if (!ui.fullSession) {
+    setupFullRecallSolo(item);
+  }
+
   return `
     ${modeBar}
-    <div class="recall-box">
+    <div class="recall-box recall-box-compact">
       <div class="recall-prompt-label">${escapeHtml(promptLabel)}</div>
       <div class="recall-prompt">${escapeHtml(promptText)}</div>
-
-      <div class="full-build-area">
-        ${lockedPhrases
-          .map((p) => `<div class="phrase-line phrase-locked">${escapeHtml(p)}</div>`)
-          .join("")}
-        ${
-          !ui.fullComplete
-            ? `<div class="phrase-blank-slot">Phrase ${ui.fullBuildIdx + 1} of ${phrases.length}</div>`
-            : ""
-        }
-      </div>
     </div>
+
+    ${renderWordQuizPassage({
+      session: ui.fullSession,
+      hiddenSet: ui.fullHiddenSet,
+      filledMap: ui.fullFilled,
+      activeBlankIdx: ui.fullActiveBlankIdx,
+      hintsMap: null,
+      selectAction: "full-select-blank",
+      ariaLabel: "Full recall word blanks"
+    })}
 
     ${
       ui.fullFailed
@@ -1758,23 +1829,12 @@ function renderFullRecallStage(item, phrases) {
       </div>
     `
         : `
-      <p class="scramble-label">Choose phrase ${ui.fullBuildIdx + 1} of ${phrases.length}:</p>
-      <div class="choice-stack" aria-label="Full recall phrase choices">
-        ${ui.fullChoices
-          .map(
-            (choice) => `
-            <button
-              type="button"
-              class="phrase-choice-btn ${ui.fullShakingId === choice.id ? "shake" : ""}"
-              data-action="full-pick"
-              data-choice-id="${escapeHtml(choice.id)}"
-            >
-              ${escapeHtml(choice.text)}
-            </button>
-          `
-          )
-          .join("")}
-      </div>
+      ${renderRollingWordBank({
+        bankState: ui.fullBankState,
+        shakingBankId: ui.fullShakingBankId,
+        pickAction: "full-pick-bank",
+        ariaLabel: "Full recall rolling word bank"
+      })}
       <div class="gentle-feedback ${ui.fullFeedbackOk ? "ok" : ""}" aria-live="polite">
         ${escapeHtml(ui.fullFeedback)}
       </div>
@@ -2255,7 +2315,10 @@ function advanceFirstLetterSlot() {
 function checkWordRoundCompletion() {
   const nextIdx = findNextUnfilledBlankIndex();
   ui.wordActiveBlankIdx = nextIdx;
-  if (nextIdx !== null) return;
+  if (nextIdx !== null) {
+    ensureBlankInVisibleBank(ui.wordBankState, nextIdx);
+    return;
+  }
 
   ui.wordRoundComplete = true;
   const isFinalRound = ui.fadeTier === FADE_TIERS.length - 1;
@@ -2268,14 +2331,6 @@ function checkWordRoundCompletion() {
   } else if (!isFinalRound) {
     playGentleChime();
   }
-}
-
-function markBankChipUsedForWord(wordIndex, normalized) {
-  let matched = ui.wordBank.find((c) => !c.used && c.wordIndex === wordIndex);
-  if (!matched && normalized) {
-    matched = ui.wordBank.find((c) => !c.used && c.normalized === normalized);
-  }
-  if (matched) matched.used = true;
 }
 
 function startParentHold() {
@@ -2690,6 +2745,7 @@ function handleAction(action, el) {
       const idx = Number(el.dataset.wordIdx);
       if (ui.wordFilled[idx]) break;
       ui.wordActiveBlankIdx = idx;
+      ensureBlankInVisibleBank(ui.wordBankState, idx);
       ui.wordFeedback = "";
       render();
       break;
@@ -2708,7 +2764,7 @@ function handleAction(action, el) {
 
       if (res.autoFilled) {
         ui.wordFilled[activeIdx] = true;
-        markBankChipUsedForWord(activeIdx, activeWord.normalized);
+        consumeBankChipForWord(ui.wordBankState, activeIdx, activeWord.normalized);
         ui.wordFeedback = `Filled "${activeWord.core || activeWord.raw}" (-10%).`;
         ui.wordFeedbackOk = false;
         checkWordRoundCompletion();
@@ -2723,7 +2779,7 @@ function handleAction(action, el) {
     case "word-pick-bank": {
       if (ui.wordRoundComplete) break;
       const bankId = el.dataset.bankId;
-      const chip = ui.wordBank.find((c) => c.id === bankId && !c.used);
+      const chip = ui.wordBankState?.visible?.find((c) => c.id === bankId);
       if (!chip) break;
 
       if (ui.wordActiveBlankIdx === null) {
@@ -2733,7 +2789,7 @@ function handleAction(action, el) {
       if (!activeWord) break;
 
       if (chip.normalized === activeWord.normalized) {
-        chip.used = true;
+        consumeBankChip(ui.wordBankState, chip.id, activeWord.index);
         ui.wordFilled[activeWord.index] = true;
         ui.wordShakingBankId = null;
         ui.wordFeedback = "Nice match!";
@@ -2780,17 +2836,41 @@ function handleAction(action, el) {
       break;
     }
 
-    case "full-pick": {
-      if (ui.fullComplete || ui.fullFailed) break;
-      const choiceId = el.dataset.choiceId;
-      const choice = ui.fullChoices.find((c) => c.id === choiceId);
-      if (!choice) break;
+    case "full-select-blank": {
+      const idx = Number(el.dataset.wordIdx);
+      if (ui.fullFilled[idx]) break;
+      ui.fullActiveBlankIdx = idx;
+      ensureBlankInVisibleBank(ui.fullBankState, idx);
+      ui.fullFeedback = "";
+      render();
+      break;
+    }
 
-      const phrases = getItemPhrases(ui.activeItem);
-      if (choice.isCorrect) {
-        ui.fullShakingId = null;
-        ui.fullBuildIdx += 1;
-        if (ui.fullBuildIdx >= phrases.length) {
+    case "full-pick-bank": {
+      if (ui.fullComplete || ui.fullFailed) break;
+      const bankId = el.dataset.bankId;
+      const chip = ui.fullBankState?.visible?.find((c) => c.id === bankId);
+      if (!chip) break;
+
+      if (ui.fullActiveBlankIdx === null) {
+        ui.fullActiveBlankIdx = findNextUnfilledBlank(ui.fullHiddenSet, ui.fullFilled);
+      }
+      const activeWord = ui.fullSession?.words?.[ui.fullActiveBlankIdx];
+      if (!activeWord) break;
+
+      if (chip.normalized === activeWord.normalized) {
+        consumeBankChip(ui.fullBankState, chip.id, activeWord.index);
+        ui.fullFilled[activeWord.index] = true;
+        ui.fullShakingBankId = null;
+
+        const nextIdx = findNextUnfilledBlank(ui.fullHiddenSet, ui.fullFilled);
+        ui.fullActiveBlankIdx = nextIdx;
+        if (nextIdx !== null) {
+          ensureBlankInVisibleBank(ui.fullBankState, nextIdx);
+          ui.fullFeedback = "Nice match!";
+          ui.fullFeedbackOk = true;
+          render();
+        } else {
           const threshold = getPassThreshold();
           if (ui.fullScore >= threshold) {
             completeFullRecallMastery(ui.activeItem, ui.fullScore);
@@ -2799,25 +2879,16 @@ function handleAction(action, el) {
             ui.fullFailed = true;
             render();
           }
-        } else {
-          ui.fullChoices = buildFullRecallChoices(
-            ui.activeItem,
-            ui.fullBuildIdx,
-            getContextItemsFor(ui.activeItem)
-          );
-          ui.fullFeedback = "Right! Choose the next phrase.";
-          ui.fullFeedbackOk = true;
-          render();
         }
       } else {
-        ui.fullScore = Math.max(0, ui.fullScore - 10);
-        ui.fullShakingId = choiceId;
-        ui.fullFeedback = "Not quite — try remembering what comes next (-10%).";
+        ui.fullScore = Math.max(0, ui.fullScore - 5);
+        ui.fullShakingBankId = bankId;
+        ui.fullFeedback = "Not that blank — try another word (-5%).";
         ui.fullFeedbackOk = false;
         render();
         setTimeout(() => {
-          if (ui.fullShakingId === choiceId) {
-            ui.fullShakingId = null;
+          if (ui.fullShakingBankId === bankId) {
+            ui.fullShakingBankId = null;
             if (ui.view === "practice" && ui.activeStage === "full") render();
           }
         }, 420);
@@ -2826,7 +2897,7 @@ function handleAction(action, el) {
     }
 
     case "full-retry":
-      initStageState(ui.activeItem, "full");
+      setupFullRecallSolo(ui.activeItem);
       render();
       break;
 

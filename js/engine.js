@@ -43,32 +43,17 @@ export const STAGE_META = {
     index: 6,
     shortLabel: "Full",
     title: "Full Recall",
-    subtitle: "Rebuild the full passage from memory, or verify aloud with a parent."
+    subtitle: "Rebuild every word of the passage from the rolling word bank, or verify aloud with a parent."
   }
 };
+
+export const MAX_WORD_BANK_SIZE = 7;
 
 export const FADE_TIERS = [
   { label: "25% Fade", ratio: 0.25 },
   { label: "50% Fade", ratio: 0.5 },
   { label: "75% Fade", ratio: 0.75 }
 ];
-
-const FALLBACK_PHRASES = {
-  prayers: [
-    "in the peace of His grace,",
-    "with humble and grateful hearts,",
-    "from everlasting to everlasting,",
-    "through the mercy of our Lord,",
-    "in heaven and on earth."
-  ],
-  catechism: [
-    "by the grace of God alone,",
-    "for the honor and glory of God,",
-    "in the unity of the true faith,",
-    "according to the teaching of Christ,",
-    "forever and ever in heaven."
-  ]
-};
 
 const FALLBACK_WORDS_BY_LETTER = {
   a: ["all", "always", "angels", "amen", "almighty", "another"],
@@ -540,20 +525,127 @@ export function getHiddenIndicesForTier(session, tierIndex) {
   return new Set(session.shuffledOrder.slice(0, count));
 }
 
-export function buildWordBankForTier(session, hiddenSet) {
-  const bank = [];
-  for (const idx of hiddenSet) {
-    const w = session.words[idx];
+export function createRollingWordBank(
+  session,
+  hiddenSet,
+  maxVisible = MAX_WORD_BANK_SIZE
+) {
+  const cap = Math.max(1, Number(maxVisible) || MAX_WORD_BANK_SIZE);
+  const ordered = [...hiddenSet].sort((a, b) => a - b);
+  const allChips = [];
+
+  for (const idx of ordered) {
+    const w = session?.words?.[idx];
     if (!w) continue;
-    bank.push({
+    allChips.push({
       id: `bank-${w.index}`,
       wordIndex: w.index,
       display: w.core || w.raw,
-      normalized: w.normalized || (w.core || w.raw).toLowerCase(),
-      used: false
+      normalized: w.normalized || (w.core || w.raw).toLowerCase()
     });
   }
-  return shuffleArray(bank);
+
+  return {
+    visible: shuffleArray(allChips.slice(0, cap)),
+    queue: allChips.slice(cap),
+    maxVisible: cap
+  };
+}
+
+export function ensureBlankInVisibleBank(bankState, targetWordIndex) {
+  if (!bankState || !Array.isArray(bankState.visible) || !Array.isArray(bankState.queue)) {
+    return bankState;
+  }
+  if (bankState.visible.some((c) => c.wordIndex === targetWordIndex)) {
+    return bankState;
+  }
+  const qIdx = bankState.queue.findIndex((c) => c.wordIndex === targetWordIndex);
+  if (qIdx === -1) return bankState;
+
+  const [targetChip] = bankState.queue.splice(qIdx, 1);
+  if (bankState.visible.length < bankState.maxVisible) {
+    bankState.visible.push(targetChip);
+    return bankState;
+  }
+
+  // Swap with the furthest-future word currently in visible bank.
+  let maxIdx = 0;
+  for (let i = 1; i < bankState.visible.length; i += 1) {
+    if (bankState.visible[i].wordIndex > bankState.visible[maxIdx].wordIndex) {
+      maxIdx = i;
+    }
+  }
+  const displaced = bankState.visible[maxIdx];
+  bankState.visible[maxIdx] = targetChip;
+  bankState.queue.push(displaced);
+  bankState.queue.sort((a, b) => a.wordIndex - b.wordIndex);
+  return bankState;
+}
+
+export function consumeBankChip(bankState, chipId, activeWordIndex) {
+  if (!bankState || !Array.isArray(bankState.visible) || !Array.isArray(bankState.queue)) {
+    return false;
+  }
+  const vIdx = bankState.visible.findIndex((c) => c.id === chipId);
+  if (vIdx === -1) return false;
+
+  const tapped = bankState.visible[vIdx];
+  if (tapped.wordIndex !== activeWordIndex) {
+    // Preserve 1-to-1 wordIndex bijection when duplicate words are tapped out of order.
+    const otherVisible = bankState.visible.find(
+      (c, i) => i !== vIdx && c.wordIndex === activeWordIndex
+    );
+    if (otherVisible) {
+      otherVisible.wordIndex = tapped.wordIndex;
+    } else {
+      const otherQueued = bankState.queue.find((c) => c.wordIndex === activeWordIndex);
+      if (otherQueued) {
+        otherQueued.wordIndex = tapped.wordIndex;
+        bankState.queue.sort((a, b) => a.wordIndex - b.wordIndex);
+      }
+    }
+  }
+
+  if (bankState.queue.length > 0) {
+    bankState.visible[vIdx] = bankState.queue.shift();
+  } else {
+    bankState.visible.splice(vIdx, 1);
+  }
+  return true;
+}
+
+export function consumeBankChipForWord(bankState, wordIndex, normalized) {
+  if (!bankState || !Array.isArray(bankState.visible) || !Array.isArray(bankState.queue)) {
+    return false;
+  }
+  let visibleChip = bankState.visible.find((c) => c.wordIndex === wordIndex);
+  if (!visibleChip && normalized) {
+    visibleChip = bankState.visible.find((c) => c.normalized === normalized);
+  }
+  if (visibleChip) {
+    return consumeBankChip(bankState, visibleChip.id, wordIndex);
+  }
+
+  let qIdx = bankState.queue.findIndex((c) => c.wordIndex === wordIndex);
+  if (qIdx === -1 && normalized) {
+    qIdx = bankState.queue.findIndex((c) => c.normalized === normalized);
+  }
+  if (qIdx === -1) return false;
+
+  const [removed] = bankState.queue.splice(qIdx, 1);
+  if (removed.wordIndex !== wordIndex) {
+    const otherVisible = bankState.visible.find((c) => c.wordIndex === wordIndex);
+    if (otherVisible) {
+      otherVisible.wordIndex = removed.wordIndex;
+    } else {
+      const otherQueued = bankState.queue.find((c) => c.wordIndex === wordIndex);
+      if (otherQueued) {
+        otherQueued.wordIndex = removed.wordIndex;
+        bankState.queue.sort((a, b) => a.wordIndex - b.wordIndex);
+      }
+    }
+  }
+  return true;
 }
 
 export function applyWordHint(hintLevel, currentScore) {
@@ -592,58 +684,4 @@ export function applyBlankTap(slotState, currentScore) {
     penalty: res.penalty,
     score: res.score
   };
-}
-
-/* ---------- Stage 6: Full Recall (Solo Blind Phrase Build) ---------- */
-
-export function buildFullRecallChoices(item, phraseIndex, contextItems = []) {
-  const phrases = getItemPhrases(item);
-  const safeIdx = Math.max(0, Math.min(phrases.length - 1, Number(phraseIndex) || 0));
-  const targetPhrase = phrases[safeIdx] || "";
-  const targetNorm = normalizeTileText(targetPhrase);
-  const usedNorms = new Set([targetNorm]);
-  const distractors = [];
-
-  const tryAdd = (candidate) => {
-    if (distractors.length >= 2) return;
-    const text = String(candidate || "").trim();
-    if (!text) return;
-    const norm = normalizeTileText(text);
-    if (!norm || usedNorms.has(norm)) return;
-    usedNorms.add(norm);
-    distractors.push(text);
-  };
-
-  // 1. Prefer phrases from other items in the same lesson/track
-  if (Array.isArray(contextItems)) {
-    const siblingPhrases = [];
-    for (const other of contextItems) {
-      if (!other || other.id === item?.id) continue;
-      siblingPhrases.push(...getItemPhrases(other));
-    }
-    shuffleArray(siblingPhrases).forEach(tryAdd);
-  }
-
-  // 2. Fallback to other phrases from the same item (e.g. single-item Lesson 10)
-  if (distractors.length < 2) {
-    shuffleArray(phrases.filter((_, i) => i !== safeIdx)).forEach(tryAdd);
-  }
-
-  // 3. Final fallback phrases
-  if (distractors.length < 2) {
-    const trackKey = item?.track === "catechism" ? "catechism" : "prayers";
-    shuffleArray(FALLBACK_PHRASES[trackKey]).forEach(tryAdd);
-    shuffleArray(FALLBACK_PHRASES.prayers).forEach(tryAdd);
-  }
-
-  const rawChoices = [
-    { id: `fr-correct-${safeIdx}`, text: targetPhrase, isCorrect: true },
-    ...distractors.slice(0, 2).map((text, idx) => ({
-      id: `fr-dist-${safeIdx}-${idx}`,
-      text,
-      isCorrect: false
-    }))
-  ];
-
-  return shuffleArray(rawChoices);
 }

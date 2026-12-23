@@ -2237,6 +2237,18 @@ a {
 }
 
 /* Stage 6: Full Build & Parent Hold-to-Verify */
+.recall-box-compact {
+  padding: 18px 20px;
+  margin-bottom: 14px;
+}
+
+.word-bank-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .full-build-area {
   margin-top: 18px;
   text-align: left;
