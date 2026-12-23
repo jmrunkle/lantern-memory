@@ -78,6 +78,7 @@ import {
    ========================================================================= */
 
 const LANTERN_PALETTES = [
+  // Original 12 palettes (preserved for backward compatibility)
   { id: "amber", label: "Warm Amber", glassTop: "#ffe3a3", glassBottom: "#e6942a", glow: "#f5b84f", flame: "#fff7dc" },
   { id: "honey", label: "Golden Honey", glassTop: "#fff0b3", glassBottom: "#d99d26", glow: "#f2c94c", flame: "#fffbe8" },
   { id: "peach", label: "Soft Peach", glassTop: "#ffd6bf", glassBottom: "#e07b55", glow: "#f4a17e", flame: "#fff4eb" },
@@ -89,7 +90,32 @@ const LANTERN_PALETTES = [
   { id: "lavender", label: "Twilight Lavender", glassTop: "#e3d6ff", glassBottom: "#7b61bd", glow: "#ab94eb", flame: "#f7f3ff" },
   { id: "ivory", label: "Pearl Ivory", glassTop: "#fffdf5", glassBottom: "#d7c9a7", glow: "#efe3c5", flame: "#ffffff" },
   { id: "emerald", label: "Olive Emerald", glassTop: "#d2f5cb", glassBottom: "#4c9646", glow: "#80cf78", flame: "#f4fff2" },
-  { id: "plum", label: "Cloister Plum", glassTop: "#f0cde8", glassBottom: "#9a4f8b", glow: "#c983ba", flame: "#fff2fc" }
+  { id: "plum", label: "Cloister Plum", glassTop: "#f0cde8", glassBottom: "#9a4f8b", glow: "#c983ba", flame: "#fff2fc" },
+  // 24 expanded palettes across the full color wheel
+  { id: "gold", label: "Sunlit Gold", glassTop: "#fff4b8", glassBottom: "#c99614", glow: "#f7d154", flame: "#fffdf0" },
+  { id: "saffron", label: "Warm Saffron", glassTop: "#ffe99e", glassBottom: "#d47e1c", glow: "#f5b041", flame: "#fff9e6" },
+  { id: "marigold", label: "Bright Marigold", glassTop: "#ffe196", glassBottom: "#e67f12", glow: "#faa93c", flame: "#fff7e0" },
+  { id: "apricot", label: "Soft Apricot", glassTop: "#ffdfc2", glassBottom: "#db864b", glow: "#f7b279", flame: "#fff5ec" },
+  { id: "tangerine", label: "Sweet Tangerine", glassTop: "#ffd0ad", glassBottom: "#d95f1e", glow: "#f28e4b", flame: "#fff2e8" },
+  { id: "copper", label: "Burnished Copper", glassTop: "#f7cbb2", glassBottom: "#b85c38", glow: "#d98962", flame: "#fff1e8" },
+  { id: "crimson", label: "Chapel Crimson", glassTop: "#ffc2c8", glassBottom: "#b52f3e", glow: "#e0606e", flame: "#fff0f2" },
+  { id: "ruby", label: "Deep Ruby", glassTop: "#ffb8c6", glassBottom: "#9c2240", glow: "#d45370", flame: "#fff0f3" },
+  { id: "scarlet", label: "Ember Scarlet", glassTop: "#ffc4b8", glassBottom: "#cc3a2b", glow: "#eb6f5e", flame: "#fff1ed" },
+  { id: "blush", label: "Petal Blush", glassTop: "#ffe0ea", glassBottom: "#d9829d", glow: "#f2acc2", flame: "#fff7fa" },
+  { id: "magenta", label: "Royal Magenta", glassTop: "#ffc4ee", glassBottom: "#b33690", glow: "#de6bc0", flame: "#fff0fb" },
+  { id: "berry", label: "Mulberry Berry", glassTop: "#f0c2dc", glassBottom: "#8f3269", glow: "#bf6399", flame: "#fff0f8" },
+  { id: "orchid", label: "Soft Orchid", glassTop: "#f3d4ff", glassBottom: "#a85cc2", glow: "#cf8fe6", flame: "#fcf2ff" },
+  { id: "amethyst", label: "Dusk Amethyst", glassTop: "#e6ccff", glassBottom: "#7a3fb0", glow: "#ab74db", flame: "#f8f0ff" },
+  { id: "violet", label: "Starlight Violet", glassTop: "#dfd4ff", glassBottom: "#5c42b8", glow: "#9278e8", flame: "#f5f2ff" },
+  { id: "indigo", label: "Midnight Indigo", glassTop: "#cdd4ff", glassBottom: "#3d4ca3", glow: "#7482d9", flame: "#f0f2ff" },
+  { id: "cobalt", label: "Deep Cobalt", glassTop: "#c4d9ff", glassBottom: "#2a5ab5", glow: "#638ee0", flame: "#edf3ff" },
+  { id: "sapphire", label: "Clear Sapphire", glassTop: "#c2e0ff", glassBottom: "#2167ab", glow: "#5a9bd9", flame: "#edf6ff" },
+  { id: "cerulean", label: "Sky Cerulean", glassTop: "#c2ecff", glassBottom: "#217db5", glow: "#5db5e6", flame: "#edfaff" },
+  { id: "sky", label: "Morning Sky", glassTop: "#d6f0ff", glassBottom: "#4c99cc", glow: "#85c7f2", flame: "#f2faff" },
+  { id: "aqua", label: "Crystal Aqua", glassTop: "#c4fff9", glassBottom: "#269994", glow: "#63d4ce", flame: "#edfffd" },
+  { id: "mint", label: "Cool Mint", glassTop: "#d1ffe6", glassBottom: "#3ba173", glow: "#73d6a7", flame: "#f2fff8" },
+  { id: "sage", label: "Cloister Sage", glassTop: "#dff0d8", glassBottom: "#618c5d", glow: "#92bd8d", flame: "#f6fcf4" },
+  { id: "champagne", label: "Soft Champagne", glassTop: "#fff4d9", glassBottom: "#c4a36e", glow: "#e6c997", flame: "#fffaf0" }
 ];
 
 const LANTERN_FRAMES = [
@@ -134,11 +160,12 @@ export function parseLanternVariant(variantId) {
 function getThreeLanternChoices(itemId) {
   const h = hashString(String(itemId || "lantern"));
   const basePalette = h % LANTERN_PALETTES.length;
+  const stride = [7, 11, 13, 17][(h >>> 12) % 4];
   const baseFrame = (h >>> 4) % LANTERN_FRAMES.length;
   const baseMetal = (h >>> 8) % LANTERN_METALS.length;
 
   return [0, 1, 2].map((offset) => {
-    const palette = LANTERN_PALETTES[(basePalette + offset) % LANTERN_PALETTES.length];
+    const palette = LANTERN_PALETTES[(basePalette + offset * stride) % LANTERN_PALETTES.length];
     const frame = LANTERN_FRAMES[(baseFrame + offset) % LANTERN_FRAMES.length];
     const metal = LANTERN_METALS[(baseMetal + offset) % LANTERN_METALS.length];
     return parseLanternVariant(makeVariantId(palette.id, frame.id, metal.id));
