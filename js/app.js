@@ -68,7 +68,6 @@ import {
   buildWordBankForTier,
   applyWordHint,
   getBackwardChainStep,
-  buildBackwardStepChoices,
   buildScrambleTiles,
   normalizeTileText,
   buildFullRecallChoices
@@ -238,11 +237,9 @@ const ui = {
   echoActive: false,
   readHint: "",
 
-  // Stage 2: Backward Chaining
+  // Stage 2: Backward Chaining (Progressive Backward Reading Passes)
   chainStep: 1,
-  backwardScore: 100,
-  backwardChoices: [],
-  backwardShakingId: null,
+  backwardPassProgress: 0,
   backwardFeedback: "",
   backwardFeedbackOk: false,
   backwardComplete: false,
@@ -419,13 +416,10 @@ function initStageState(item, stage) {
     ui.readPassed = false;
   } else if (stage === "backward") {
     ui.chainStep = 1;
-    ui.backwardScore = 100;
-    ui.backwardShakingId = null;
+    ui.backwardPassProgress = 0;
     ui.backwardFeedback = "";
     ui.backwardFeedbackOk = false;
     ui.backwardComplete = false;
-    const step = getBackwardChainStep(phrases, 1);
-    ui.backwardChoices = buildBackwardStepChoices(item, step.targetIndex, contextItems);
   } else if (stage === "tile") {
     ui.scrambleData = buildScrambleTiles(item);
     ui.placedTileIds = [];
@@ -1117,67 +1111,100 @@ function renderBackwardStage(item, phrases) {
   const step = getBackwardChainStep(phrases, ui.chainStep);
   const speechOk = isSpeechSupported();
   const isComplete = ui.backwardComplete;
+  const visiblePhrases = isComplete ? phrases : step.activePhrases;
+  const completedInPass = isComplete ? visiblePhrases.length : ui.backwardPassProgress;
 
   return `
     <div class="fade-status-bar">
       <div class="controls-group">
+        <button type="button" class="btn btn-sm" data-action="backward-read-pass" ${speechOk ? "" : "disabled"}>
+          ${ui.isReadingAll ? "⏹ Stop Reading" : "🔊 Read Pass"}
+        </button>
+        <button type="button" class="btn btn-sm" data-action="backward-toggle-echo">
+          ${ui.echoActive ? "Exit Echo Mode" : "🗣️ Echo Mode"}
+        </button>
         <span style="font-weight:700;color:var(--accent-strong);">
-          ${isComplete ? "Full Chain Complete!" : `Step ${step.stepNumber} of ${step.totalSteps} · Building backward`}
+          ${isComplete ? "All Passes Complete!" : `Pass ${step.stepNumber} of ${step.totalSteps}`}
         </span>
-        ${
-          speechOk && (step.lockedSuffixPhrases.length > 0 || isComplete)
-            ? `<button type="button" class="btn btn-sm" data-action="chain-read">🔊 Read Locked</button>`
-            : ""
-        }
       </div>
-      ${renderAccuracyPill(ui.backwardScore)}
+      <span class="chip ${isComplete ? "chip-success" : "chip-accent"}" aria-live="polite">
+        ${completedInPass} / ${visiblePhrases.length} ${visiblePhrases.length === 1 ? "phrase" : "phrases"}
+      </span>
     </div>
 
-    <div class="passage-surface" aria-label="Backward chaining passage">
+    ${
+      !speechOk
+        ? `<p class="stage1-audio-note">Speech audio is unavailable in this browser — read each highlighted phrase aloud, then tap it.</p>`
+        : ""
+    }
+
+    <div class="passage-surface phrase-card-list" aria-label="Backward chaining reading pass">
       ${
         !isComplete && step.leadInPhrases.length > 0
           ? `<div class="phrase-line dimmed" style="font-size:0.92rem;font-family:var(--font-sans);">(${step.leadInPhrases.length} earlier ${step.leadInPhrases.length === 1 ? "phrase" : "phrases"} coming next…)</div>`
           : ""
       }
-      ${
-        isComplete
-          ? phrases.map((p) => `<div class="phrase-line phrase-locked">${escapeHtml(p)}</div>`).join("")
-          : `
-        <div class="phrase-blank-slot" aria-label="Missing phrase slot">
-          [ Choose the phrase that comes here ]
-        </div>
-        ${step.lockedSuffixPhrases
-          .map((p) => `<div class="phrase-line phrase-locked">${escapeHtml(p)}</div>`)
-          .join("")}
-      `
-      }
+      ${visiblePhrases
+        .map((phrase, idx) => {
+          const isCompleted = isComplete || idx < ui.backwardPassProgress;
+          const isActive = !isComplete && idx === ui.backwardPassProgress;
+          const isSpeaking = ui.speakingPhraseIdx === idx;
+          const isNewLead = !isComplete && step.stepNumber > 1 && idx === 0;
+          const stateCls = isCompleted
+            ? "completed"
+            : isActive
+            ? "active"
+            : "upcoming";
+          return `
+            <div class="phrase-card ${stateCls} ${isSpeaking ? "speaking" : ""}">
+              <button
+                type="button"
+                class="phrase-card-btn"
+                data-action="backward-phrase-tap"
+                data-phrase-idx="${idx}"
+                aria-label="${isCompleted ? "Replay phrase" : isActive ? "Mark phrase read" : "Upcoming phrase"}: ${escapeHtml(phrase)}"
+              >
+                <span class="phrase-card-num" aria-hidden="true">${isCompleted ? "✓" : idx + 1}</span>
+                <span class="phrase-card-text">
+                  ${isNewLead ? `<span class="phrase-card-new-tag">New</span>` : ""}
+                  ${escapeHtml(phrase)}
+                </span>
+                ${
+                  isActive
+                    ? `<span class="phrase-card-cta">Tap or say aloud</span>`
+                    : isCompleted
+                    ? `<span class="phrase-card-cta done">Done</span>`
+                    : ""
+                }
+              </button>
+              ${
+                isActive
+                  ? `
+                <div class="phrase-card-actions">
+                  ${
+                    speechOk
+                      ? `<button type="button" class="btn btn-sm" data-action="backward-phrase-hear" data-phrase-idx="${idx}">🔊 Hear</button>`
+                      : ""
+                  }
+                  <button type="button" class="btn btn-sm btn-primary" data-action="backward-phrase-said">
+                    ✓ I said it
+                  </button>
+                </div>
+              `
+                  : ""
+              }
+            </div>
+          `;
+        })
+        .join("")}
     </div>
 
     ${
       isComplete
-        ? renderAutoAdvanceBanner("backward", ui.backwardScore)
-        : `
-      <p class="scramble-label">Which phrase fits in the blank above?</p>
-      <div class="choice-stack" aria-label="Phrase choices">
-        ${ui.backwardChoices
-          .map(
-            (choice) => `
-            <button
-              type="button"
-              class="phrase-choice-btn ${ui.backwardShakingId === choice.id ? "shake" : ""}"
-              data-action="backward-pick"
-              data-choice-id="${escapeHtml(choice.id)}"
-            >
-              ${escapeHtml(choice.text)}
-            </button>
-          `
-          )
-          .join("")}
-      </div>
-      <div class="gentle-feedback ${ui.backwardFeedbackOk ? "ok" : ""}" aria-live="polite">
-        ${escapeHtml(ui.backwardFeedback)}
-      </div>
-    `
+        ? renderAutoAdvanceBanner("backward")
+        : `<div class="gentle-feedback ${ui.backwardFeedback ? (ui.backwardFeedbackOk ? "ok" : "") : "ok"}" aria-live="polite">
+            ${escapeHtml(ui.backwardFeedback || "Read the highlighted phrase aloud, then tap it (or “I said it”) to build back from the end.")}
+          </div>`
     }
 
     <div class="action-row between">
@@ -1813,7 +1840,7 @@ function renderPracticeView() {
             const badge = !unlocked
               ? `<span class="step-lock" aria-hidden="true">🔒</span>`
               : hasScore
-              ? `<span class="step-badge">${s === "read" ? "✓" : `${bestScore}%`}</span>`
+              ? `<span class="step-badge">${s === "read" || s === "backward" ? "✓" : `${bestScore}%`}</span>`
               : "";
 
             return `
@@ -2096,6 +2123,50 @@ function advanceReadPhrase() {
   }
 }
 
+function advanceBackwardPhrase() {
+  const item = ui.activeItem;
+  if (!item || ui.backwardComplete) return;
+  const phrases = getItemPhrases(item);
+  const step = getBackwardChainStep(phrases, ui.chainStep);
+
+  stopSpeech();
+  ui.isReadingAll = false;
+  ui.speakingPhraseIdx = -1;
+  ui.backwardPassProgress += 1;
+
+  if (ui.backwardPassProgress < step.activePhrases.length) {
+    ui.backwardFeedback = "";
+    ui.backwardFeedbackOk = true;
+    render();
+    if (ui.echoActive && step.activePhrases[ui.backwardPassProgress]) {
+      speakText(step.activePhrases[ui.backwardPassProgress]);
+    }
+    return;
+  }
+
+  if (ui.chainStep < phrases.length) {
+    const finishedPass = ui.chainStep;
+    ui.chainStep += 1;
+    ui.backwardPassProgress = 0;
+    ui.backwardFeedback = `Pass ${finishedPass} done! Now add the phrase before it.`;
+    ui.backwardFeedbackOk = true;
+    render();
+    if (ui.echoActive) {
+      const nextStep = getBackwardChainStep(phrases, ui.chainStep);
+      if (nextStep.activePhrases[0]) speakText(nextStep.activePhrases[0]);
+    }
+    return;
+  }
+
+  ui.backwardComplete = true;
+  ui.echoActive = false;
+  ui.backwardFeedback = "";
+  ui.backwardFeedbackOk = true;
+  recordStagePass(item.id, "backward", 100);
+  playGentleChime();
+  render();
+}
+
 function advanceFirstLetterSlot() {
   const session = ui.firstSession;
   if (!session) return;
@@ -2364,60 +2435,83 @@ function handleAction(action, el) {
       advanceReadPhrase();
       break;
 
-    /* ----- Stage 2: Backward Chaining ----- */
-    case "chain-read": {
+    /* ----- Stage 2: Backward Chaining (Reading Passes) ----- */
+    case "backward-read-pass": {
+      if (ui.isReadingAll) {
+        stopSpeech();
+        ui.isReadingAll = false;
+        ui.speakingPhraseIdx = -1;
+        render();
+        break;
+      }
+      ui.echoActive = false;
+      ui.isReadingAll = true;
+      ui.speakingPhraseIdx = -1;
       const phrases = getItemPhrases(ui.activeItem);
-      const chain = getBackwardChainStep(phrases, ui.chainStep);
-      const textToSpeak = ui.backwardComplete
-        ? phrases.join(" ")
-        : chain.lockedSuffixPhrases.join(" ");
-      if (textToSpeak) speakText(textToSpeak);
+      const step = getBackwardChainStep(phrases, ui.chainStep);
+      const activeList = ui.backwardComplete ? phrases : step.activePhrases;
+      render();
+      speakPhrasesSequence(activeList, {
+        onPhraseStart: (idx) => {
+          ui.speakingPhraseIdx = idx;
+          render();
+        },
+        onPhraseEnd: () => {
+          ui.speakingPhraseIdx = -1;
+        },
+        onComplete: () => {
+          ui.isReadingAll = false;
+          ui.speakingPhraseIdx = -1;
+          render();
+        }
+      });
       break;
     }
 
-    case "backward-pick": {
-      if (ui.backwardComplete) break;
-      const choiceId = el.dataset.choiceId;
-      const choice = ui.backwardChoices.find((c) => c.id === choiceId);
-      if (!choice) break;
-
-      const phrases = getItemPhrases(ui.activeItem);
-      if (choice.isCorrect) {
-        ui.backwardShakingId = null;
-        if (ui.chainStep >= phrases.length) {
-          ui.backwardComplete = true;
-          ui.backwardFeedback = "Full chain locked in!";
-          ui.backwardFeedbackOk = true;
-          recordStagePass(ui.activeItem.id, "backward", ui.backwardScore);
-          playGentleChime();
-          render();
-        } else {
-          ui.chainStep += 1;
-          const nextStep = getBackwardChainStep(phrases, ui.chainStep);
-          ui.backwardChoices = buildBackwardStepChoices(
-            ui.activeItem,
-            nextStep.targetIndex,
-            getContextItemsFor(ui.activeItem)
-          );
-          ui.backwardFeedback = "Great! Now choose the phrase right before it.";
-          ui.backwardFeedbackOk = true;
-          render();
-        }
-      } else {
-        ui.backwardScore = Math.max(0, ui.backwardScore - 10);
-        ui.backwardShakingId = choiceId;
-        ui.backwardFeedback = "Not quite — listen for what comes before the ending (-10%).";
-        ui.backwardFeedbackOk = false;
-        render();
-        setTimeout(() => {
-          if (ui.backwardShakingId === choiceId) {
-            ui.backwardShakingId = null;
-            if (ui.view === "practice" && ui.activeStage === "backward") render();
-          }
-        }, 420);
+    case "backward-toggle-echo": {
+      stopSpeech();
+      ui.isReadingAll = false;
+      ui.speakingPhraseIdx = -1;
+      ui.echoActive = !ui.echoActive;
+      render();
+      if (ui.echoActive && !ui.backwardComplete) {
+        const phrases = getItemPhrases(ui.activeItem);
+        const step = getBackwardChainStep(phrases, ui.chainStep);
+        const activeIdx = Math.min(ui.backwardPassProgress, step.activePhrases.length - 1);
+        if (step.activePhrases[activeIdx]) speakText(step.activePhrases[activeIdx]);
       }
       break;
     }
+
+    case "backward-phrase-hear": {
+      const idx = Number(el.dataset.phraseIdx);
+      const phrases = getItemPhrases(ui.activeItem);
+      const step = getBackwardChainStep(phrases, ui.chainStep);
+      const list = ui.backwardComplete ? phrases : step.activePhrases;
+      if (list[idx]) speakText(list[idx]);
+      break;
+    }
+
+    case "backward-phrase-tap": {
+      const idx = Number(el.dataset.phraseIdx);
+      const phrases = getItemPhrases(ui.activeItem);
+      const step = getBackwardChainStep(phrases, ui.chainStep);
+      const list = ui.backwardComplete ? phrases : step.activePhrases;
+      if (ui.backwardComplete || idx < ui.backwardPassProgress) {
+        if (list[idx]) speakText(list[idx]);
+      } else if (idx === ui.backwardPassProgress) {
+        advanceBackwardPhrase();
+      } else {
+        ui.backwardFeedback = "Please read the highlighted phrase first!";
+        ui.backwardFeedbackOk = false;
+        render();
+      }
+      break;
+    }
+
+    case "backward-phrase-said":
+      advanceBackwardPhrase();
+      break;
 
     case "backward-restart":
       initStageState(ui.activeItem, "backward");

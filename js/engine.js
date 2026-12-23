@@ -15,7 +15,7 @@ export const STAGE_META = {
     index: 2,
     shortLabel: "Backward",
     title: "Backward Chaining",
-    subtitle: "Build the passage from the ending backward by choosing each missing phrase."
+    subtitle: "Read aloud in passes, adding one earlier phrase each time until you read the whole passage."
   },
   tile: {
     id: "tile",
@@ -293,58 +293,6 @@ export function getBackwardChainStep(phrases, stepIndex) {
     stepNumber,
     totalSteps
   };
-}
-
-export function buildBackwardStepChoices(item, targetIndex, contextItems = []) {
-  const phrases = getItemPhrases(item);
-  const safeTargetIdx = Math.max(0, Math.min(phrases.length - 1, Number(targetIndex) || 0));
-  const targetPhrase = phrases[safeTargetIdx] || "";
-  const targetNorm = normalizeTileText(targetPhrase);
-  const usedNorms = new Set([targetNorm]);
-  const distractors = [];
-
-  const tryAdd = (candidate) => {
-    if (distractors.length >= 2) return;
-    const text = String(candidate || "").trim();
-    if (!text) return;
-    const norm = normalizeTileText(text);
-    if (!norm || usedNorms.has(norm)) return;
-    usedNorms.add(norm);
-    distractors.push(text);
-  };
-
-  // 1. Other phrases from the same item (prefer earlier phrases not yet locked)
-  const earlierPool = shuffleArray(phrases.slice(0, safeTargetIdx));
-  earlierPool.forEach(tryAdd);
-
-  const laterPool = shuffleArray(phrases.slice(safeTargetIdx + 1));
-  laterPool.forEach(tryAdd);
-
-  // 2. Phrases from sibling items in the same lesson/track
-  if (distractors.length < 2 && Array.isArray(contextItems)) {
-    const siblingPhrases = [];
-    for (const other of contextItems) {
-      if (!other || other.id === item?.id) continue;
-      siblingPhrases.push(...getItemPhrases(other));
-    }
-    shuffleArray(siblingPhrases).forEach(tryAdd);
-  }
-
-  // 3. Track-appropriate fallback phrases (guarantees 3 choices even for 1- or 2-phrase items)
-  const trackKey = item?.track === "catechism" ? "catechism" : "prayers";
-  shuffleArray(FALLBACK_PHRASES[trackKey]).forEach(tryAdd);
-  shuffleArray(FALLBACK_PHRASES.prayers).forEach(tryAdd);
-
-  const rawChoices = [
-    { id: `bw-correct-${safeTargetIdx}`, text: targetPhrase, isCorrect: true },
-    ...distractors.slice(0, 2).map((text, idx) => ({
-      id: `bw-dist-${safeTargetIdx}-${idx}`,
-      text,
-      isCorrect: false
-    }))
-  ];
-
-  return shuffleArray(rawChoices);
 }
 
 /* ---------- Stage 3: Tile Scramble ---------- */

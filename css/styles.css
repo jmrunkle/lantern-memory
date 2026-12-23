@@ -1965,6 +1965,22 @@ a {
   color: var(--success);
 }
 
+.phrase-card-new-tag {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  vertical-align: middle;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-strong);
+  color: var(--accent-strong);
+}
+
 .phrase-card-actions {
   display: flex;
   flex-wrap: wrap;
