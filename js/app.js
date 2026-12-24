@@ -56,16 +56,22 @@ import {
   STAGE_META,
   FADE_TIERS,
   MAX_WORD_BANK_SIZE,
+  MAX_DAILY_REVIEW_ITEMS,
+  DAILY_REVIEW_FADE_RATIO,
   getStageMeta,
   getStagesForItem,
   getNextStage,
   getPreviousStage,
   isStageUnlocked,
   getLanternGlowLevel,
+  getEffectivePassThreshold,
+  computeQuestionAccuracy,
+  isAttemptPassing,
   getItemPhrases,
   createFirstLetterSession,
   buildFirstLetterChoices,
   createFadeSession,
+  getHiddenIndicesForRatio,
   getHiddenIndicesForTier,
   createRollingWordBank,
   ensureBlankInVisibleBank,
@@ -278,7 +284,7 @@ const ui = {
   // Stage 3: Tile Scramble
   scrambleData: null,
   placedTileIds: [],
-  tileScore: 100,
+  tileMissedSlots: new Set(),
   scrambleFeedback: "",
   scrambleFeedbackOk: false,
   shakingTileId: null,
@@ -290,7 +296,7 @@ const ui = {
   firstSlotIdx: 0,
   firstMode: "pick", // "pick" | "type"
   firstChoices: [],
-  firstScore: 100,
+  firstMissedSlots: new Set(),
   firstShakingId: null,
   firstFeedback: "",
   firstFeedbackOk: false,
@@ -300,7 +306,7 @@ const ui = {
   // Stage 5: Word Fade (Rolling Max-7 Word Bank Quiz)
   fadeSession: null,
   fadeTier: 0,
-  wordScore: 100,
+  wordMissedSlots: new Set(),
   wordFilled: {}, // wordIndex -> true
   wordHints: {},  // wordIndex -> 0 | 1 | 2
   wordBankState: null, // { visible, queue, maxVisible }
@@ -319,7 +325,7 @@ const ui = {
   fullBankState: null,
   fullActiveBlankIdx: null,
   fullShakingBankId: null,
-  fullScore: 100,
+  fullMissedSlots: new Set(),
   fullFeedback: "",
   fullFeedbackOk: false,
   fullComplete: false,
@@ -440,7 +446,7 @@ function setupWordFadeRound(item, tierIndex) {
   }
   ui.fadeTier = Math.max(0, Math.min(FADE_TIERS.length - 1, tierIndex));
   const hiddenSet = getHiddenIndicesForTier(ui.fadeSession, ui.fadeTier);
-  ui.wordScore = 100;
+  ui.wordMissedSlots = new Set();
   ui.wordFilled = {};
   ui.wordHints = {};
   ui.wordBankState = createRollingWordBank(ui.fadeSession, hiddenSet, MAX_WORD_BANK_SIZE);
@@ -457,7 +463,9 @@ function setupWordFadeRound(item, tierIndex) {
 
 function setupFullRecallSolo(item) {
   ui.fullSession = createFadeSession(item);
-  ui.fullHiddenSet = new Set(ui.fullSession.selectableIndices);
+  ui.fullHiddenSet = ui.reviewMode
+    ? getHiddenIndicesForRatio(ui.fullSession, DAILY_REVIEW_FADE_RATIO)
+    : new Set(ui.fullSession.selectableIndices);
   ui.fullFilled = {};
   ui.fullBankState = createRollingWordBank(ui.fullSession, ui.fullHiddenSet, MAX_WORD_BANK_SIZE);
   ui.fullActiveBlankIdx = findNextUnfilledBlank(ui.fullHiddenSet, ui.fullFilled);
@@ -465,7 +473,7 @@ function setupFullRecallSolo(item) {
     ensureBlankInVisibleBank(ui.fullBankState, ui.fullActiveBlankIdx);
   }
   ui.fullShakingBankId = null;
-  ui.fullScore = 100;
+  ui.fullMissedSlots = new Set();
   ui.fullFeedback = "";
   ui.fullFeedbackOk = false;
   ui.fullComplete = ui.fullActiveBlankIdx === null;
@@ -499,7 +507,7 @@ function initStageState(item, stage) {
   } else if (stage === "tile") {
     ui.scrambleData = buildScrambleTiles(item);
     ui.placedTileIds = [];
-    ui.tileScore = 100;
+    ui.tileMissedSlots = new Set();
     ui.scrambleFeedback = "";
     ui.scrambleFeedbackOk = false;
     ui.shakingTileId = null;
@@ -508,7 +516,7 @@ function initStageState(item, stage) {
   } else if (stage === "first") {
     ui.firstSession = createFirstLetterSession(item);
     ui.firstSlotIdx = 0;
-    ui.firstScore = 100;
+    ui.firstMissedSlots = new Set();
     ui.firstShakingId = null;
     ui.firstFeedback = "";
     ui.firstFeedbackOk = false;
@@ -635,7 +643,7 @@ async function startTodaysReview() {
     showToast("No items are due for review right now!");
     return;
   }
-  ui.reviewQueue = [...dueIds];
+  ui.reviewQueue = dueIds.slice(0, MAX_DAILY_REVIEW_ITEMS);
   const firstId = ui.reviewQueue[0];
   try {
     const item = await resolveItemById(firstId);
@@ -768,10 +776,13 @@ function renderTabs() {
 function renderReviewBanner() {
   const dueIds = getDueReviewItemIds();
   if (dueIds.length === 0) return "";
+  const sessionCount = Math.min(dueIds.length, MAX_DAILY_REVIEW_ITEMS);
   const label =
-    dueIds.length === 1
+    dueIds.length > MAX_DAILY_REVIEW_ITEMS
+      ? `${sessionCount} items ready for Today's Review (${dueIds.length} due · max ${MAX_DAILY_REVIEW_ITEMS}/day)`
+      : sessionCount === 1
       ? "1 item ready for Today's Review"
-      : `${dueIds.length} items ready for Today's Review`;
+      : `${sessionCount} items ready for Today's Review`;
 
   return `
     <section class="review-banner" aria-label="Today's Review">
@@ -779,7 +790,7 @@ function renderReviewBanner() {
         <span style="font-size:1.6rem" aria-hidden="true">🕯️</span>
         <div>
           <h2 class="review-banner-title">${escapeHtml(label)}</h2>
-          <p class="review-banner-sub">Keep your lit lanterns bright with a quick Stage 6 recall.</p>
+          <p class="review-banner-sub">Keep your lit lanterns bright with a quick 50% word-fade review.</p>
         </div>
       </div>
       <button type="button" class="btn btn-primary" data-action="start-review">
@@ -1020,13 +1031,38 @@ function renderLanternShelfView() {
    Shared Practice UI Helpers
    ========================================================================= */
 
-function renderAccuracyPill(score, threshold = null) {
-  const safeScore = Math.max(0, Math.min(100, Math.round(Number(score) || 0)));
-  const isLow = threshold !== null ? safeScore < threshold : safeScore < 80;
+function renderAccuracyPill(
+  totalItems,
+  missedCount,
+  { requirePerfect = false, passThreshold = null } = {}
+) {
+  const total = Math.max(0, Number(totalItems) || 0);
+  const missed = Math.max(0, Math.min(total, Number(missedCount) || 0));
+  const correct = Math.max(0, total - missed);
+  const score = computeQuestionAccuracy(total, missed);
+  const hasGate = passThreshold !== null || requirePerfect;
+
+  if (hasGate) {
+    const effective = getEffectivePassThreshold(total, {
+      requirePerfect,
+      passThreshold: passThreshold ?? 80
+    });
+    const passing = isAttemptPassing(total, missed, {
+      requirePerfect,
+      passThreshold: passThreshold ?? 80
+    });
+    const targetLabel = effective === 100 ? "Need 100%" : `Pass ≥ ${effective}%`;
+    return `
+      <span class="score-pill ${passing ? "" : "low"}" aria-live="polite" aria-label="Accuracy ${score} percent (${correct} of ${total})">
+        <span>${score}% (${correct}/${total})</span>
+        <span class="score-target">· ${targetLabel}</span>
+      </span>
+    `;
+  }
+
   return `
-    <span class="score-pill ${isLow ? "low" : ""}" aria-live="polite" aria-label="Accuracy ${safeScore} percent">
-      <span>${safeScore}%</span>
-      ${threshold !== null ? `<span class="score-target">· Pass ≥ ${threshold}%</span>` : ""}
+    <span class="score-pill ${score < 80 ? "low" : ""}" aria-live="polite" aria-label="Accuracy ${score} percent (${correct} of ${total})">
+      <span>${score}% (${correct}/${total})</span>
     </span>
   `;
 }
@@ -1297,8 +1333,11 @@ function renderTileStage(item) {
   ui.scrambleData = data;
   const tileById = new Map(data.scrambledTiles.map((t) => [t.id, t]));
   const bankTiles = data.scrambledTiles.filter((t) => !ui.placedTileIds.includes(t.id));
-  const threshold = getPassThreshold();
-  const failedAttempt = ui.scrambleComplete && ui.tileScore < threshold;
+  const totalTiles = data.expectedTiles.length;
+  const missedCount = ui.tileMissedSlots.size;
+  const tileAccuracy = computeQuestionAccuracy(totalTiles, missedCount);
+  const failedAttempt =
+    ui.scrambleComplete && !isAttemptPassing(totalTiles, missedCount, { requirePerfect: true });
 
   return `
     <div class="fade-status-bar">
@@ -1306,10 +1345,10 @@ function renderTileStage(item) {
         ${
           data.mode === "words"
             ? `Word Tiles (${data.wordCount} words)`
-            : `Phrase Tiles (${data.expectedTiles.length} phrases)`
+            : `Phrase Tiles (${totalTiles} phrases)`
         }
       </span>
-      ${renderAccuracyPill(ui.tileScore, threshold)}
+      ${renderAccuracyPill(totalTiles, missedCount, { requirePerfect: true })}
     </div>
 
     <p class="scramble-label">Your Passage</p>
@@ -1347,13 +1386,13 @@ function renderTileStage(item) {
 
     ${
       ui.tilePassed
-        ? renderAutoAdvanceBanner("tile", ui.tileScore)
+        ? renderAutoAdvanceBanner("tile", tileAccuracy)
         : failedAttempt
         ? `
       <div class="stage-retry-banner" role="status">
         <div>
-          <strong>Almost there! (${ui.tileScore}%)</strong>
-          <div style="font-size:0.9rem;color:var(--text-muted);">Score at least ${threshold}% to unlock Stage 4: First-Letter Builder.</div>
+          <strong>Almost there! (${tileAccuracy}%)</strong>
+          <div style="font-size:0.9rem;color:var(--text-muted);">Tile Scramble requires 100% to unlock Stage 4: First-Letter Builder.</div>
         </div>
         <button type="button" class="btn btn-primary" data-action="reset-scramble">Try Again</button>
       </div>
@@ -1371,15 +1410,19 @@ function renderTileStage(item) {
 function renderFirstLetterStage(item) {
   const session = ui.firstSession || createFirstLetterSession(item);
   ui.firstSession = session;
-  const threshold = getPassThreshold();
+  const passThreshold = getPassThreshold();
   const totalSlots = session.slotIndices.length;
+  const missedCount = ui.firstMissedSlots.size;
+  const firstAccuracy = computeQuestionAccuracy(totalSlots, missedCount);
+  const effectiveThreshold = getEffectivePassThreshold(totalSlots, { passThreshold });
   const activeWordIdx = session.slotIndices[ui.firstSlotIdx];
   const activeWord = activeWordIdx !== undefined ? session.words[activeWordIdx] : null;
   const activeLineIndex = !ui.firstComplete && activeWord ? activeWord.lineIndex : -1;
   const lines = Array.from({ length: session.lineCount }, (_, idx) =>
     session.words.filter((w) => w.lineIndex === idx)
   );
-  const failedAttempt = ui.firstComplete && ui.firstScore < threshold;
+  const failedAttempt =
+    ui.firstComplete && !isAttemptPassing(totalSlots, missedCount, { passThreshold });
 
   let inlineTrayHtml = "";
   if (activeLineIndex !== -1 && activeWord) {
@@ -1452,7 +1495,7 @@ function renderFirstLetterStage(item) {
           Word ${Math.min(ui.firstSlotIdx + 1, totalSlots)} of ${totalSlots}
         </span>
       </div>
-      ${renderAccuracyPill(ui.firstScore, threshold)}
+      ${renderAccuracyPill(totalSlots, missedCount, { passThreshold })}
     </div>
 
     <div class="passage-surface" aria-label="First-letter word builder passage">
@@ -1488,13 +1531,13 @@ function renderFirstLetterStage(item) {
 
     ${
       ui.firstPassed
-        ? renderAutoAdvanceBanner("first", ui.firstScore)
+        ? renderAutoAdvanceBanner("first", firstAccuracy)
         : failedAttempt
         ? `
       <div class="stage-retry-banner" role="status">
         <div>
-          <strong>Keep practicing! (${ui.firstScore}%)</strong>
-          <div style="font-size:0.9rem;color:var(--text-muted);">Score at least ${threshold}% to unlock Stage 5: Word Fade.</div>
+          <strong>Keep practicing! (${firstAccuracy}%)</strong>
+          <div style="font-size:0.9rem;color:var(--text-muted);">Score at least ${effectiveThreshold}% to unlock Stage 5: Word Fade.</div>
         </div>
         <button type="button" class="btn btn-primary" data-action="first-retry">Try Again</button>
       </div>
@@ -1622,19 +1665,26 @@ function renderWordFadeStage(item) {
   const session = ui.fadeSession || createFadeSession(item);
   ui.fadeSession = session;
   const hiddenSet = getHiddenIndicesForTier(session, ui.fadeTier);
-  const threshold = getPassThreshold();
+  const totalBlanks = hiddenSet.size;
+  const missedCount = ui.wordMissedSlots.size;
+  const wordAccuracy = computeQuestionAccuracy(totalBlanks, missedCount);
+  const passThreshold = getPassThreshold();
   const isFinalRound = ui.fadeTier === FADE_TIERS.length - 1;
+  const effectiveThreshold = getEffectivePassThreshold(totalBlanks, { passThreshold });
   const activeWord =
     ui.wordActiveBlankIdx !== null ? session.words[ui.wordActiveBlankIdx] : null;
   const activeHintLevel = activeWord ? Number(ui.wordHints[activeWord.index] || 0) : 0;
-  const failedFinalRound = ui.wordRoundComplete && isFinalRound && ui.wordScore < threshold;
+  const failedFinalRound =
+    ui.wordRoundComplete &&
+    isFinalRound &&
+    !isAttemptPassing(totalBlanks, missedCount, { passThreshold });
 
   const hintBtnHtml = activeWord
     ? `<button type="button" class="btn btn-sm" data-action="word-hint">
         ${
           activeHintLevel === 0
-            ? "💡 Hint: First Letter (-1%)"
-            : "💡 Hint: Fill Word (-10%)"
+            ? "💡 Hint: First Letter"
+            : "💡 Hint: Fill Word (counts as missed)"
         }
       </button>`
     : "";
@@ -1667,7 +1717,9 @@ function renderWordFadeStage(item) {
           `
         ).join("")}
       </div>
-      ${renderAccuracyPill(ui.wordScore, isFinalRound ? threshold : null)}
+      ${renderAccuracyPill(totalBlanks, missedCount, {
+        passThreshold: isFinalRound ? passThreshold : null
+      })}
     </div>
 
     ${renderWordQuizPassage({
@@ -1684,13 +1736,13 @@ function renderWordFadeStage(item) {
     ${
       ui.wordRoundComplete
         ? ui.wordStagePassed
-          ? renderAutoAdvanceBanner("word", ui.wordScore)
+          ? renderAutoAdvanceBanner("word", wordAccuracy)
           : failedFinalRound
           ? `
         <div class="stage-retry-banner" role="status">
           <div>
-            <strong>So close! (${ui.wordScore}% on 75% Fade)</strong>
-            <div style="font-size:0.9rem;color:var(--text-muted);">Score at least ${threshold}% on the 75% fade round to unlock Stage 6: Full Recall.</div>
+            <strong>So close! (${wordAccuracy}% on 75% Fade)</strong>
+            <div style="font-size:0.9rem;color:var(--text-muted);">Score at least ${effectiveThreshold}% on the 75% fade round to unlock Stage 6: Full Recall.</div>
           </div>
           <button type="button" class="btn btn-primary" data-action="word-retry-round">Retry 75% Fade</button>
         </div>
@@ -1698,7 +1750,7 @@ function renderWordFadeStage(item) {
           : `
         <div class="stage-pass-banner" role="status">
           <div class="stage-pass-copy">
-            <strong>${escapeHtml(FADE_TIERS[ui.fadeTier].label)} Complete! (${ui.wordScore}%)</strong>
+            <strong>${escapeHtml(FADE_TIERS[ui.fadeTier].label)} Complete! (${wordAccuracy}%)</strong>
             <span>Ready for a bigger challenge?</span>
           </div>
           <button type="button" class="btn btn-primary" data-action="word-next-round">
@@ -1720,7 +1772,14 @@ function renderFullRecallStage(item, phrases) {
   const isCatechism = item.track === "catechism";
   const promptLabel = isCatechism ? "Question" : "Prayer";
   const promptText = isCatechism ? item.prompt : item.title;
-  const threshold = getPassThreshold();
+  const passThreshold = getPassThreshold();
+  if (!ui.fullSession) {
+    setupFullRecallSolo(item);
+  }
+  const totalBlanks = ui.fullHiddenSet.size;
+  const missedCount = ui.fullMissedSlots.size;
+  const fullAccuracy = computeQuestionAccuracy(totalBlanks, missedCount);
+  const effectiveThreshold = getEffectivePassThreshold(totalBlanks, { passThreshold });
 
   const modeBar = `
     <div class="fade-status-bar">
@@ -1732,11 +1791,12 @@ function renderFullRecallStage(item, phrases) {
           🛡️ Parent Gate
         </button>
       </div>
-      ${ui.fullMode === "solo" ? renderAccuracyPill(ui.fullScore, threshold) : `<span class="chip chip-accent">Oral Check</span>`}
+      ${ui.fullMode === "solo" ? renderAccuracyPill(totalBlanks, missedCount, { passThreshold }) : `<span class="chip chip-accent">Oral Check</span>`}
     </div>
   `;
 
   if (ui.recallOutcome) {
+    const remainingReviewCount = ui.reviewQueue.filter((id) => id !== item.id).length;
     return `
       ${modeBar}
       <div class="recall-box">
@@ -1753,8 +1813,10 @@ function renderFullRecallStage(item, phrases) {
         </div>
         <div class="controls-group">
           ${
-            ui.reviewMode && ui.reviewQueue.length > 0
-              ? `<button type="button" class="btn btn-primary" data-action="next-review">Next Review Item →</button>`
+            ui.reviewMode
+              ? `<button type="button" class="btn btn-primary" data-action="next-review">${
+                  remainingReviewCount > 0 ? "Next Review Item →" : "Finish Review"
+                }</button>`
               : `<button type="button" class="btn btn-primary" data-action="exit-practice">Done</button>`
           }
         </div>
@@ -1870,8 +1932,8 @@ function renderFullRecallStage(item, phrases) {
         ? `
       <div class="stage-retry-banner" role="status">
         <div>
-          <strong>Nice effort! (${ui.fullScore}%)</strong>
-          <div style="font-size:0.9rem;color:var(--text-muted);">Score at least ${threshold}% to earn mastery and light your lantern.</div>
+          <strong>Nice effort! (${fullAccuracy}%)</strong>
+          <div style="font-size:0.9rem;color:var(--text-muted);">Score at least ${effectiveThreshold}% to earn mastery and light your lantern.</div>
         </div>
         <div class="controls-group">
           <button type="button" class="btn btn-primary" data-action="full-retry">Try Again</button>
@@ -1963,7 +2025,7 @@ function renderPracticeView() {
     <article class="practice-card">
       ${
         ui.reviewMode
-          ? `<div class="review-mode-tag">🕯️ Today's Review (${ui.reviewQueue.length} remaining)</div>`
+          ? `<div class="review-mode-tag">🕯️ Today's Review (${ui.reviewQueue.length} remaining · 50% Fade)</div>`
           : ""
       }
       <div class="practice-header">
@@ -2018,8 +2080,12 @@ function renderPracticeView() {
       </div>
 
       <div class="stage-intro">
-        <h2 class="stage-title">Stage ${meta.index}: ${escapeHtml(meta.title)}</h2>
-        <p class="stage-subtitle">${escapeHtml(meta.subtitle)}</p>
+        <h2 class="stage-title">${ui.reviewMode && ui.activeStage === "full" ? "Daily Review (50% Fade)" : `Stage ${meta.index}: ${escapeHtml(meta.title)}`}</h2>
+        <p class="stage-subtitle">${escapeHtml(
+          ui.reviewMode && ui.activeStage === "full"
+            ? "Fill in 50% of the words from the rolling bank to keep this lantern bright, or verify aloud with a parent."
+            : meta.subtitle
+        )}</p>
       </div>
 
       ${renderStageContent(item, ui.activeStage)}
@@ -2331,10 +2397,12 @@ function advanceFirstLetterSlot() {
 
   if (ui.firstSlotIdx >= session.slotIndices.length) {
     ui.firstComplete = true;
-    const threshold = getPassThreshold();
-    if (ui.firstScore >= threshold) {
+    const totalSlots = session.slotIndices.length;
+    const missedCount = ui.firstMissedSlots.size;
+    const accuracy = computeQuestionAccuracy(totalSlots, missedCount);
+    if (isAttemptPassing(totalSlots, missedCount, { passThreshold: getPassThreshold() })) {
       ui.firstPassed = true;
-      recordStagePass(ui.activeItem.id, "first", ui.firstScore);
+      recordStagePass(ui.activeItem.id, "first", accuracy);
       playGentleChime();
     } else {
       ui.firstPassed = false;
@@ -2364,11 +2432,17 @@ function checkWordRoundCompletion() {
 
   ui.wordRoundComplete = true;
   const isFinalRound = ui.fadeTier === FADE_TIERS.length - 1;
-  const threshold = getPassThreshold();
+  const hiddenSet = getHiddenIndicesForTier(ui.fadeSession, ui.fadeTier);
+  const totalBlanks = hiddenSet.size;
+  const missedCount = ui.wordMissedSlots.size;
+  const accuracy = computeQuestionAccuracy(totalBlanks, missedCount);
 
-  if (isFinalRound && ui.wordScore >= threshold) {
+  if (
+    isFinalRound &&
+    isAttemptPassing(totalBlanks, missedCount, { passThreshold: getPassThreshold() })
+  ) {
     ui.wordStagePassed = true;
-    recordStagePass(ui.activeItem.id, "word", ui.wordScore);
+    recordStagePass(ui.activeItem.id, "word", accuracy);
     playGentleChime();
   } else if (!isFinalRound) {
     playGentleChime();
@@ -2678,18 +2752,21 @@ function handleAction(action, el) {
       const tile = data.scrambledTiles.find((t) => t.id === tileId);
       if (!tile) break;
 
-      const expected = data.expectedTiles[ui.placedTileIds.length];
+      const slotPos = ui.placedTileIds.length;
+      const expected = data.expectedTiles[slotPos];
       if (normalizeTileText(tile.text) === normalizeTileText(expected)) {
         ui.placedTileIds.push(tileId);
         ui.shakingTileId = null;
         if (ui.placedTileIds.length === data.expectedTiles.length) {
           ui.scrambleComplete = true;
-          const threshold = getPassThreshold();
-          if (ui.tileScore >= threshold) {
+          const totalTiles = data.expectedTiles.length;
+          const missedCount = ui.tileMissedSlots.size;
+          const accuracy = computeQuestionAccuracy(totalTiles, missedCount);
+          if (isAttemptPassing(totalTiles, missedCount, { requirePerfect: true })) {
             ui.tilePassed = true;
             ui.scrambleFeedback = "Wonderful! Every tile is in its right place.";
             ui.scrambleFeedbackOk = true;
-            recordStagePass(ui.activeItem.id, "tile", ui.tileScore);
+            recordStagePass(ui.activeItem.id, "tile", accuracy);
             playGentleChime();
           } else {
             ui.tilePassed = false;
@@ -2702,9 +2779,9 @@ function handleAction(action, el) {
         }
         render();
       } else {
-        ui.tileScore = Math.max(0, ui.tileScore - 5);
+        ui.tileMissedSlots.add(slotPos);
         ui.shakingTileId = tileId;
-        ui.scrambleFeedback = "Not quite yet — try what comes next (-5%).";
+        ui.scrambleFeedback = "Not quite yet — try what comes next!";
         ui.scrambleFeedbackOk = false;
         render();
         setTimeout(() => {
@@ -2734,7 +2811,7 @@ function handleAction(action, el) {
     case "reset-scramble":
       ui.scrambleData = buildScrambleTiles(ui.activeItem);
       ui.placedTileIds = [];
-      ui.tileScore = 100;
+      ui.tileMissedSlots = new Set();
       ui.scrambleFeedback = "";
       ui.scrambleFeedbackOk = false;
       ui.shakingTileId = null;
@@ -2762,9 +2839,12 @@ function handleAction(action, el) {
       if (choice.isCorrect) {
         advanceFirstLetterSlot();
       } else {
-        ui.firstScore = Math.max(0, ui.firstScore - 10);
+        const activeWordIdx = ui.firstSession?.slotIndices?.[ui.firstSlotIdx];
+        if (activeWordIdx !== undefined) {
+          ui.firstMissedSlots.add(activeWordIdx);
+        }
         ui.firstShakingId = choiceId;
-        ui.firstFeedback = "Try another word (-10%).";
+        ui.firstFeedback = "Try another word!";
         ui.firstFeedbackOk = false;
         render();
         setTimeout(() => {
@@ -2800,19 +2880,21 @@ function handleAction(action, el) {
       if (!activeWord || ui.wordFilled[activeIdx]) break;
 
       const currentLevel = Number(ui.wordHints[activeIdx] || 0);
-      const res = applyWordHint(currentLevel, ui.wordScore);
+      const res = applyWordHint(currentLevel);
       ui.wordHints[activeIdx] = res.hintLevel;
-      ui.wordScore = res.score;
 
       if (res.autoFilled) {
+        if (res.countsAsMissed) {
+          ui.wordMissedSlots.add(activeIdx);
+        }
         ui.wordFilled[activeIdx] = true;
         consumeBankChipForWord(ui.wordBankState, activeIdx, activeWord.normalized);
-        ui.wordFeedback = `Filled "${activeWord.core || activeWord.raw}" (-10%).`;
+        ui.wordFeedback = `Filled "${activeWord.core || activeWord.raw}" (counts as missed).`;
         ui.wordFeedbackOk = false;
         checkWordRoundCompletion();
       } else {
-        ui.wordFeedback = `First letter revealed: ${activeWord.masked} (-1%).`;
-        ui.wordFeedbackOk = false;
+        ui.wordFeedback = `First letter revealed: ${activeWord.masked}`;
+        ui.wordFeedbackOk = true;
       }
       render();
       break;
@@ -2839,9 +2921,9 @@ function handleAction(action, el) {
         checkWordRoundCompletion();
         render();
       } else {
-        ui.wordScore = Math.max(0, ui.wordScore - 5);
+        ui.wordMissedSlots.add(activeWord.index);
         ui.wordShakingBankId = bankId;
-        ui.wordFeedback = "Not that blank — try another word (-5%).";
+        ui.wordFeedback = "Not that blank — try another word!";
         ui.wordFeedbackOk = false;
         render();
         setTimeout(() => {
@@ -2913,9 +2995,11 @@ function handleAction(action, el) {
           ui.fullFeedbackOk = true;
           render();
         } else {
-          const threshold = getPassThreshold();
-          if (ui.fullScore >= threshold) {
-            completeFullRecallMastery(ui.activeItem, ui.fullScore);
+          const totalBlanks = ui.fullHiddenSet.size;
+          const missedCount = ui.fullMissedSlots.size;
+          const accuracy = computeQuestionAccuracy(totalBlanks, missedCount);
+          if (isAttemptPassing(totalBlanks, missedCount, { passThreshold: getPassThreshold() })) {
+            completeFullRecallMastery(ui.activeItem, accuracy);
           } else {
             ui.fullComplete = true;
             ui.fullFailed = true;
@@ -2923,9 +3007,9 @@ function handleAction(action, el) {
           }
         }
       } else {
-        ui.fullScore = Math.max(0, ui.fullScore - 5);
+        ui.fullMissedSlots.add(activeWord.index);
         ui.fullShakingBankId = bankId;
-        ui.fullFeedback = "Not that blank — try another word (-5%).";
+        ui.fullFeedback = "Not that blank — try another word!";
         ui.fullFeedbackOk = false;
         render();
         setTimeout(() => {
@@ -3049,9 +3133,9 @@ appEl.addEventListener("input", (evt) => {
   if (typedChar === activeWord.firstLetter) {
     advanceFirstLetterSlot();
   } else {
-    ui.firstScore = Math.max(0, ui.firstScore - 10);
+    ui.firstMissedSlots.add(activeWord.index);
     ui.firstShakingId = "type-input";
-    ui.firstFeedback = `Not "${typedChar.toUpperCase()}" — try again (-10%).`;
+    ui.firstFeedback = `Not "${typedChar.toUpperCase()}" — try again!`;
     ui.firstFeedbackOk = false;
     render();
     setTimeout(() => {

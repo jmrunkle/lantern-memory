@@ -22,38 +22,74 @@ export const STAGE_META = {
     index: 3,
     shortLabel: "Tile",
     title: "Tile Scramble",
-    subtitle: "Tap the tiles in order to rebuild the passage. Wrong picks nudge back (-5%)."
+    subtitle: "Tap the tiles in order to rebuild the passage (100% accuracy required)."
   },
   first: {
     id: "first",
     index: 4,
     shortLabel: "First",
     title: "First-Letter Word Builder",
-    subtitle: "Complete each word from its first-letter cue. Wrong picks deduct 10%."
+    subtitle: "Complete each word from its first-letter cue."
   },
   word: {
     id: "word",
     index: 5,
     shortLabel: "Word",
     title: "Word Fade",
-    subtitle: "Fill missing words from the shuffled bank across 25%, 50%, and 75% fade rounds."
+    subtitle: "Fill missing words from the rolling word bank across 25%, 50%, and 75% fade rounds."
   },
   full: {
     id: "full",
     index: 6,
     shortLabel: "Full",
     title: "Full Recall",
-    subtitle: "Rebuild every word of the passage from the rolling word bank, or verify aloud with a parent."
+    subtitle: "Rebuild the passage from the rolling word bank, or verify aloud with a parent."
   }
 };
 
 export const MAX_WORD_BANK_SIZE = 7;
+export const MAX_DAILY_REVIEW_ITEMS = 5;
+export const DAILY_REVIEW_FADE_RATIO = 0.5;
 
 export const FADE_TIERS = [
   { label: "25% Fade", ratio: 0.25 },
   { label: "50% Fade", ratio: 0.5 },
   { label: "75% Fade", ratio: 0.75 }
 ];
+
+/* ---------- Question-Based Evaluation Helpers ---------- */
+
+export function getEffectivePassThreshold(
+  totalItems,
+  { requirePerfect = false, passThreshold = 80 } = {}
+) {
+  const total = Number(totalItems) || 0;
+  if (requirePerfect || total < 5) return 100;
+  const clamped = Math.max(50, Math.min(100, Math.round(Number(passThreshold) || 80)));
+  return clamped;
+}
+
+export function computeQuestionAccuracy(totalItems, missedCount) {
+  const total = Number(totalItems) || 0;
+  if (total <= 0) return 100;
+  const missed = Math.max(0, Math.min(total, Number(missedCount) || 0));
+  return Math.round(((total - missed) / total) * 100);
+}
+
+export function isAttemptPassing(
+  totalItems,
+  missedCount,
+  { requirePerfect = false, passThreshold = 80 } = {}
+) {
+  const total = Number(totalItems) || 0;
+  if (total <= 0) return true;
+  const missed = Math.max(0, Math.min(total, Number(missedCount) || 0));
+  if (requirePerfect || total < 5) {
+    return missed === 0;
+  }
+  const threshold = getEffectivePassThreshold(total, { requirePerfect: false, passThreshold });
+  return (total - missed) / total + 1e-9 >= threshold / 100;
+}
 
 const FALLBACK_WORDS_BY_LETTER = {
   a: ["all", "always", "angels", "amen", "almighty", "another"],
@@ -516,13 +552,18 @@ export function createFadeSession(item) {
   };
 }
 
+export function getHiddenIndicesForRatio(session, ratio) {
+  const total = session?.shuffledOrder?.length || 0;
+  if (total === 0) return new Set();
+  const safeRatio = Math.max(0, Math.min(1, Number(ratio) || 0));
+  if (safeRatio <= 0) return new Set();
+  const count = Math.min(total, Math.max(1, Math.round(total * safeRatio)));
+  return new Set(session.shuffledOrder.slice(0, count));
+}
+
 export function getHiddenIndicesForTier(session, tierIndex) {
   const clamped = Math.max(0, Math.min(FADE_TIERS.length - 1, Number(tierIndex) || 0));
-  const ratio = FADE_TIERS[clamped].ratio;
-  const total = session.shuffledOrder.length;
-  if (total === 0) return new Set();
-  const count = Math.min(total, Math.max(1, Math.round(total * ratio)));
-  return new Set(session.shuffledOrder.slice(0, count));
+  return getHiddenIndicesForRatio(session, FADE_TIERS[clamped].ratio);
 }
 
 export function createRollingWordBank(
@@ -648,40 +689,36 @@ export function consumeBankChipForWord(bankState, wordIndex, normalized) {
   return true;
 }
 
-export function applyWordHint(hintLevel, currentScore) {
+export function applyWordHint(hintLevel) {
   const level = Number(hintLevel || 0);
-  const safeScore = Number.isFinite(Number(currentScore)) ? Number(currentScore) : 100;
 
   if (level === 0) {
     return {
       hintLevel: 1,
-      penalty: 1,
-      score: Math.max(0, safeScore - 1),
-      autoFilled: false
+      autoFilled: false,
+      countsAsMissed: false
     };
   }
   if (level === 1) {
     return {
       hintLevel: 2,
-      penalty: 10,
-      score: Math.max(0, safeScore - 10),
-      autoFilled: true
+      autoFilled: true,
+      countsAsMissed: true
     };
   }
   return {
     hintLevel: level,
-    penalty: 0,
-    score: Math.max(0, safeScore),
-    autoFilled: false
+    autoFilled: false,
+    countsAsMissed: false
   };
 }
 
-export function applyBlankTap(slotState, currentScore) {
+export function applyBlankTap(slotState) {
   const taps = Number(slotState?.taps || 0);
-  const res = applyWordHint(taps, currentScore);
+  const res = applyWordHint(taps);
   return {
     taps: res.hintLevel,
-    penalty: res.penalty,
-    score: res.score
+    autoFilled: res.autoFilled,
+    countsAsMissed: res.countsAsMissed
   };
 }
