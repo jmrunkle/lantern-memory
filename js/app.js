@@ -449,7 +449,12 @@ function setupWordFadeRound(item, tierIndex) {
   ui.wordMissedSlots = new Set();
   ui.wordFilled = {};
   ui.wordHints = {};
-  ui.wordBankState = createRollingWordBank(ui.fadeSession, hiddenSet, MAX_WORD_BANK_SIZE);
+  ui.wordBankState = createRollingWordBank(
+    ui.fadeSession,
+    hiddenSet,
+    MAX_WORD_BANK_SIZE,
+    getContextItemsFor(item)
+  );
   ui.wordActiveBlankIdx = findNextUnfilledBlankIndex();
   if (ui.wordActiveBlankIdx !== null) {
     ensureBlankInVisibleBank(ui.wordBankState, ui.wordActiveBlankIdx);
@@ -467,7 +472,12 @@ function setupFullRecallSolo(item) {
     ? getHiddenIndicesForRatio(ui.fullSession, DAILY_REVIEW_FADE_RATIO)
     : new Set(ui.fullSession.selectableIndices);
   ui.fullFilled = {};
-  ui.fullBankState = createRollingWordBank(ui.fullSession, ui.fullHiddenSet, MAX_WORD_BANK_SIZE);
+  ui.fullBankState = createRollingWordBank(
+    ui.fullSession,
+    ui.fullHiddenSet,
+    MAX_WORD_BANK_SIZE,
+    getContextItemsFor(item)
+  );
   ui.fullActiveBlankIdx = findNextUnfilledBlank(ui.fullHiddenSet, ui.fullFilled);
   if (ui.fullActiveBlankIdx !== null) {
     ensureBlankInVisibleBank(ui.fullBankState, ui.fullActiveBlankIdx);
@@ -1631,11 +1641,8 @@ function renderRollingWordBank({
 }) {
   const visible = bankState?.visible || [];
   const queued = bankState?.queue?.length || 0;
-  const totalRemaining = visible.length + queued;
-  const metaText =
-    queued > 0
-      ? `Word Bank (${visible.length} shown · ${totalRemaining} left)`
-      : `Word Bank (${totalRemaining} left)`;
+  const realRemaining = visible.filter((c) => !c.isDistractor).length + queued;
+  const metaText = `Word Bank (${realRemaining} ${realRemaining === 1 ? "blank" : "blanks"} left)`;
 
   return `
     <div class="inline-tray-header">
@@ -2912,7 +2919,7 @@ function handleAction(action, el) {
       const activeWord = ui.fadeSession?.words?.[ui.wordActiveBlankIdx];
       if (!activeWord) break;
 
-      if (chip.normalized === activeWord.normalized) {
+      if (!chip.isDistractor && chip.normalized === activeWord.normalized) {
         consumeBankChip(ui.wordBankState, chip.id, activeWord.index);
         ui.wordFilled[activeWord.index] = true;
         ui.wordShakingBankId = null;
@@ -2982,7 +2989,7 @@ function handleAction(action, el) {
       const activeWord = ui.fullSession?.words?.[ui.fullActiveBlankIdx];
       if (!activeWord) break;
 
-      if (chip.normalized === activeWord.normalized) {
+      if (!chip.isDistractor && chip.normalized === activeWord.normalized) {
         consumeBankChip(ui.fullBankState, chip.id, activeWord.index);
         ui.fullFilled[activeWord.index] = true;
         ui.fullShakingBankId = null;

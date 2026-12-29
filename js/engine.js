@@ -566,10 +566,101 @@ export function getHiddenIndicesForTier(session, tierIndex) {
   return getHiddenIndicesForRatio(session, FADE_TIERS[clamped].ratio);
 }
 
+function buildBankDistractorPool(session, hiddenSet, contextItems = []) {
+  const excludedNorms = new Set();
+  for (const idx of hiddenSet) {
+    const w = session?.words?.[idx];
+    if (!w) continue;
+    const norm = w.normalized || (w.core || w.raw || "").toLowerCase();
+    if (norm) excludedNorms.add(norm);
+  }
+
+  const seenNorms = new Set(excludedNorms);
+  const pool = [];
+
+  const tryAdd = (display, normHint = null) => {
+    const rawCore = splitWordPunctuation(display).core || String(display || "").trim();
+    if (!rawCore || !/[A-Za-z0-9]/.test(rawCore)) return;
+    const norm = (normHint || rawCore).toLowerCase();
+    if (seenNorms.has(norm)) return;
+    seenNorms.add(norm);
+    pool.push({
+      display: rawCore.toLowerCase(),
+      normalized: norm
+    });
+  };
+
+  // 1. Words from other answers in the same lesson/track
+  if (Array.isArray(contextItems)) {
+    const contextWords = [];
+    for (const other of contextItems) {
+      for (const phrase of getItemPhrases(other)) {
+        for (const tok of tokenizePhraseWords(phrase)) {
+          if (tok.hasLetters) contextWords.push(tok);
+        }
+      }
+    }
+    for (const tok of shuffleArray(contextWords)) {
+      tryAdd(tok.core, tok.normalized);
+    }
+  }
+
+  // 2. Unfaded words from the same passage
+  const unfaded = (session?.words || []).filter((w) => w.hasLetters && !hiddenSet.has(w.index));
+  for (const w of shuffleArray(unfaded)) {
+    tryAdd(w.core || w.raw, w.normalized);
+  }
+
+  // 3. Built-in fallback words across all letters
+  const fallbackWords = [];
+  for (const list of Object.values(FALLBACK_WORDS_BY_LETTER)) {
+    fallbackWords.push(...list);
+  }
+  for (const word of shuffleArray(fallbackWords)) {
+    tryAdd(word, word.toLowerCase());
+  }
+
+  return pool;
+}
+
+function takeNextDistractorChip(bankState) {
+  if (!bankState || !Array.isArray(bankState.distractorPool)) return null;
+  const visibleNorms = new Set(bankState.visible.map((c) => c.normalized));
+
+  let idx = bankState.distractorPool.findIndex((d) => !visibleNorms.has(d.normalized));
+  if (idx === -1) {
+    // Pool exhausted; synthesize a safe fallback not currently visible.
+    const extras = Object.values(FALLBACK_WORDS_BY_LETTER).flat();
+    const candidate = extras.find((w) => !visibleNorms.has(w.toLowerCase()));
+    if (!candidate) return null;
+    const chip = {
+      id: `bank-dist-${bankState.nextDistractorId}`,
+      wordIndex: null,
+      display: candidate.toLowerCase(),
+      normalized: candidate.toLowerCase(),
+      isDistractor: true
+    };
+    bankState.nextDistractorId += 1;
+    return chip;
+  }
+
+  const [picked] = bankState.distractorPool.splice(idx, 1);
+  const chip = {
+    id: `bank-dist-${bankState.nextDistractorId}`,
+    wordIndex: null,
+    display: picked.display,
+    normalized: picked.normalized,
+    isDistractor: true
+  };
+  bankState.nextDistractorId += 1;
+  return chip;
+}
+
 export function createRollingWordBank(
   session,
   hiddenSet,
-  maxVisible = MAX_WORD_BANK_SIZE
+  maxVisible = MAX_WORD_BANK_SIZE,
+  contextItems = []
 ) {
   const cap = Math.max(1, Number(maxVisible) || MAX_WORD_BANK_SIZE);
   const ordered = [...hiddenSet].sort((a, b) => a - b);
@@ -582,22 +673,36 @@ export function createRollingWordBank(
       id: `bank-${w.index}`,
       wordIndex: w.index,
       display: w.core || w.raw,
-      normalized: w.normalized || (w.core || w.raw).toLowerCase()
+      normalized: w.normalized || (w.core || w.raw).toLowerCase(),
+      isDistractor: false
     });
   }
 
-  return {
-    visible: shuffleArray(allChips.slice(0, cap)),
+  const bankState = {
+    visible: allChips.slice(0, cap),
     queue: allChips.slice(cap),
+    distractorPool: buildBankDistractorPool(session, hiddenSet, contextItems),
+    nextDistractorId: 1,
     maxVisible: cap
   };
+
+  if (bankState.visible.length > 0 && bankState.visible.length < cap) {
+    while (bankState.visible.length < cap) {
+      const dist = takeNextDistractorChip(bankState);
+      if (!dist) break;
+      bankState.visible.push(dist);
+    }
+  }
+
+  bankState.visible = shuffleArray(bankState.visible);
+  return bankState;
 }
 
 export function ensureBlankInVisibleBank(bankState, targetWordIndex) {
   if (!bankState || !Array.isArray(bankState.visible) || !Array.isArray(bankState.queue)) {
     return bankState;
   }
-  if (bankState.visible.some((c) => c.wordIndex === targetWordIndex)) {
+  if (bankState.visible.some((c) => !c.isDistractor && c.wordIndex === targetWordIndex)) {
     return bankState;
   }
   const qIdx = bankState.queue.findIndex((c) => c.wordIndex === targetWordIndex);
@@ -609,7 +714,14 @@ export function ensureBlankInVisibleBank(bankState, targetWordIndex) {
     return bankState;
   }
 
-  // Swap with the furthest-future word currently in visible bank.
+  // Prefer replacing a distractor chip when available.
+  const distIdx = bankState.visible.findIndex((c) => c.isDistractor);
+  if (distIdx !== -1) {
+    bankState.visible[distIdx] = targetChip;
+    return bankState;
+  }
+
+  // Otherwise swap with the furthest-future real word currently in visible bank.
   let maxIdx = 0;
   for (let i = 1; i < bankState.visible.length; i += 1) {
     if (bankState.visible[i].wordIndex > bankState.visible[maxIdx].wordIndex) {
@@ -631,10 +743,12 @@ export function consumeBankChip(bankState, chipId, activeWordIndex) {
   if (vIdx === -1) return false;
 
   const tapped = bankState.visible[vIdx];
+  if (tapped.isDistractor) return false;
+
   if (tapped.wordIndex !== activeWordIndex) {
     // Preserve 1-to-1 wordIndex bijection when duplicate words are tapped out of order.
     const otherVisible = bankState.visible.find(
-      (c, i) => i !== vIdx && c.wordIndex === activeWordIndex
+      (c, i) => i !== vIdx && !c.isDistractor && c.wordIndex === activeWordIndex
     );
     if (otherVisible) {
       otherVisible.wordIndex = tapped.wordIndex;
@@ -650,7 +764,19 @@ export function consumeBankChip(bankState, chipId, activeWordIndex) {
   if (bankState.queue.length > 0) {
     bankState.visible[vIdx] = bankState.queue.shift();
   } else {
-    bankState.visible.splice(vIdx, 1);
+    const hasOtherRealWord = bankState.visible.some(
+      (c, i) => i !== vIdx && !c.isDistractor
+    );
+    if (hasOtherRealWord) {
+      const dist = takeNextDistractorChip(bankState);
+      if (dist) {
+        bankState.visible[vIdx] = dist;
+      } else {
+        bankState.visible.splice(vIdx, 1);
+      }
+    } else {
+      bankState.visible = [];
+    }
   }
   return true;
 }
@@ -659,9 +785,13 @@ export function consumeBankChipForWord(bankState, wordIndex, normalized) {
   if (!bankState || !Array.isArray(bankState.visible) || !Array.isArray(bankState.queue)) {
     return false;
   }
-  let visibleChip = bankState.visible.find((c) => c.wordIndex === wordIndex);
+  let visibleChip = bankState.visible.find(
+    (c) => !c.isDistractor && c.wordIndex === wordIndex
+  );
   if (!visibleChip && normalized) {
-    visibleChip = bankState.visible.find((c) => c.normalized === normalized);
+    visibleChip = bankState.visible.find(
+      (c) => !c.isDistractor && c.normalized === normalized
+    );
   }
   if (visibleChip) {
     return consumeBankChip(bankState, visibleChip.id, wordIndex);
@@ -675,7 +805,9 @@ export function consumeBankChipForWord(bankState, wordIndex, normalized) {
 
   const [removed] = bankState.queue.splice(qIdx, 1);
   if (removed.wordIndex !== wordIndex) {
-    const otherVisible = bankState.visible.find((c) => c.wordIndex === wordIndex);
+    const otherVisible = bankState.visible.find(
+      (c) => !c.isDistractor && c.wordIndex === wordIndex
+    );
     if (otherVisible) {
       otherVisible.wordIndex = removed.wordIndex;
     } else {
