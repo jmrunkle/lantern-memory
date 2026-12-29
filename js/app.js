@@ -462,7 +462,11 @@ function setupWordFadeRound(item, tierIndex) {
   );
   ui.wordActiveBlankIdx = findNextUnfilledBlankIndex();
   if (ui.wordActiveBlankIdx !== null) {
-    ensureBlankInVisibleBank(ui.wordBankState, ui.wordActiveBlankIdx);
+    ensureBlankInVisibleBank(
+      ui.wordBankState,
+      ui.wordActiveBlankIdx,
+      ui.fadeSession.words[ui.wordActiveBlankIdx]?.normalized
+    );
   }
   ui.wordShakingBankId = null;
   ui.wordFeedback = "";
@@ -485,7 +489,11 @@ function setupFullRecallSolo(item) {
   );
   ui.fullActiveBlankIdx = findNextUnfilledBlank(ui.fullHiddenSet, ui.fullFilled);
   if (ui.fullActiveBlankIdx !== null) {
-    ensureBlankInVisibleBank(ui.fullBankState, ui.fullActiveBlankIdx);
+    ensureBlankInVisibleBank(
+      ui.fullBankState,
+      ui.fullActiveBlankIdx,
+      ui.fullSession.words[ui.fullActiveBlankIdx]?.normalized
+    );
   }
   ui.fullShakingBankId = null;
   ui.fullMissedSlots = new Set();
@@ -2456,7 +2464,11 @@ function checkWordRoundCompletion() {
   const nextIdx = findNextUnfilledBlankIndex();
   ui.wordActiveBlankIdx = nextIdx;
   if (nextIdx !== null) {
-    ensureBlankInVisibleBank(ui.wordBankState, nextIdx);
+    ensureBlankInVisibleBank(
+      ui.wordBankState,
+      nextIdx,
+      ui.fadeSession?.words?.[nextIdx]?.normalized
+    );
     return;
   }
 
@@ -2906,7 +2918,11 @@ function handleAction(action, el) {
       if (ui.wordFilled[idx]) break;
       ui.wordActiveBlankIdx = idx;
       ui.wordWrongBankIds.clear();
-      ensureBlankInVisibleBank(ui.wordBankState, idx);
+      ensureBlankInVisibleBank(
+        ui.wordBankState,
+        idx,
+        ui.fadeSession?.words?.[idx]?.normalized
+      );
       ui.wordFeedback = "";
       render();
       break;
@@ -3008,7 +3024,11 @@ function handleAction(action, el) {
       if (ui.fullFilled[idx]) break;
       ui.fullActiveBlankIdx = idx;
       ui.fullWrongBankIds.clear();
-      ensureBlankInVisibleBank(ui.fullBankState, idx);
+      ensureBlankInVisibleBank(
+        ui.fullBankState,
+        idx,
+        ui.fullSession?.words?.[idx]?.normalized
+      );
       ui.fullFeedback = "";
       render();
       break;
@@ -3036,7 +3056,11 @@ function handleAction(action, el) {
         const nextIdx = findNextUnfilledBlank(ui.fullHiddenSet, ui.fullFilled);
         ui.fullActiveBlankIdx = nextIdx;
         if (nextIdx !== null) {
-          ensureBlankInVisibleBank(ui.fullBankState, nextIdx);
+          ensureBlankInVisibleBank(
+            ui.fullBankState,
+            nextIdx,
+            ui.fullSession?.words?.[nextIdx]?.normalized
+          );
           ui.fullFeedback = "Nice match!";
           ui.fullFeedbackOk = true;
           render();

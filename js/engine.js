@@ -658,6 +658,27 @@ function takeNextDistractorChip(bankState) {
   return chip;
 }
 
+function fillVisibleUniqueFromQueue(bankState) {
+  while (bankState.visible.length < bankState.maxVisible) {
+    const visibleNorms = new Set(bankState.visible.map((c) => c.normalized));
+    const qIdx = bankState.queue.findIndex((c) => !visibleNorms.has(c.normalized));
+    if (qIdx === -1) break;
+    const [nextChip] = bankState.queue.splice(qIdx, 1);
+    bankState.visible.push(nextChip);
+  }
+}
+
+function padVisibleWithDistractors(bankState) {
+  const hasRealRemaining =
+    bankState.visible.some((c) => !c.isDistractor) || bankState.queue.length > 0;
+  if (!hasRealRemaining) return;
+  while (bankState.visible.length < bankState.maxVisible) {
+    const dist = takeNextDistractorChip(bankState);
+    if (!dist) break;
+    bankState.visible.push(dist);
+  }
+}
+
 export function createRollingWordBank(
   session,
   hiddenSet,
@@ -681,59 +702,64 @@ export function createRollingWordBank(
   }
 
   const bankState = {
-    visible: allChips.slice(0, cap),
-    queue: allChips.slice(cap),
+    visible: [],
+    queue: allChips,
     distractorPool: buildBankDistractorPool(session, hiddenSet, contextItems),
     nextDistractorId: 1,
     maxVisible: cap
   };
 
-  if (bankState.visible.length > 0 && bankState.visible.length < cap) {
-    while (bankState.visible.length < cap) {
-      const dist = takeNextDistractorChip(bankState);
-      if (!dist) break;
-      bankState.visible.push(dist);
-    }
-  }
-
+  fillVisibleUniqueFromQueue(bankState);
+  padVisibleWithDistractors(bankState);
   bankState.visible = shuffleArray(bankState.visible);
   return bankState;
 }
 
-export function ensureBlankInVisibleBank(bankState, targetWordIndex) {
+export function ensureBlankInVisibleBank(
+  bankState,
+  targetWordIndex,
+  targetNormalized = null
+) {
   if (!bankState || !Array.isArray(bankState.visible) || !Array.isArray(bankState.queue)) {
     return bankState;
   }
-  if (bankState.visible.some((c) => !c.isDistractor && c.wordIndex === targetWordIndex)) {
+  const hasVisibleMatch = bankState.visible.some(
+    (c) =>
+      !c.isDistractor &&
+      (c.wordIndex === targetWordIndex ||
+        (targetNormalized && c.normalized === targetNormalized))
+  );
+  if (hasVisibleMatch) {
     return bankState;
   }
-  const qIdx = bankState.queue.findIndex((c) => c.wordIndex === targetWordIndex);
+
+  let qIdx = bankState.queue.findIndex((c) => c.wordIndex === targetWordIndex);
+  if (qIdx === -1 && targetNormalized) {
+    qIdx = bankState.queue.findIndex((c) => c.normalized === targetNormalized);
+  }
   if (qIdx === -1) return bankState;
 
   const [targetChip] = bankState.queue.splice(qIdx, 1);
-  if (bankState.visible.length < bankState.maxVisible) {
-    bankState.visible.push(targetChip);
-    return bankState;
-  }
-
-  // Prefer replacing a distractor chip when available.
-  const distIdx = bankState.visible.findIndex((c) => c.isDistractor);
-  if (distIdx !== -1) {
-    bankState.visible[distIdx] = targetChip;
-    return bankState;
-  }
-
-  // Otherwise swap with the furthest-future real word currently in visible bank.
-  let maxIdx = 0;
-  for (let i = 1; i < bankState.visible.length; i += 1) {
-    if (bankState.visible[i].wordIndex > bankState.visible[maxIdx].wordIndex) {
-      maxIdx = i;
+  if (bankState.visible.length >= bankState.maxVisible) {
+    // Prefer evicting a distractor chip when available.
+    const distIdx = bankState.visible.findIndex((c) => c.isDistractor);
+    if (distIdx !== -1) {
+      bankState.visible.splice(distIdx, 1);
+    } else {
+      // Otherwise evict the furthest-future real word back to queue.
+      let maxIdx = 0;
+      for (let i = 1; i < bankState.visible.length; i += 1) {
+        if (bankState.visible[i].wordIndex > bankState.visible[maxIdx].wordIndex) {
+          maxIdx = i;
+        }
+      }
+      const [displaced] = bankState.visible.splice(maxIdx, 1);
+      bankState.queue.push(displaced);
+      bankState.queue.sort((a, b) => a.wordIndex - b.wordIndex);
     }
   }
-  const displaced = bankState.visible[maxIdx];
-  bankState.visible[maxIdx] = targetChip;
-  bankState.queue.push(displaced);
-  bankState.queue.sort((a, b) => a.wordIndex - b.wordIndex);
+
+  bankState.visible.push(targetChip);
   return bankState;
 }
 
@@ -763,22 +789,17 @@ export function consumeBankChip(bankState, chipId, activeWordIndex) {
     }
   }
 
-  if (bankState.queue.length > 0) {
-    bankState.visible[vIdx] = bankState.queue.shift();
+  // Drop tapped chip from its current position so any refill (including a duplicate copy)
+  // is appended at the end of the visible list.
+  bankState.visible.splice(vIdx, 1);
+
+  const hasRealRemaining =
+    bankState.visible.some((c) => !c.isDistractor) || bankState.queue.length > 0;
+  if (hasRealRemaining) {
+    fillVisibleUniqueFromQueue(bankState);
+    padVisibleWithDistractors(bankState);
   } else {
-    const hasOtherRealWord = bankState.visible.some(
-      (c, i) => i !== vIdx && !c.isDistractor
-    );
-    if (hasOtherRealWord) {
-      const dist = takeNextDistractorChip(bankState);
-      if (dist) {
-        bankState.visible[vIdx] = dist;
-      } else {
-        bankState.visible.splice(vIdx, 1);
-      }
-    } else {
-      bankState.visible = [];
-    }
+    bankState.visible = [];
   }
   return true;
 }
