@@ -1517,8 +1517,8 @@ function renderFirstLetterStage(item) {
             <div class="word-row">
               ${lineWords
                 .map((w) => {
-                  if (!w.hasLetters) {
-                    return `<span>${escapeHtml(w.raw)}</span>`;
+                  if (!w.hasLetters || w.isSingleLetter) {
+                    return `<span class="fade-word-visible">${escapeHtml(w.raw)}</span>`;
                   }
                   const slotPos = session.slotIndices.indexOf(w.index);
                   if (ui.firstComplete || slotPos < ui.firstSlotIdx) {

@@ -395,6 +395,7 @@ export function createFirstLetterSession(item) {
     const tokens = tokenizePhraseWords(phrase);
     tokens.forEach((tok) => {
       const idx = words.length;
+      const isSingleLetter = tok.hasLetters && (tok.core || "").length <= 1;
       words.push({
         index: idx,
         lineIndex,
@@ -405,9 +406,10 @@ export function createFirstLetterSession(item) {
         masked: tok.masked,
         firstLetter: tok.firstLetter,
         normalized: tok.normalized,
-        hasLetters: tok.hasLetters
+        hasLetters: tok.hasLetters,
+        isSingleLetter
       });
-      if (tok.hasLetters) {
+      if (tok.hasLetters && !isSingleLetter) {
         slotIndices.push(idx);
       }
     });
