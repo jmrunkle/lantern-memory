@@ -285,6 +285,7 @@ const ui = {
   scrambleData: null,
   placedTileIds: [],
   tileMissedSlots: new Set(),
+  tileWrongIds: new Set(),
   scrambleFeedback: "",
   scrambleFeedbackOk: false,
   shakingTileId: null,
@@ -297,6 +298,7 @@ const ui = {
   firstMode: "pick", // "pick" | "type"
   firstChoices: [],
   firstMissedSlots: new Set(),
+  firstWrongChoiceIds: new Set(),
   firstShakingId: null,
   firstFeedback: "",
   firstFeedbackOk: false,
@@ -307,6 +309,7 @@ const ui = {
   fadeSession: null,
   fadeTier: 0,
   wordMissedSlots: new Set(),
+  wordWrongBankIds: new Set(),
   wordFilled: {}, // wordIndex -> true
   wordHints: {},  // wordIndex -> 0 | 1 | 2
   wordBankState: null, // { visible, queue, maxVisible }
@@ -326,6 +329,7 @@ const ui = {
   fullActiveBlankIdx: null,
   fullShakingBankId: null,
   fullMissedSlots: new Set(),
+  fullWrongBankIds: new Set(),
   fullFeedback: "",
   fullFeedbackOk: false,
   fullComplete: false,
@@ -447,6 +451,7 @@ function setupWordFadeRound(item, tierIndex) {
   ui.fadeTier = Math.max(0, Math.min(FADE_TIERS.length - 1, tierIndex));
   const hiddenSet = getHiddenIndicesForTier(ui.fadeSession, ui.fadeTier);
   ui.wordMissedSlots = new Set();
+  ui.wordWrongBankIds = new Set();
   ui.wordFilled = {};
   ui.wordHints = {};
   ui.wordBankState = createRollingWordBank(
@@ -484,6 +489,7 @@ function setupFullRecallSolo(item) {
   }
   ui.fullShakingBankId = null;
   ui.fullMissedSlots = new Set();
+  ui.fullWrongBankIds = new Set();
   ui.fullFeedback = "";
   ui.fullFeedbackOk = false;
   ui.fullComplete = ui.fullActiveBlankIdx === null;
@@ -518,6 +524,7 @@ function initStageState(item, stage) {
     ui.scrambleData = buildScrambleTiles(item);
     ui.placedTileIds = [];
     ui.tileMissedSlots = new Set();
+    ui.tileWrongIds = new Set();
     ui.scrambleFeedback = "";
     ui.scrambleFeedbackOk = false;
     ui.shakingTileId = null;
@@ -527,6 +534,7 @@ function initStageState(item, stage) {
     ui.firstSession = createFirstLetterSession(item);
     ui.firstSlotIdx = 0;
     ui.firstMissedSlots = new Set();
+    ui.firstWrongChoiceIds = new Set();
     ui.firstShakingId = null;
     ui.firstFeedback = "";
     ui.firstFeedbackOk = false;
@@ -1381,13 +1389,20 @@ function renderTileStage(item) {
       <p class="scramble-label">Tap Tiles in Order</p>
       <div class="tile-bank" aria-label="Available tiles">
         ${bankTiles
-          .map(
-            (tile) => `
-            <button type="button" class="scramble-tile ${ui.shakingTileId === tile.id ? "shake" : ""}" data-action="place-tile" data-tile-id="${escapeHtml(tile.id)}">
+          .map((tile) => {
+            const isWrong = ui.tileWrongIds.has(tile.id);
+            return `
+            <button
+              type="button"
+              class="scramble-tile ${isWrong ? "wrong-pick" : ""} ${ui.shakingTileId === tile.id ? "shake" : ""}"
+              data-action="place-tile"
+              data-tile-id="${escapeHtml(tile.id)}"
+              ${isWrong ? "disabled aria-disabled=\"true\"" : ""}
+            >
               ${escapeHtml(tile.text)}
             </button>
-          `
-          )
+          `;
+          })
           .join("")}
       </div>
     `
@@ -1443,18 +1458,20 @@ function renderFirstLetterStage(item) {
         </div>
         <div class="word-bank" aria-label="Word choices">
           ${ui.firstChoices
-            .map(
-              (choice) => `
+            .map((choice) => {
+              const isWrong = ui.firstWrongChoiceIds.has(choice.id);
+              return `
               <button
                 type="button"
-                class="word-bank-chip ${ui.firstShakingId === choice.id ? "shake" : ""}"
+                class="word-bank-chip ${isWrong ? "wrong-pick" : ""} ${ui.firstShakingId === choice.id ? "shake" : ""}"
                 data-action="first-pick"
                 data-choice-id="${escapeHtml(choice.id)}"
+                ${isWrong ? "disabled aria-disabled=\"true\"" : ""}
               >
                 ${escapeHtml(choice.display)}
               </button>
-            `
-            )
+            `;
+            })
             .join("")}
         </div>
         ${
@@ -1635,6 +1652,7 @@ function renderWordQuizPassage({
 function renderRollingWordBank({
   bankState,
   shakingBankId,
+  wrongBankIds = null,
   pickAction,
   ariaLabel,
   headerRightHtml = ""
@@ -1651,18 +1669,20 @@ function renderRollingWordBank({
     </div>
     <div class="word-bank" aria-label="${escapeHtml(ariaLabel)}">
       ${visible
-        .map(
-          (chip) => `
+        .map((chip) => {
+          const isWrong = wrongBankIds ? wrongBankIds.has(chip.id) : false;
+          return `
           <button
             type="button"
-            class="word-bank-chip ${shakingBankId === chip.id ? "shake" : ""}"
+            class="word-bank-chip ${isWrong ? "wrong-pick" : ""} ${shakingBankId === chip.id ? "shake" : ""}"
             data-action="${escapeHtml(pickAction)}"
             data-bank-id="${escapeHtml(chip.id)}"
+            ${isWrong ? "disabled aria-disabled=\"true\"" : ""}
           >
             ${escapeHtml(chip.display)}
           </button>
-        `
-        )
+        `;
+        })
         .join("")}
     </div>
   `;
@@ -1701,6 +1721,7 @@ function renderWordFadeStage(item) {
       ${renderRollingWordBank({
         bankState: ui.wordBankState,
         shakingBankId: ui.wordShakingBankId,
+        wrongBankIds: ui.wordWrongBankIds,
         pickAction: "word-pick-bank",
         ariaLabel: "Rolling word fade bank",
         headerRightHtml: hintBtnHtml
@@ -1905,6 +1926,7 @@ function renderFullRecallStage(item, phrases) {
         ${renderRollingWordBank({
           bankState: ui.fullBankState,
           shakingBankId: ui.fullShakingBankId,
+          wrongBankIds: ui.fullWrongBankIds,
           pickAction: "full-pick-bank",
           ariaLabel: "Full recall rolling word bank"
         })}
@@ -2401,6 +2423,7 @@ function advanceFirstLetterSlot() {
   if (!session) return;
   ui.firstSlotIdx += 1;
   ui.firstShakingId = null;
+  ui.firstWrongChoiceIds.clear();
 
   if (ui.firstSlotIdx >= session.slotIndices.length) {
     ui.firstComplete = true;
@@ -2755,6 +2778,7 @@ function handleAction(action, el) {
     case "place-tile": {
       if (ui.scrambleComplete) break;
       const tileId = el.dataset.tileId;
+      if (ui.tileWrongIds.has(tileId)) break;
       const data = ui.scrambleData;
       const tile = data.scrambledTiles.find((t) => t.id === tileId);
       if (!tile) break;
@@ -2764,6 +2788,7 @@ function handleAction(action, el) {
       if (normalizeTileText(tile.text) === normalizeTileText(expected)) {
         ui.placedTileIds.push(tileId);
         ui.shakingTileId = null;
+        ui.tileWrongIds.clear();
         if (ui.placedTileIds.length === data.expectedTiles.length) {
           ui.scrambleComplete = true;
           const totalTiles = data.expectedTiles.length;
@@ -2787,6 +2812,7 @@ function handleAction(action, el) {
         render();
       } else {
         ui.tileMissedSlots.add(slotPos);
+        ui.tileWrongIds.add(tileId);
         ui.shakingTileId = tileId;
         ui.scrambleFeedback = "Not quite yet — try what comes next!";
         ui.scrambleFeedbackOk = false;
@@ -2807,6 +2833,7 @@ function handleAction(action, el) {
       const idx = ui.placedTileIds.indexOf(tileId);
       if (idx !== -1) {
         ui.placedTileIds.splice(idx, 1);
+        ui.tileWrongIds.clear();
         ui.scrambleComplete = false;
         ui.scrambleFeedback = "Tile returned to the bank.";
         ui.scrambleFeedbackOk = false;
@@ -2819,6 +2846,7 @@ function handleAction(action, el) {
       ui.scrambleData = buildScrambleTiles(ui.activeItem);
       ui.placedTileIds = [];
       ui.tileMissedSlots = new Set();
+      ui.tileWrongIds = new Set();
       ui.scrambleFeedback = "";
       ui.scrambleFeedbackOk = false;
       ui.shakingTileId = null;
@@ -2831,6 +2859,7 @@ function handleAction(action, el) {
     case "first-mode": {
       const nextMode = el.dataset.mode === "type" ? "type" : "pick";
       ui.firstMode = nextMode;
+      ui.firstWrongChoiceIds.clear();
       ui.firstFeedback = "";
       ui.firstFeedbackOk = false;
       render();
@@ -2840,6 +2869,7 @@ function handleAction(action, el) {
     case "first-pick": {
       if (ui.firstComplete) break;
       const choiceId = el.dataset.choiceId;
+      if (ui.firstWrongChoiceIds.has(choiceId)) break;
       const choice = ui.firstChoices.find((c) => c.id === choiceId);
       if (!choice) break;
 
@@ -2850,6 +2880,7 @@ function handleAction(action, el) {
         if (activeWordIdx !== undefined) {
           ui.firstMissedSlots.add(activeWordIdx);
         }
+        ui.firstWrongChoiceIds.add(choiceId);
         ui.firstShakingId = choiceId;
         ui.firstFeedback = "Try another word!";
         ui.firstFeedbackOk = false;
@@ -2874,6 +2905,7 @@ function handleAction(action, el) {
       const idx = Number(el.dataset.wordIdx);
       if (ui.wordFilled[idx]) break;
       ui.wordActiveBlankIdx = idx;
+      ui.wordWrongBankIds.clear();
       ensureBlankInVisibleBank(ui.wordBankState, idx);
       ui.wordFeedback = "";
       render();
@@ -2895,6 +2927,7 @@ function handleAction(action, el) {
           ui.wordMissedSlots.add(activeIdx);
         }
         ui.wordFilled[activeIdx] = true;
+        ui.wordWrongBankIds.clear();
         consumeBankChipForWord(ui.wordBankState, activeIdx, activeWord.normalized);
         ui.wordFeedback = `Filled "${activeWord.core || activeWord.raw}" (counts as missed).`;
         ui.wordFeedbackOk = false;
@@ -2910,6 +2943,7 @@ function handleAction(action, el) {
     case "word-pick-bank": {
       if (ui.wordRoundComplete) break;
       const bankId = el.dataset.bankId;
+      if (ui.wordWrongBankIds.has(bankId)) break;
       const chip = ui.wordBankState?.visible?.find((c) => c.id === bankId);
       if (!chip) break;
 
@@ -2922,6 +2956,7 @@ function handleAction(action, el) {
       if (!chip.isDistractor && chip.normalized === activeWord.normalized) {
         consumeBankChip(ui.wordBankState, chip.id, activeWord.index);
         ui.wordFilled[activeWord.index] = true;
+        ui.wordWrongBankIds.clear();
         ui.wordShakingBankId = null;
         ui.wordFeedback = "Nice match!";
         ui.wordFeedbackOk = true;
@@ -2929,6 +2964,7 @@ function handleAction(action, el) {
         render();
       } else {
         ui.wordMissedSlots.add(activeWord.index);
+        ui.wordWrongBankIds.add(bankId);
         ui.wordShakingBankId = bankId;
         ui.wordFeedback = "Not that blank — try another word!";
         ui.wordFeedbackOk = false;
@@ -2971,6 +3007,7 @@ function handleAction(action, el) {
       const idx = Number(el.dataset.wordIdx);
       if (ui.fullFilled[idx]) break;
       ui.fullActiveBlankIdx = idx;
+      ui.fullWrongBankIds.clear();
       ensureBlankInVisibleBank(ui.fullBankState, idx);
       ui.fullFeedback = "";
       render();
@@ -2980,6 +3017,7 @@ function handleAction(action, el) {
     case "full-pick-bank": {
       if (ui.fullComplete || ui.fullFailed) break;
       const bankId = el.dataset.bankId;
+      if (ui.fullWrongBankIds.has(bankId)) break;
       const chip = ui.fullBankState?.visible?.find((c) => c.id === bankId);
       if (!chip) break;
 
@@ -2992,6 +3030,7 @@ function handleAction(action, el) {
       if (!chip.isDistractor && chip.normalized === activeWord.normalized) {
         consumeBankChip(ui.fullBankState, chip.id, activeWord.index);
         ui.fullFilled[activeWord.index] = true;
+        ui.fullWrongBankIds.clear();
         ui.fullShakingBankId = null;
 
         const nextIdx = findNextUnfilledBlank(ui.fullHiddenSet, ui.fullFilled);
@@ -3015,6 +3054,7 @@ function handleAction(action, el) {
         }
       } else {
         ui.fullMissedSlots.add(activeWord.index);
+        ui.fullWrongBankIds.add(bankId);
         ui.fullShakingBankId = bankId;
         ui.fullFeedback = "Not that blank — try another word!";
         ui.fullFeedbackOk = false;

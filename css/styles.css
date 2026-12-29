@@ -2193,6 +2193,23 @@ a {
   background: var(--warn-soft);
 }
 
+.word-bank-chip.wrong-pick,
+.scramble-tile.wrong-pick {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+  opacity: 0.78;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.word-bank-chip.wrong-pick:hover,
+.scramble-tile.wrong-pick:hover {
+  transform: none;
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
 .word-bank-chip.used {
   opacity: 0.28;
   text-decoration: line-through;
