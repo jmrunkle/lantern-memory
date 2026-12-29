@@ -17,6 +17,7 @@ import {
   listProfiles,
   getActiveProfile,
   createProfile,
+  updateProfile,
   switchProfile,
   deleteProfile,
   getTheme,
@@ -346,7 +347,11 @@ const ui = {
   // Modals
   modal: null, // null | "profiles" | "settings" | "lantern-picker"
   lanternPickerItem: null,
-  newProfileAvatar: AVATAR_CHOICES[0]
+  newProfileName: "",
+  newProfileAvatar: AVATAR_CHOICES[0],
+  editingProfileId: null,
+  editProfileName: "",
+  editProfileAvatar: AVATAR_CHOICES[0]
 };
 
 let toastTimer = null;
@@ -2181,15 +2186,50 @@ function renderModal() {
           <div class="modal-header">
             <div>
               <h2 id="profiles-modal-title" class="modal-title">Child Profiles</h2>
-              <p class="modal-subtitle">Switch profiles or use untracked Guest Mode.</p>
+              <p class="modal-subtitle">Switch, edit, or create profiles — or use untracked Guest Mode.</p>
             </div>
             <button type="button" class="btn btn-sm btn-ghost" data-action="close-modal" aria-label="Close">✕</button>
           </div>
 
           <div class="profile-list">
             ${profiles
-              .map(
-                (p) => `
+              .map((p) => {
+                if (ui.editingProfileId === p.id) {
+                  return `
+                  <div class="profile-row editing">
+                    <form id="edit-profile-form" class="profile-edit-form">
+                      <div class="field-group">
+                        <label for="edit-profile-name" class="field-label">Profile name</label>
+                        <input
+                          id="edit-profile-name"
+                          class="text-input"
+                          type="text"
+                          maxlength="32"
+                          value="${escapeHtml(ui.editProfileName)}"
+                          required
+                        />
+                      </div>
+                      <div class="field-group">
+                        <span class="field-label">Choose an emblem</span>
+                        <div class="avatar-picker">
+                          ${AVATAR_CHOICES.map(
+                            (av) => `
+                            <button type="button" class="avatar-opt ${ui.editProfileAvatar === av ? "selected" : ""}" data-action="select-edit-avatar" data-avatar="${escapeHtml(av)}">
+                              ${escapeHtml(av)}
+                            </button>
+                          `
+                          ).join("")}
+                        </div>
+                      </div>
+                      <div class="action-row between">
+                        <button type="button" class="btn btn-sm btn-ghost" data-action="cancel-edit-profile">Cancel</button>
+                        <button type="submit" class="btn btn-sm btn-primary">Save Changes</button>
+                      </div>
+                    </form>
+                  </div>
+                `;
+                }
+                return `
                 <div class="profile-row ${active.id === p.id ? "active" : ""}">
                   <button type="button" class="profile-select-btn" data-action="switch-profile" data-profile-id="${escapeHtml(p.id)}">
                     <span class="profile-avatar" aria-hidden="true">${escapeHtml(p.avatar)}</span>
@@ -2198,12 +2238,17 @@ function renderModal() {
                       <span class="profile-meta">${p.lanternCount} ${p.lanternCount === 1 ? "lantern" : "lanterns"}${active.id === p.id ? " · Active" : ""}</span>
                     </span>
                   </button>
-                  <button type="button" class="btn btn-sm btn-ghost" data-action="delete-profile" data-profile-id="${escapeHtml(p.id)}" aria-label="Delete ${escapeHtml(p.name)}">
-                    Delete
-                  </button>
+                  <div class="profile-row-actions">
+                    <button type="button" class="btn btn-sm btn-ghost" data-action="start-edit-profile" data-profile-id="${escapeHtml(p.id)}" aria-label="Edit ${escapeHtml(p.name)}">
+                      Edit
+                    </button>
+                    <button type="button" class="btn btn-sm btn-ghost" data-action="delete-profile" data-profile-id="${escapeHtml(p.id)}" aria-label="Delete ${escapeHtml(p.name)}">
+                      Delete
+                    </button>
+                  </div>
                 </div>
-              `
-              )
+              `;
+              })
               .join("")}
 
             <div class="profile-row ${isGuestMode() ? "active" : ""}">
@@ -2220,7 +2265,7 @@ function renderModal() {
           <form id="new-profile-form" style="border-top:1px solid var(--border);padding-top:16px;">
             <div class="field-group">
               <label for="new-profile-name" class="field-label">Add a new profile</label>
-              <input id="new-profile-name" class="text-input" type="text" maxlength="32" placeholder="Child's name (e.g., Clare)" required />
+              <input id="new-profile-name" class="text-input" type="text" maxlength="32" value="${escapeHtml(ui.newProfileName)}" placeholder="Child's name (e.g., Clare)" required />
             </div>
             <div class="field-group">
               <span class="field-label">Choose an emblem</span>
@@ -2568,16 +2613,19 @@ function handleAction(action, el) {
     }
 
     case "open-profiles":
+      ui.editingProfileId = null;
       ui.modal = "profiles";
       renderModal();
       break;
 
     case "open-settings":
+      ui.editingProfileId = null;
       ui.modal = "settings";
       renderModal();
       break;
 
     case "close-modal":
+      ui.editingProfileId = null;
       ui.modal = null;
       renderModal();
       break;
@@ -3142,6 +3190,7 @@ function handleAction(action, el) {
     /* ----- Profiles & Settings Modals ----- */
     case "switch-profile": {
       switchProfile(el.dataset.profileId);
+      ui.editingProfileId = null;
       ui.modal = null;
       ui.view = "list";
       showToast(`Switched to ${getActiveProfile().name}`);
@@ -3149,18 +3198,53 @@ function handleAction(action, el) {
       break;
     }
 
+    case "start-edit-profile": {
+      const targetId = el.dataset.profileId;
+      const profile = listProfiles().find((p) => p.id === targetId);
+      if (!profile) break;
+      const newInput = document.getElementById("new-profile-name");
+      if (newInput) ui.newProfileName = newInput.value;
+      ui.editingProfileId = profile.id;
+      ui.editProfileName = profile.name;
+      ui.editProfileAvatar = profile.avatar;
+      renderModal();
+      const editInput = document.getElementById("edit-profile-name");
+      if (editInput) {
+        editInput.focus();
+        editInput.select();
+      }
+      break;
+    }
+
+    case "cancel-edit-profile":
+      ui.editingProfileId = null;
+      renderModal();
+      break;
+
+    case "select-edit-avatar": {
+      const editInput = document.getElementById("edit-profile-name");
+      if (editInput) ui.editProfileName = editInput.value;
+      ui.editProfileAvatar = el.dataset.avatar || AVATAR_CHOICES[0];
+      renderModal();
+      break;
+    }
+
     case "delete-profile": {
       const targetId = el.dataset.profileId;
+      if (ui.editingProfileId === targetId) ui.editingProfileId = null;
       deleteProfile(targetId);
       showToast("Profile removed");
       render();
       break;
     }
 
-    case "select-avatar":
+    case "select-avatar": {
+      const newInput = document.getElementById("new-profile-name");
+      if (newInput) ui.newProfileName = newInput.value;
       ui.newProfileAvatar = el.dataset.avatar || AVATAR_CHOICES[0];
       renderModal();
       break;
+    }
 
     case "test-voice":
       speakText("Peace be with you. Let us learn together by lantern light.");
@@ -3264,6 +3348,7 @@ appEl.addEventListener("keyup", (evt) => {
 modalRoot.addEventListener("click", (evt) => {
   if (evt.target.dataset.action === "modal-backdrop") {
     if (ui.modal !== "lantern-picker") {
+      ui.editingProfileId = null;
       ui.modal = null;
       renderModal();
     }
@@ -3275,11 +3360,28 @@ modalRoot.addEventListener("click", (evt) => {
 });
 
 modalRoot.addEventListener("submit", (evt) => {
+  if (evt.target.id === "edit-profile-form") {
+    evt.preventDefault();
+    const input = document.getElementById("edit-profile-name");
+    try {
+      const updated = updateProfile(ui.editingProfileId, {
+        name: input?.value || "",
+        avatar: ui.editProfileAvatar
+      });
+      ui.editingProfileId = null;
+      showToast(`Updated profile "${updated.name}"`);
+      render();
+    } catch (err) {
+      showToast(err?.message || "Could not update profile.");
+    }
+    return;
+  }
   if (evt.target.id === "new-profile-form") {
     evt.preventDefault();
     const input = document.getElementById("new-profile-name");
     try {
       const profile = createProfile(input?.value || "", ui.newProfileAvatar);
+      ui.newProfileName = "";
       ui.modal = null;
       ui.view = "list";
       showToast(`Welcome, ${profile.name}!`);

@@ -330,6 +330,31 @@ export function createProfile(name, avatar = "🕯️") {
   return getActiveProfile();
 }
 
+export function updateProfile(profileId, { name, avatar } = {}) {
+  const profile = state.profiles.find((p) => p.id === profileId);
+  if (!profile) {
+    throw new Error("Profile not found.");
+  }
+  if (name !== undefined) {
+    const cleanName = String(name || "").trim().slice(0, 32);
+    if (!cleanName) {
+      throw new Error("Please enter a profile name.");
+    }
+    profile.name = cleanName;
+  }
+  if (avatar !== undefined) {
+    profile.avatar = String(avatar || profile.avatar || "🕯️");
+  }
+  saveState();
+  return {
+    id: profile.id,
+    name: profile.name,
+    avatar: profile.avatar,
+    createdAt: profile.createdAt,
+    lanternCount: Array.isArray(profile.lanterns) ? profile.lanterns.length : 0
+  };
+}
+
 export function switchProfile(profileId) {
   if (profileId === "guest") {
     state.activeProfileId = "guest";
